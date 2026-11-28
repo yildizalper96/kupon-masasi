@@ -1016,18 +1016,32 @@
   // ayni takim mi: ad esit ya da API kimligi ayni (or. "Amed" / "Amedspor")
   const ayniId = (x, y) => x === y || (!!takimId(x) && takimId(x) === takimId(y));
   // canli puan: takim su an bu ligde canli oynuyorsa maç oncesi puan + anlik sonuc (G +3, B +1, M +0) marka mavisiyle gosterilir
-  function canliPuan(c, k, p) {
+  function canliMac(c, k) {
     try {
       const m = R.find(x => x.c === c && (ayniId(x.h, k) || ayniId(x.a, k)) && stt(x).k === 'live' && !stt(x).old);
       const s = m && stt(m).sc;
-      if (!s || s.length < 2 || !Number.isFinite(+s[0]) || !Number.isFinite(+s[1])) return `<b>${p}</b>`;
-      const ev = ayniId(m.h, k), f = ev ? +s[0] : +s[1], a = ev ? +s[1] : +s[0], lp = p + (f > a ? 3 : f === a ? 1 : 0);
-      return `<b class="kmcp" title="Canlı: ${E(m.h)} ${s[0]}-${s[1]} ${E(m.a)} · maç öncesi ${p} puan">${lp}</b>`;
-    } catch (e) { return `<b>${p}</b>`; }
+      if (!s || s.length < 2 || !Number.isFinite(+s[0]) || !Number.isFinite(+s[1])) return null;
+      const ev = ayniId(m.h, k), f = ev ? +s[0] : +s[1], a = ev ? +s[1] : +s[0];
+      return { m, s, f, a, w: f > a ? 1 : 0, ek: f > a ? 3 : f === a ? 1 : 0 };
+    } catch (e) { return null; }
+  }
+  function canliPuan(c, k, p) {
+    const x = canliMac(c, k);
+    if (!x) return `<b>${p}</b>`;
+    return `<b class="kmcp" title="Canlı: ${E(x.m.h)} ${x.s[0]}-${x.s[1]} ${E(x.m.a)} · maç öncesi ${p} puan">${p + x.ek}</b>`;
+  }
+  // anlik siralama: canli mac varken tum tablo canli puana gore yeniden siralanir (puan, BRA/MLS'de galibiyet, averaj, atilan gol, mac oncesi sira)
+  function canliSira(c, rows) {
+    let var_ = false;
+    const l = rows.map(v => { const x = canliMac(c, v.n); if (x) var_ = true; return { v, p: v.p + (x ? x.ek : 0), w: v.w + (x ? x.w : 0), gd: v.f - v.a + (x ? x.f - x.a : 0), gf: v.f + (x ? x.f : 0) }; });
+    if (!var_) return rows;
+    const w1 = c === 'BRA' || c === 'MLS';
+    return l.sort((x, y) => y.p - x.p || (w1 ? y.w - x.w : 0) || y.gd - x.gd || y.gf - x.gf || x.v.r - y.v.r).map((o, i) => ({ ...o.v, r: i + 1 }));
   }
   function tabloLig(c, vurgu) {
-    const rows = tabloSatir(c), hl = new Set(vurgu || []);
+    let rows = tabloSatir(c); const hl = new Set(vurgu || []);
     if (!rows.length) return '';
+    try { rows = canliSira(c, rows); } catch (e) { }
     try { apiGelecek(c); } catch (e) { }
     const satir = v => {
       const k = v.n, f = formYar(c, k), nx = R.filter(x => x.c === c && (ayniId(x.h, k) || ayniId(x.a, k)) && stt(x).k === 'wait').sort((p, q) => p.t - q.t)[0] || siradaki(k), op = nx ? (ayniId(nx.h, k) ? nx.a : nx.h) : '';
