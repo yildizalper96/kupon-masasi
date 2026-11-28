@@ -892,10 +892,79 @@
       <div class="kmsm"${kmmA(x)}><div>${bd(x.h, 1)}<b>${E(x.h)}</b></div><div class="kmsm-o"><b>${hm(x.t)}</b><small>${E(gunEtiket(x.t) || kisaTarih(x.t))}</small></div><div>${bd(x.a, 1)}<b>${E(x.a)}</b></div></div>`);
   }
   // yarismanin puan tablosu satirlari: lig (TM), Sampiyonlar Ligi (clT), Avrupa/Konferans Ligi (EUS)
+  // ---- Anlik tablo: mac bittigi an (RES'te FT) sonuc puan tablosuna islenir; veri dosyasi yenilenmesini beklemez. Tum ligler (gelecektekiler dahil):
+  // 1) Mac kaydindan hesaplanan lig (her takimin SLG uzunlugu = oynadigi mac): eksik biten mac addH ile SLG'ye eklenir, lig TM'si SLG'den yeniden hesaplanir.
+  //    SEEN anahtari sayesinde ayni mac iki kez islenmez; veri dosyasi ayni maci getirdiginde addH onu atlar.
+  // 2) Resmi puan durumundan gelen lig (or. BRA): TM'ye dokunulmaz; takimin son 7 gunde biten lig maclari oynadigi mac sayisini asiyorsa
+  //    yalniz aradaki fark (en fazla 3 mac) satira eklenir, tablo yeniden siralanir. Fazla/supheli farkta hicbir sey eklenmez (cift sayim yok).
+  // 3) UEFA lig asamasi (CL/EL/ECL): biten mac CLR/EUR'da yoksa ve iki takim da tabloda olup lig asamasi mac sayisini doldurmadiysa eklenir.
+  const anlikFt = m => { const s = stt(m); return s.k === 'ft' && s.sc && Number.isFinite(+s.sc[0]) && Number.isFinite(+s.sc[1]) ? [+s.sc[0], +s.sc[1]] : null; };
+  function anlikSlg(c, lig) {
+    if (typeof SLG === 'undefined' || typeof SEEN === 'undefined' || typeof addH !== 'function') return false;
+    if (!lig.every(([n, v]) => (SLG[n] || []).length === v.w + v.d + v.o)) return false;
+    const tk = new Set(lig.map(([n]) => n)); let yeni = 0;
+    R.forEach(m => {
+      if (m.c !== c || !tk.has(m.h) || !tk.has(m.a) || SEEN.has([c, m.h, m.a].join('|'))) return;
+      const sc = anlikFt(m); if (!sc) return;
+      const t = m.t instanceof Date ? m.t : new Date(m.t);
+      yeni += addH(`${c}|${m.h}|${m.a}|${sc[0]}|${sc[1]}|${isNaN(t) ? '' : t.toISOString().slice(0, 10)}`);
+    });
+    if (yeni) {
+      lig.forEach(([n, v]) => { let w = 0, d = 0, o = 0, f = 0, a = 0; SLG[n].forEach(r => { f += r.f; a += r.c; r.r === 'G' ? w++ : r.r === 'B' ? d++ : o++; }); Object.assign(v, { w, d, o, f, a, p: w * 3 + d }); });
+      lig.slice().sort((x, y) => y[1].p - x[1].p || (y[1].f - y[1].a) - (x[1].f - x[1].a) || y[1].f - x[1].f).forEach(([, v], i) => { v.r = i + 1; });
+    }
+    return true;
+  }
+  // sayfa acikken bitisi gorulen maclar: { anahtar: { takim: o anki oynanan mac } }; resmi tablo o takimi guncelleyince (mac sayisi artinca) kendiliginden duser
+  const ANLG = {}, ANLB = {};
+  function anlikResmi(c, rows) {
+    const sinir = Date.now() - 7 * 864e5; let deg = false;
+    const pl0 = {}; rows.forEach(v => { pl0[v.n] = v.w + v.d + v.l; });
+    R.forEach(m => {
+      if (m.c !== c || !(m.h in pl0) || !(m.a in pl0)) return;
+      const k = [c, m.h, m.a].join('|');
+      if (!anlikFt(m)) { if (stt(m).k === 'wait' || stt(m).k === 'live') ANLG[k] = 1; return; }
+      if (ANLG[k] && !ANLB[k]) ANLB[k] = { [m.h]: pl0[m.h], [m.a]: pl0[m.a] };
+    });
+    const out = rows.map(v => {
+      const pl = pl0[v.n], ms = R.filter(m => m.c === c && (m.h === v.n || m.a === v.n) && anlikFt(m)).sort((x, y) => x.t - y.t);
+      const fark = ms.length - pl;
+      const ek = (fark >= 1 && fark <= 3 && !ms.slice(-fark).some(m => m.t < sinir)) ? ms.slice(-fark) : [];
+      ms.forEach(m => { const b = ANLB[[c, m.h, m.a].join('|')]; if (b && b[v.n] === pl && !ek.includes(m)) ek.push(m); });
+      if (!ek.length) return v;
+      const y = { ...v }; ek.forEach(m => { const sc = anlikFt(m), ev = m.h === v.n, f = ev ? sc[0] : sc[1], a = ev ? sc[1] : sc[0]; y.f += f; y.a += a; if (f > a) { y.w++; y.p += 3; } else if (f === a) { y.d++; y.p++; } else y.l++; });
+      deg = true; return y;
+    });
+    if (!deg) return rows;
+    // esitlik: BRA/MLS'de once galibiyet sayisi; sonra averaj, atilan gol, en son resmi sira (degismeyen esitlikte resmi sira korunur)
+    const w1 = c === 'BRA' || c === 'MLS';
+    return out.sort((x, y) => y.p - x.p || (w1 ? y.w - x.w : 0) || (y.f - y.a) - (x.f - x.a) || y.f - x.f || x.r - y.r).map((v, i) => ({ ...v, r: i + 1 }));
+  }
+  function anlikKupa(c) {
+    try {
+      const max = c === 'ECL' ? 6 : 8;
+      if (c === 'CL' && typeof CLR !== 'undefined') {
+        const say = {}; CLR.forEach(r => { say[r.h] = (say[r.h] || 0) + 1; say[r.a] = (say[r.a] || 0) + 1; });
+        R.forEach(m => { if (m.c !== 'CL' || !(m.h in say) || !(m.a in say) || say[m.h] >= max || say[m.a] >= max || CLR.some(r => r.h === m.h && r.a === m.a)) return; const sc = anlikFt(m); if (!sc) return; CLR.push({ d: '', h: m.h, a: m.a, x: sc[0], y: sc[1] }); say[m.h]++; say[m.a]++; });
+      } else if ((c === 'EL' || c === 'ECL') && typeof EUR !== 'undefined' && EUR[c] && typeof euS === 'function') {
+        const sat = String(EUR[c]).split('\n').filter(Boolean), var_ = new Set(sat.map(z => z.split('|').slice(0, 2).join('|'))), say = {};
+        sat.forEach(z => { const [h, a] = z.split('|'); say[h] = (say[h] || 0) + 1; say[a] = (say[a] || 0) + 1; });
+        let n = 0;
+        R.forEach(m => { if (m.c !== c || !(m.h in say) || !(m.a in say) || say[m.h] >= max || say[m.a] >= max || var_.has(m.h + '|' + m.a)) return; const sc = anlikFt(m); if (!sc) return; EUR[c] += `\n${m.h}|${m.a}|${sc[0]}|${sc[1]}`; var_.add(m.h + '|' + m.a); say[m.h]++; say[m.a]++; n++; });
+        if (n) EUS[c] = euS(c);
+      }
+    } catch (e) { }
+  }
   function tabloSatir(c) {
     try {
-      const lig = Object.entries(TM).filter(([, v]) => v.l === c).sort((a, b) => a[1].r - b[1].r);
-      if (lig.length) return lig.map(([n, v]) => ({ n, r: v.r, w: v.w, d: v.d, l: v.o, f: v.f, a: v.a, p: v.p }));
+      const lig = Object.entries(TM).filter(([, v]) => v.l === c);
+      if (lig.length) {
+        let resmi = true; try { resmi = !anlikSlg(c, lig); } catch (e) { }
+        const rows = lig.sort((a, b) => a[1].r - b[1].r).map(([n, v]) => ({ n, r: v.r, w: v.w, d: v.d, l: v.o, f: v.f, a: v.a, p: v.p }));
+        if (!resmi) return rows;
+        try { return anlikResmi(c, rows); } catch (e) { return rows; }
+      }
+      if (c === 'CL' || c === 'EL' || c === 'ECL') anlikKupa(c);
       if (c === 'CL' && typeof clT === 'function') return clT().map(([r, n, w, d, l, f, a, p]) => ({ n, r, w, d, l, f, a, p }));
       if (typeof EUS !== 'undefined' && EUS[c]) return Object.entries(EUS[c]).sort((x, y) => y[1].p - x[1].p || (y[1].f - y[1].c) - (x[1].f - x[1].c) || y[1].f - x[1].f || y[1].w - x[1].w).map(([n, q], k) => ({ n, r: k + 1, w: q.w, d: q.d, l: q.l, f: q.f, a: q.c, p: q.p }));
     } catch (e) { }
@@ -946,6 +1015,16 @@
   });
   // ayni takim mi: ad esit ya da API kimligi ayni (or. "Amed" / "Amedspor")
   const ayniId = (x, y) => x === y || (!!takimId(x) && takimId(x) === takimId(y));
+  // canli puan: takim su an bu ligde canli oynuyorsa maç oncesi puan + anlik sonuc (G +3, B +1, M +0) marka mavisiyle gosterilir
+  function canliPuan(c, k, p) {
+    try {
+      const m = R.find(x => x.c === c && (ayniId(x.h, k) || ayniId(x.a, k)) && stt(x).k === 'live' && !stt(x).old);
+      const s = m && stt(m).sc;
+      if (!s || s.length < 2 || !Number.isFinite(+s[0]) || !Number.isFinite(+s[1])) return `<b>${p}</b>`;
+      const ev = ayniId(m.h, k), f = ev ? +s[0] : +s[1], a = ev ? +s[1] : +s[0], lp = p + (f > a ? 3 : f === a ? 1 : 0);
+      return `<b class="kmcp" title="Canlı: ${E(m.h)} ${s[0]}-${s[1]} ${E(m.a)} · maç öncesi ${p} puan">${lp}</b>`;
+    } catch (e) { return `<b>${p}</b>`; }
+  }
   function tabloLig(c, vurgu) {
     const rows = tabloSatir(c), hl = new Set(vurgu || []);
     if (!rows.length) return '';
@@ -954,7 +1033,7 @@
       const k = v.n, f = formYar(c, k), nx = R.filter(x => x.c === c && (ayniId(x.h, k) || ayniId(x.a, k)) && stt(x).k === 'wait').sort((p, q) => p.t - q.t)[0] || siradaki(k), op = nx ? (ayniId(nx.h, k) ? nx.a : nx.h) : '';
       if (nx && nx.yok) YOKM[key(nx)] = nx;
       const nxh = nx ? `<td class="nx" data-kmm="${E(key(nx))}" title="${E(nx.h + ' – ' + nx.a)} · ${E(uzunTarih(nx.t))}, ${hm(nx.t)} · ${E(ligAd(nx.c))}">${bd(op)}</td>` : '<td class="nx"></td>';
-      return `<tr class="${hl.has(k) ? 'hl' : ''}"><td>${v.r}</td><td class="tk" data-tm="${E(k)}">${bd(k)}<span>${E(k)}</span></td><td>${v.w + v.d + v.l}</td><td>${v.w}</td><td>${v.d}</td><td>${v.l}</td><td>${v.f}-${v.a}</td><td>${v.f - v.a > 0 ? '+' : ''}${v.f - v.a}</td><td><b>${v.p}</b></td>
+      return `<tr class="${hl.has(k) ? 'hl' : ''}"><td>${v.r}</td><td class="tk" data-tm="${E(k)}">${bd(k)}<span>${E(k)}</span></td><td>${v.w + v.d + v.l}</td><td>${v.w}</td><td>${v.d}</td><td>${v.l}</td><td>${v.f}-${v.a}</td><td>${v.f - v.a > 0 ? '+' : ''}${v.f - v.a}</td><td>${canliPuan(c, k, v.p)}</td>
         <td class="fm">${f.map(r => `<i class="kmkare ${sonuc(r.r)}" title="${E(r.t)}">${r.r}</i>`).join('')}</td>${nxh}</tr>`;
     };
     const tv = DAR.matches ? `<div class="kmtv"><button data-kmtv="k" class="on">Kısa</button><button data-kmtv="t">Tam</button><button data-kmtv="f">Form</button></div>` : '';
@@ -1904,21 +1983,40 @@
   const m0rd = l => { const r = l.find(m => m.rd); return r ? ' · ' + E(r.rd) : ''; };
   // ================= LIG SAYFASI (masaustu, FotMob duzeni) =================
   // Baslik karti (logo, ad, ulke, sezon, Takip et) + sekmeler: Genel bakis / Tablo / Maclar. Sag sutun (.mside): haftalik fikstur + tahmin karnesi.
-  // Bolge renkleri yalniz yerlesik dagilimi bilinen buyuk 5 lig icin; digerlerinde renk/aciklama yok (uydurma yok).
+  // Bolge renkleri: lige ozel, arastirilmis kurallar (28 Kas 2026). Avrupa kotalari UEFA 2026 ulke siralamasina gore 2027-28 dagilimi
+  // (Ing 1, Ita 2, Isp 3, Alm 4, Fra 5, Por 6, Hol 7, Bel 8, Tur 9, Isk 18); ayrintisi docs/ayrinti.md "Tablo bolgeleri".
+  // Kupa galibi ve UEFA performans kotasi siralamayi kaydirabilir; tablo yalniz lig sirasina gore temel dagilimi gosterir.
+  // [ilk, son, renk, (istege bagli etiket)]; listede olmayan ligde renk/aciklama yok (uydurma yok).
   const ZON = {
-    PL: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [18, 20, 'dus']], LL: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [18, 20, 'dus']],
-    SA: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [18, 20, 'dus']], BL: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [16, 16, 'po'], [17, 18, 'dus']],
-    L1: [[1, 3, 'cl'], [4, 4, 'clq'], [5, 5, 'el'], [6, 6, 'ecl'], [16, 16, 'po'], [17, 18, 'dus']]
+    PL: [[1, 4, 'cl'], [5, 5, 'el'], [18, 20, 'dus']], // 6. sira Konferans: EFL Kupasi galibine ait, lig sirasina degil
+    LL: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [18, 20, 'dus']],
+    SA: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [18, 20, 'dus']],
+    BL: [[1, 4, 'cl'], [5, 5, 'el'], [6, 6, 'ecl'], [16, 16, 'po'], [17, 18, 'dus']],
+    L1: [[1, 3, 'cl'], [4, 4, 'clq'], [5, 5, 'el'], [6, 6, 'ecl'], [16, 16, 'po'], [17, 18, 'dus']],
+    POR: [[1, 2, 'cl'], [3, 3, 'clq'], [4, 4, 'elq'], [5, 5, 'ecl'], [16, 16, 'po'], [17, 18, 'dus']],
+    ERE: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 7, 'eclp'], [16, 16, 'po'], [17, 18, 'dus']],
+    BEL: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 4, 'ecl'], [17, 18, 'dus']], // 2026-27: play-off yok, 18 takim
+    SL: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 4, 'ecl'], [16, 18, 'dus']],
+    SCO: [[1, 1, 'clq'], [2, 3, 'ecl'], [11, 11, 'po'], [12, 12, 'dus']],
+    KSA: [[1, 4, 'cl', 'AFC Şampiyonlar Ligi Elit'], [5, 5, 'clq', 'AFC Şampiyonlar Ligi Elit Eleme'], [6, 6, 'el', 'AFC Şampiyonlar Ligi 2'], [7, 8, 'ecl', 'Körfez Kulüpler Şampiyonlar Ligi'], [16, 18, 'dus']],
+    BRA: [[1, 4, 'cl', 'Libertadores'], [5, 5, 'clq', 'Libertadores Eleme'], [6, 11, 'el', 'Copa Sudamericana'], [17, 20, 'dus']],
+    MX: [[1, 8, 'cl', 'Liguilla (çeyrek final)']], // Apertura 2026: play-in yok; Liga MX'te kume dusme yok
+    // UEFA lig asamasi (36 takim, 2024-27 formati): 1-8 dogrudan son 16, 9-24 eleme play-off turu, 25-36 elenir (alt kupaya dusme yok)
+    CL: [[1, 8, 'cl', 'Son 16 (doğrudan)'], [9, 24, 'po', 'Son 16 play-off turu'], [25, 36, 'dus', 'Elendi']],
+    EL: [[1, 8, 'cl', 'Son 16 (doğrudan)'], [9, 24, 'po', 'Son 16 play-off turu'], [25, 36, 'dus', 'Elendi']],
+    ECL: [[1, 8, 'cl', 'Son 16 (doğrudan)'], [9, 24, 'po', 'Son 16 play-off turu'], [25, 36, 'dus', 'Elendi']]
   };
-  const ZAD = { cl: 'Şampiyonlar Ligi', clq: 'Şampiyonlar Ligi Eleme', el: 'Avrupa Ligi', ecl: 'Konferans Ligi Eleme', po: 'Düşme play-off', dus: 'Küme düşme' };
+  const ZNOT = { CL: 'Lig aşaması bitince kesinleşir.', EL: 'Lig aşaması bitince kesinleşir.', ECL: 'Lig aşaması bitince kesinleşir.', MX: '' };
+  const ZAD = { cl: 'Şampiyonlar Ligi', clq: 'Şampiyonlar Ligi Eleme', el: 'Avrupa Ligi', elq: 'Avrupa Ligi Eleme', ecl: 'Konferans Ligi Eleme', eclp: 'Konferans Ligi play-off', po: 'Düşme play-off', dus: 'Küme düşme' };
   function ligTabloZ(c) {
     const h = tabloLig(c, []); if (!h) return '';
     const z = ZON[c]; if (!z) return h;
     const t = document.createElement('template'); t.innerHTML = h;
-    t.content.querySelectorAll('tbody tr').forEach(tr => { const r = +((tr.firstElementChild || {}).textContent || 0); const b = z.find(x => r >= x[0] && r <= x[1]); if (b) tr.classList.add('kmz-' + b[2]); });
-    const kul = [...new Set(z.map(x => x[2]))];
+    const say = t.content.querySelectorAll('tbody tr').length;
+    const zz = z.filter(x => x[0] <= say);
+    t.content.querySelectorAll('tbody tr').forEach(tr => { const r = +((tr.firstElementChild || {}).textContent || 0); const b = zz.find(x => r >= x[0] && r <= x[1]); if (b) tr.classList.add('kmz-' + b[2]); });
     const sec = t.content.firstElementChild;
-    if (sec) sec.insertAdjacentHTML('beforeend', `<div class="kmzl">${kul.map(k => `<span><i class="kmz-${k}"></i>${E(ZAD[k])}</span>`).join('')}</div>`);
+    if (sec && zz.length) sec.insertAdjacentHTML('beforeend', `<div class="kmzl">${zz.map(x => `<span><i class="kmz-${x[2]}"></i>${E(x[3] || ZAD[x[2]])}</span>`).join('')}${(c in ZNOT ? ZNOT[c] : 'Kupa sonuçları sıralamayı kaydırabilir.') ? `<small>${E(c in ZNOT ? ZNOT[c] : 'Kupa sonuçları sıralamayı kaydırabilir.')}</small>` : ''}</div>`);
     return t.innerHTML;
   }
   // ---- Tablo filtreleri (FotMob: Tumu / Ic saha / Deplasman / Son 5 mac). Yalniz eksiksiz mac kaydi olan liglerde; xG ve fikstur zorlugu verisi yok.

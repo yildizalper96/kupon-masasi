@@ -2210,10 +2210,12 @@ header .hr{position:relative}
 .kmltk{min-height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:var(--sf);font:700 14px var(--f);cursor:pointer}
 .kmltk.on{background:transparent;color:var(--brand);border:1px solid var(--brand)}
 .kmtablo tbody tr[class*="kmz-"] td:first-child{box-shadow:inset 3px 0 0 var(--kmz)}
-.kmz-cl{--kmz:#22c55e}.kmz-clq{--kmz:#16a34a}.kmz-el{--kmz:#3b82f6}.kmz-ecl{--kmz:#06b6d4}.kmz-po{--kmz:#f59e0b}.kmz-dus{--kmz:#ef4444}
+.kmz-cl{--kmz:#22c55e}.kmz-clq{--kmz:#16a34a}.kmz-el{--kmz:#3b82f6}.kmz-elq{--kmz:#93c5fd}.kmz-ecl{--kmz:#06b6d4}.kmz-eclp{--kmz:#67e8f9}.kmz-po{--kmz:#f59e0b}.kmz-dus{--kmz:#ef4444}
 .kmzl{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 16px 4px;font:500 13px var(--f);color:var(--mut)}
 .kmzl span{display:inline-flex;align-items:center;gap:7px}
 .kmzl i{width:8px;height:8px;border-radius:50%;background:var(--kmz)}
+.kmzl small{flex-basis:100%;font-size:12px;opacity:.75}
+.kmtablo b.kmcp{color:var(--brand)}
 .kmhf-g{margin:10px 12px 2px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);font:700 13px var(--f);color:var(--ink)}
 @media(max-width:700px){#app>.kmlh2 .kmth-u{flex-wrap:wrap!important}#app>.kmlh2 .kmth-u>div:not(.kmlh2-b){flex:1 1 0;min-width:0}#app>.kmlh2 .kmlh2-b{margin-left:0!important;width:100%!important;flex:0 0 100%!important;order:3;padding:2px 0 0}#app>.kmlh2 .kmlh2-b .kmltk{margin-left:auto}}
 /* lig tablo filtreleri */
