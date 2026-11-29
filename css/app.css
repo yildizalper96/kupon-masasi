@@ -2913,3 +2913,16 @@ section.kmy-pm p.kmkay{padding-top:4px}
 #app .kmsm2{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}#app .kmsm2 small{display:none}
 #app .kmh2h .kmtm-l{display:none}#app .kmh2h .kmtm-u{display:flex;justify-content:center}#app .kmh2h .kmtm-u small{font-size:11.5px}
 }
+/* telefon Maclar sekmesi v2: sikisik, simetrik satirlar */
+@media (max-width:1099px){
+#app .kmh2h-ix .kmy-hz{padding:6px 16px 12px}
+#app .kmtm-r{padding:8px 16px 10px!important}
+#app .kmtm-u small{font-size:11px}
+#app .kmtm-m{margin-top:4px;gap:8px;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);font:500 13.5px var(--f)}
+#app .kmtm-m span{gap:7px}#app .kmtm-m .kmtm-ad{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .kmtm-m .bd{width:20px!important;height:20px!important}
+#app .kmtm-m .kmhap,#app .kmtm-m .kmh2sk{min-width:50px;padding:3px 6px;font-size:13px}
+#app .kmsonm .kmsuz button{padding:5px 10px!important;font-size:12px!important;min-height:0!important;height:auto!important;line-height:1.3!important}
+#app .kmsonm .kmb2{padding:16px 16px 6px}#app .kmsonm .kmb2 .kmb{padding:0!important}
+#app .kmsm2{padding:7px 0;font-size:13px}#app .kmdl-b{padding-top:6px;padding-bottom:6px}
+}

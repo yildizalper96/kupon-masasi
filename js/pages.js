@@ -593,8 +593,9 @@
         const ozet = yar.length > 1 ? '<div class="kmtm-yz">' + yar.map(k => '<span>' + ligLg(k, 'kucuk') + E(yarAd(k)) + ' <b>' + l.filter(x => x[1] === k).length + '</b></span>').join('') + '</div>' : '';
         const ilk = l[l.length - 1];
         return card('kmh2h kmh2h-ix', '<h3 class="kmb orta">Karşılaşmalar <small>' + l.length + ' maç · ' + new Date(Date.parse(ilk[0])).getFullYear() + '’den beri</small></h3>'
-          + '<div class="kmh2o"><div>' + bd(m.h, 1) + '<b>' + ka + '</b><small>Galibiyet</small></div><div><b>' + ber + '</b><small>Beraberlik</small></div><div>' + bd(m.a, 1) + '<b>' + kb + '</b><small>Galibiyet</small></div></div>'
-          + '<div class="kmh2bar"><i class="h" style="flex:' + ka + '"></i><i class="b" style="flex:' + ber + '"></i><i class="a" style="flex:' + kb + '"></i></div>'
+          + (DAR.matches ? '<div class="kmy-hz"><span>' + bd(m.h, 1) + '</span><div class="kmy-hn"><div><b>' + ka + '</b><small>Galibiyet</small></div><div><b>' + ber + '</b><small>Beraberlik</small></div><div><b>' + kb + '</b><small>Galibiyet</small></div></div><span>' + bd(m.a, 1) + '</span></div>'
+          : '<div class="kmh2o"><div>' + bd(m.h, 1) + '<b>' + ka + '</b><small>Galibiyet</small></div><div><b>' + ber + '</b><small>Beraberlik</small></div><div>' + bd(m.a, 1) + '<b>' + kb + '</b><small>Galibiyet</small></div></div>'
+          + '<div class="kmh2bar"><i class="h" style="flex:' + ka + '"></i><i class="b" style="flex:' + ber + '"></i><i class="a" style="flex:' + kb + '"></i></div>')
           + ozet + l.slice(0, hep ? l.length : SAY).map(x => idxSatir(x, ix.t, null)).join('')
           + (l.length > SAY ? '<button type="button" class="kmh2t" data-kmh2t="' + E(key(m)) + '">' + (hep ? 'Daha az göster' : 'Tümünü göster (' + l.length + ')') + '</button>' : '') + APIKAY);
       }
@@ -2385,7 +2386,7 @@
     const DUR = { PST: 'Ertelendi', CANC: 'İptal', ABD: 'Yarıda kaldı', AWD: 'Hükmen', WO: 'Hükmen' };
     const orta = fin ? (n ? '<i class="kmhap ' + (rz || 'b') + '">' : '<i class="kmh2sk">') + x[5] + ' - ' + x[6] + '</i>' : '<b class="kmtm-s">' + E(DUR[x[7]] || (x[7] === 'NS' || x[7] === 'TBD' ? hm(new Date(Date.parse(x[0]))) : x[7])) + '</b>';
     const pen = x[7] === 'PEN' ? ' · pen.' : x[7] === 'AET' ? ' · uzt.' : '';
-    const tr = turAd(x[8]);
+    let tr = turAd(x[8]); if (DAR.matches && tr && !/hafta/i.test(tr)) tr = ''; // telefonda uzun tur adi (Play-offs - Semi-finals) yazilmaz
     return '<div class="kmtm-r"><div class="kmtm-u"><small>' + E(new Date(Date.parse(x[0])).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })) + (tr ? ' · ' + E(tr) : '') + pen + '</small><small class="kmtm-l">' + E(yarAd(x[1])) + ligLg(x[1], 'kucuk') + '</small></div>'
       + '<div class="kmtm-m"><span data-tm="' + E(h) + '"' + (!n && fin && +x[5] > +x[6] ? ' class="b"' : '') + '><em class="kmtm-ad">' + E(h) + '</em>' + bd(h) + '</span>' + orta + '<span data-tm="' + E(a) + '"' + (!n && fin && +x[6] > +x[5] ? ' class="b"' : '') + '>' + bd(a) + '<em class="kmtm-ad">' + E(a) + '</em></span></div></div>';
   }
