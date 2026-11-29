@@ -179,8 +179,11 @@
   }
   // ================= BILGILER SEKMESI (FotMob mac sayfasi sirasi) =================
   // Veri: STX[k] (istatistik t, oyuncu puanlari p), LVD[k] (olaylar), KMX luRaw/lu (resmi 11, antrenor). Yoksa kart gizlenir.
-  const adN = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/İ/g, 'i').toLowerCase().replace(/\./g, '').trim().split(/\s+/).filter(Boolean);
-  const ayniAd = (a, b) => { const x = adN(a), y = adN(b); if (!x.length || !y.length) return false; if (x.join(' ') === y.join(' ')) return true; return x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0]; };
+  // 29 Kas 2026: adN/ayniAd onbellekli (oyuncu dizini on binlerce kez cagiriyordu; donmanin bir nedeni). Donen dizi degistirilmez.
+  const ADNC = new Map(), ADJC = new Map();
+  const adN = x => { const s = String(x || ''); let v = ADNC.get(s); if (v) return v; v = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/İ/g, 'i').toLowerCase().replace(/\./g, '').trim().split(/\s+/).filter(Boolean); if (ADNC.size > 60000) ADNC.clear(); ADNC.set(s, v); return v; };
+  const adJ = x => { const s = String(x || ''); let v = ADJC.get(s); if (v === undefined) { v = adN(s).join(' '); if (ADJC.size > 60000) ADJC.clear(); ADJC.set(s, v); } return v; };
+  const ayniAd = (a, b) => { const x = adN(a), y = adN(b); if (!x.length || !y.length) return false; if (adJ(a) === adJ(b)) return true; return x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0]; };
   // oyuncu satiri: [ad, ?, puan, dakika, gol, asist, ..., kart(9), degisiklik(10) "▲58"/"▼70"]
   function oyuncuStat(m, s, ad) {
     const st = stxOf(m); const l = st && st.p && st.p[s]; if (!Array.isArray(l)) return null;
@@ -1626,12 +1629,17 @@
     const psTakim = new Set(L.map(e => e.team).concat(L.flatMap(e => (e.diger || []).map(x => x.team))));
     const soy = {}; L.forEach(e => { const t = adN(e.n); const s = t[t.length - 1]; (soy[s] = soy[s] || []).push(e); });
     // API oyunculari
-    const api = [];
+    // 29 Kas 2026: api.find dogrusal aramasi (~15 bin kayit, O(n^2)) ilk aramada sayfayi saniyelerce donduruyordu;
+    // ayni sonuc (ilk eslesen kayit) kimlik ve takim dizinleriyle bulunur.
+    const api = [], apiId = new Map(), apiTm = new Map();
+    const idYaz = (o, id) => { o.id = id; if (id) { const v = apiId.get(id); if (!v || v._i > o._i) apiId.set(id, o); } };
     const ekle = (team, p, pos, yas) => {
       if (!p || !p.n || !team) return;
-      let o = api.find(q => (p.id && q.id === p.id) || (q.team === team && ayniAd(q.n, p.n)));
-      if (!o) { o = { team, n: p.n }; api.push(o); }
-      o.id = o.id || p.id || null; o.ph = o.ph || p.ph || null; o.no = o.no || p.no || null; o.a = o.a || (yas ? p.a : null) || null; o.pos = o.pos || pos || null;
+      let o = p.id ? apiId.get(p.id) || null : null;
+      const tl = apiTm.get(team);
+      if (tl) for (const q of tl) { if (o && q._i > o._i) break; if (ayniAd(q.n, p.n)) { o = q; break; } }
+      if (!o) { o = { team, n: p.n, _i: api.length, id: null }; api.push(o); (tl || apiTm.set(team, []).get(team)).push(o); }
+      if (!o.id && p.id) idYaz(o, p.id); o.ph = o.ph || p.ph || null; o.no = o.no || p.no || null; o.a = o.a || (yas ? p.a : null) || null; o.pos = o.pos || pos || null;
     };
     Object.values(sqs).forEach(s => (s && s.p || []).forEach(p => ekle(s.n, p, p.p, 1)));
     pxHazir(); Object.values(bk).forEach(e => { if (!e) return; ['h', 'a'].forEach(s => {
@@ -1643,14 +1651,15 @@
     if (SEZ && SEZ.p) Object.entries(SEZ.p).forEach(([k, v]) => { if (v && v.tm && /^\d+$/.test(k)) ekle(v.tm, { id: +k, n: v.n, ph: v.ph, no: v.no }, APIMEV[v.pos] || v.pos); });
     try {
       const PK = 'kmPlIds', bel = JSON.parse(localStorage.getItem(PK) || '{}'); let deg = false;
-      api.forEach(o => { const k = o.team + '|' + o.n; if (o.id) { if (bel[k] !== o.id) { bel[k] = o.id; deg = true; } } else if (bel[k]) o.id = bel[k]; });
-      Object.entries(bel).forEach(([k, id]) => { const i = k.indexOf('|'), tm = k.slice(0, i), n = k.slice(i + 1); if (!api.some(o => o.id === id)) ekle(tm, { id, n }); });
+      api.forEach(o => { const k = o.team + '|' + o.n; if (o.id) { if (bel[k] !== o.id) { bel[k] = o.id; deg = true; } } else if (bel[k]) idYaz(o, bel[k]); });
+      Object.entries(bel).forEach(([k, id]) => { const i = k.indexOf('|'), tm = k.slice(0, i), n = k.slice(i + 1); if (!apiId.has(id)) ekle(tm, { id, n }); });
       if (deg) localStorage.setItem(PK, JSON.stringify(bel));
     } catch (x) { }
     // mac olaylarindaki tam adlar (takima gore)
     const evAd = {};
     try { Object.entries(LVD).forEach(([k, v]) => { const [, h, a] = k.split('|'); (v && v.ev || []).forEach(ev => { const tm = ev.s === 'a' ? a : ev.s === 'h' ? h : null; if (tm) [ev.a, ev.b].forEach(n => { if (n) (evAd[tm] = evAd[tm] || new Set()).add(n); }); }); }); } catch (e) { }
-    const tamAd = (tm, n) => { const c = [...(evAd[tm] || [])].filter(x => !/\./.test(x) && adN(x).length > 1 && ayniAd(x, n)); return c.length === 1 ? c[0] : null; };
+    const evAdL = {}; Object.keys(evAd).forEach(tm => { evAdL[tm] = [...evAd[tm]].filter(x => !/\./.test(x) && adN(x).length > 1); });
+    const tamAd = (tm, n) => { const c = (evAdL[tm] || []).filter(x => ayniAd(x, n)); return c.length === 1 ? c[0] : null; };
     const idM = new Map(); L.forEach(e => { if (e.id && !idM.has(e.id)) idM.set(e.id, e); });
     api.forEach(o => {
       const t = adN(o.n), s = t[t.length - 1], tam = tamAd(o.team, o.n);
@@ -1951,11 +1960,16 @@
   }
   // arama: birlesik dizinden oyuncular (tam ad ya da kisaltma)
   // telefon arama ekrani icin: oyuncu sonuclari (anahtar, ad, takim, foto adresi)
+  // arama kutusu acilinca (klavye acilirken) oyuncu dizini onceden kurulur; yazarken donma olmaz
+  // gecis.json gelmeden kurulan dizin, dosya gelince yeniden kurulurdu: once dosya beklenir (en fazla 3 sn)
+  const oyIsit = () => { const t0 = Date.now(); const w = () => { if (TMC.gecis === undefined && Date.now() - t0 < 3000) { if (!('gecis' in TMC)) tmV('gecis', () => fetch('data/players/gecis.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)); return setTimeout(w, 80); } try { oyuncuArama('qqq'); } catch (x) { } }; setTimeout(w, 60); };
+  document.addEventListener('focusin', e => { const t = e.target; if (t && t.tagName === 'INPUT' && (t.id === 'q' || (t.closest && t.closest('#kmarae')))) oyIsit(); });
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#kmara')) oyIsit(); }, true);
   window.kmOyuncuAra = q => { try { return oyuncuArama(q).map(e => ({ k: e.key, n: e.ad || e.n, tm: e.team, f: fotoUrl(e.team, { id: e.id, ph: e.ph, n: e.ad }) })); } catch (x) { return []; } };
   function oyuncuArama(q) {
     const qn = adN(q).join(' '); if (qn.length < 3) return [];
     const L = oyuncuIndeksi().L;
-    return L.filter(e => adN(e.n).join(' ').includes(qn) || (e.adlar || [e.ad]).some(a => adN(a).join(' ').includes(qn))).slice(0, 16);
+    return L.filter(e => adJ(e.n).includes(qn) || (e.adlar || [e.ad]).some(a => adJ(a).includes(qn))).slice(0, 16);
   }
 
   // lig sag sutunu: en cok gol / asist (uygulamanin oyuncu istatistiklerinden, PS["lig|takim"])
