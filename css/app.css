@@ -2852,3 +2852,37 @@ body:has(.kmyasal) .km18{display:none}
 /* Mobil ortalama (25 Kas 2026): soldaki durum sutununun sagda esi olsun, mac tam ortada */
 @media(max-width:1099px){#dz .mr{grid-template-columns:30px minmax(0,1fr) 50px minmax(0,1fr) 30px!important}}
 @media(max-width:399px){#dz .mr{grid-template-columns:26px minmax(0,1fr) 46px minmax(0,1fr) 26px!important}}
+/* ---- Analiz sekmesi v2 (29 Kas 2026): kmy- kartlari (js/pages.js macSonucu/puanMini/h2hYatay/macBilgiListe) ---- */
+.kmc .kmy-od{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 24px 0}
+.kmc .kmy-ob{border:1px solid var(--ln);border-radius:10px;padding:9px 11px;min-width:0}
+.kmc .kmy-ob.kmy-f{border-color:color-mix(in srgb,var(--ok) 55%,var(--ln))}
+.kmc .kmy-obr{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kmc .kmy-obr span{color:var(--mut);font-weight:600}.kmc .kmy-obr b{font:700 16px var(--f)}
+.kmc .kmy-pb{display:block;height:4px;border-radius:2px;background:var(--pill,#33363b);margin-top:8px;overflow:hidden}
+.kmc .kmy-pb u{display:block;height:100%;background:var(--ok)}
+.kmc .kmy-ob small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px;white-space:nowrap}
+section.kmy-ms p.kmkay{padding:0 24px!important;margin:8px 0 0}section.kmy-ms p.kmkay:last-child{padding-bottom:16px!important}.kmc .kmy-hz .bd.lg,.kmc .kmy-hz .bd{width:42px;height:42px;margin:0}
+.kmc .kmy-bas{display:flex;align-items:baseline;justify-content:space-between;padding-right:24px}
+.kmc .kmy-lnk{background:none;border:0;padding:0;color:var(--bl,var(--acc));font:600 12.5px var(--f);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kmc .kmy-lnk.orta{display:block;margin:4px auto 18px}
+.kmc .kmy-pt{width:calc(100% - 48px);margin:0 24px 14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.kmc .kmy-pt th{font:500 12px var(--f);color:var(--mut);text-align:right;padding:2px 4px 6px}.kmc .kmy-pt th:nth-child(-n+2){text-align:left}
+.kmc .kmy-pt td{padding:7px 4px;text-align:right;font-weight:500}.kmc .kmy-pt td:first-child{text-align:left;color:var(--mut);width:28px}
+.kmc .kmy-pt td:nth-child(2){text-align:left}.kmc .kmy-pt td:nth-child(2) span{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+.kmc .kmy-pt td:nth-child(2) em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kmc .kmy-hz{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 16px 14px}
+.kmc .kmy-hn{display:flex}.kmc .kmy-hn div{text-align:center;padding:0 16px}.kmc .kmy-hn div+div{border-left:1px solid var(--ln)}
+.kmc .kmy-hn b{font:800 26px var(--f);display:block}.kmc .kmy-hn small{color:var(--mut);font-size:11px}
+.kmc .kmy-cps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 24px 2px;scroll-snap-type:x mandatory;scroll-padding:0 24px}
+.kmc .kmy-cps::-webkit-scrollbar{display:none}
+.kmc .kmy-cp{flex:0 0 auto;scroll-snap-align:start;background:var(--sf2);border-radius:10px;padding:8px 12px;text-align:center}
+.kmc .kmy-cp div{display:flex;align-items:center;justify-content:center;gap:8px}.kmc .kmy-cp b{font:800 16px var(--f);white-space:nowrap}
+.kmc .kmy-cp .bd{margin:0}.kmc .kmy-cp small{color:var(--mut);font-size:11px}
+.kmc .kmy-hk{display:flex;justify-content:space-between;gap:8px;padding:12px 24px 6px;color:var(--mut);font-size:12.5px;flex-wrap:wrap}.kmc .kmy-hk b{color:var(--ink)}
+.kmc .kmy-bl{list-style:none;margin:0;padding:0 24px 8px}
+.kmc .kmy-bl li{display:flex;align-items:center;gap:14px;padding:11px 0}.kmc .kmy-bl li+li{border-top:1px solid var(--ln)}
+.kmc .kmy-bl li>div{flex:1;min-width:0}.kmc .kmy-bl b{font-weight:500;display:block}.kmc .kmy-bl small{display:block;color:var(--mut);font-size:12px}
+.kmc .kmy-bi{width:22px;height:22px;flex:none;display:grid;place-items:center;color:var(--mut);font-style:normal}.kmc .kmy-bi svg{width:20px;height:20px}.kmc .kmy-bi img{max-width:22px;max-height:22px}
+@media (max-width:1099px){.kmc .kmy-od,.kmc .kmy-cps,.kmc .kmy-hk,.kmc .kmy-bl{padding-left:16px;padding-right:16px}.kmc .kmy-pt{width:calc(100% - 32px);margin:0 16px 12px}section.kmy-ms p.kmkay{padding-left:16px!important;padding-right:16px!important}.kmc .kmy-bas{padding-right:16px}.kmc .kmy-cps{scroll-padding:0 16px}}
+@media (max-width:480px){.kmc .kmy-hn div{padding:0 11px}.kmc .kmy-hz{gap:8px}}
+@media (max-width:1099px){#app section.kmy-ms p.kmkay{padding:0 16px!important}#app section.kmy-ms p.kmkay:last-child{padding-bottom:14px!important}}

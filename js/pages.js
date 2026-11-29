@@ -537,7 +537,7 @@
       if (t.yer.ok) { const y = t.yer; p(`${ev ? 'Evinde' : 'Deplasmanda'}: ${y.g} galibiyet, ${y.b} beraberlik, ${y.m} mağlubiyet`, y.g > y.m ? 0 : y.g < y.m ? 2 : 1, 1.2, `${y.g}G ${y.b}B ${y.m}M`); }
       if (rr) p(`Ligde ${rr.r}. sırada, ${rr.p} puan`, rr.r <= 4 ? 0 : rr.r >= tb.length - 2 ? 2 : 1, rr.r <= 3 || rr.r >= tb.length - 2 ? 2 : 1.1, `${rr.r}.`);
       if (Array.isArray(hh) && hh.length >= 3) { const w = hh.filter(r => (r.h === t.n && r.x > r.y) || (r.a === t.n && r.y > r.x)).length; if (w / hh.length >= .6 || w === 0) p(`Rakibine karşı son ${hh.length} maçta ${w} galibiyet`, w ? 0 : 2, 2, `${w}/${hh.length}`); }
-      return l.sort((a, b) => b.w - a.w).slice(0, 5);
+      return l.sort((a, b) => b.w - a.w).slice(0, mod && mod[0] === '+' ? 3 : 5);
     };
     const LA = ocT(A, true, ra), LB = ocT(B, false, rb);
     if (LA.length || LB.length) {
@@ -571,6 +571,7 @@
       const kz = n => hh.filter(r => (r.h === n && r.x > r.y) || (r.a === n && r.y > r.x)).length, br = hh.filter(r => r.x === r.y).length, gl = hh.reduce((a, r) => a + (+r.x || 0) + (+r.y || 0), 0), u = hh.filter(r => (+r.x) + (+r.y) > 2.5).length, kg = hh.filter(r => +r.x > 0 && +r.y > 0).length;
       out.push(card('kman kman-hh', `<h3 class="kmb">Aralarındaki maçlar <small>son ${hh.length}</small></h3><div class="kman-hs"><div><span class="kman-hsi">${bd(m.h)}</span><b>${kz(m.h)}</b><small>Galibiyet</small></div><div><span class="kman-hsi kman-hsb" title="Beraberlik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span><b>${br}</b><small>Beraberlik</small></div><div><span class="kman-hsi">${bd(m.a)}</span><b>${kz(m.a)}</b><small>Galibiyet</small></div></div><div class="kman-hk"><span>Maç başı <b>${f1(gl / hh.length)}</b> gol</span><span>2,5 üst <b>${u}/${hh.length}</b></span><span>Karşılıklı gol <b>${kg}/${hh.length}</b></span></div>${hh.slice(0, 5).map(r => `<div class="kmh2s"><small>${E(r.d || '')}</small><span class="${r.x > r.y ? 'b' : ''}">${E(r.h)}${bd(r.h)}</span><i class="kmh2sk">${r.x} - ${r.y}</i><span class="${r.y > r.x ? 'b' : ''}">${bd(r.a)}${E(r.a)}</span></div>`).join('')}`));
     }
+    if (mod && mod[0] === '+') return mod.slice(1).split(',').map(w => out.find(h => h.includes('kman kman-' + w + '"')) || '').join('');
     if (!out.length) return card('kman', '<h3 class="kmb">Analiz</h3><p class="kmbos">Bu maç için analiz verisi yok.</p>');
     return out.join('') + '<p class="kman-uy">İstatistiksel analiz; bahis tavsiyesi değildir. Hiçbir bahis risksiz değildir.</p>';
   }
@@ -820,6 +821,54 @@
       <tbody>${liste.map(p => `<tr>${oyuncu(p)}${kol.map(c => `<td>${hucre(p, c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       ${devreNot ? '<p class="kmkay">Oyuncu istatistikleri maçın tamamı içindir (kaynak devreye bölmüyor).</p>' : ''}      ${px.tam ? '' : '<p class="kmkay">Ayrıntılı oyuncu istatistikleri (şut, pas, mücadele) bu maç için henüz yok; puan, dakika, gol, asist ve kart gösteriliyor.</p>'}`);
   }
+
+  // ---- Analiz sekmesi v2 (29 Kas 2026): hizli bakis kartlari + derin analiz ----
+  // Mac sonucu: oran (varsa odds.b, yoksa adil 1/ihtimal) + model ihtimali tek kartta (Kim kazanir + Piyasa beklentisi yerine)
+  function macSonucu(m) {
+    let P = null; if (!m.np && m.p) { try { P = pa(m); } catch (e) { P = m.p; } }
+    const K = ['1', 'X', '2'], O = K.map(k => typeof B365 === 'function' ? B365(m, k) : null), varO = O.some(Boolean);
+    if (!P && !varO) return '';
+    const f = P ? P.indexOf(Math.max(...P)) : -1;
+    const kut = K.map((k, i) => { const p = P ? P[i] : null, o = O[i] || (p > 0 ? Math.max(1.01, 1 / p) : null);
+      return `<div class="kmy-ob${i === f ? ' kmy-f' : ''}"><div class="kmy-obr"><span>${k}</span><b>${o ? (+o).toFixed(2) : '–'}</b></div>${p != null ? `<i class="kmy-pb"><u style="width:${Math.round(p * 100)}%"></u></i><small>Model %${Math.round(p * 100)}</small>` : '<small>Model verisi yok</small>'}</div>`; }).join('');
+    return card('kmy-ms', `<h3 class="kmb">Maç sonucu <small>oran · model ihtimali</small></h3><div class="kmy-od">${kut}</div>${P ? kadroEtkiNotu(m) : ''}<p class="kmkay">${varO ? 'Oranlar anlık değişebilir.' : 'Oran verisi yok; adil oran (1/ihtimal) gösteriliyor.'} Hiçbir bahis risksiz değildir.</p>`);
+  }
+  // Puan durumu: yalniz iki takimin satiri
+  function puanMini(m) {
+    const tb = tabloSatir(m.c) || [], l = tb.filter(x => x.n === m.h || x.n === m.a).sort((a, b) => a.r - b.r);
+    if (l.length < 2) return '';
+    const av = x => { const v = (+x.f || 0) - (+x.a || 0); return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; }, om = x => (+x.w || 0) + (+x.d || 0) + (+x.l || 0);
+    return card('kmy-pm', `<div class="kmy-bas"><h3 class="kmb">Puan durumu</h3><button type="button" class="kmy-lnk" data-dt="z">Tablo ›</button></div>
+      <table class="kmy-pt"><thead><tr><th>#</th><th>Takım</th><th>O</th><th>AV</th><th>P</th></tr></thead><tbody>${l.map(x => `<tr><td>${x.r}</td><td><span data-tm="${E(x.n)}">${bd(x.n)}<em>${E(x.n)}</em></span></td><td>${om(x) || '–'}</td><td>${av(x)}</td><td><b>${x.p}</b></td></tr>`).join('')}</tbody></table>`);
+  }
+  // Karsilasmalar: buyuk ozet + yatay kaydirilan skor kutulari; kayit yoksa eski kart (indeks verisi)
+  function h2hYatay(m) {
+    let l = null; try { l = HH[[m.h, m.a].sort().join('|')]; } catch (e) { }
+    if (!Array.isArray(l) || !l.length) return h2hKarti(m);
+    const kz = n => l.filter(r => (r.h === n && +r.x > +r.y) || (r.a === n && +r.y > +r.x)).length, br = l.filter(r => +r.x === +r.y).length;
+    const gl = l.reduce((a, r) => a + (+r.x || 0) + (+r.y || 0), 0), u = l.filter(r => (+r.x) + (+r.y) > 2.5).length, kg = l.filter(r => +r.x > 0 && +r.y > 0).length;
+    return card('kmy-hh', `<h3 class="kmb orta">Aralarındaki maçlar <small>son ${l.length}</small></h3>
+      <div class="kmy-hz"><span>${bd(m.h, 1)}</span><div class="kmy-hn"><div><b>${kz(m.h)}</b><small>Galibiyet</small></div><div><b>${br}</b><small>Beraberlik</small></div><div><b>${kz(m.a)}</b><small>Galibiyet</small></div></div><span>${bd(m.a, 1)}</span></div>
+      <div class="kmy-cps">${l.map(r => `<div class="kmy-cp"><div>${bd(r.h)}<b>${+r.x} - ${+r.y}</b>${bd(r.a)}</div><small>${E(r.d || '')}</small></div>`).join('')}</div>
+      <div class="kmy-hk"><span>Maç başı <b>${(Math.round(gl / l.length * 10) / 10).toFixed(1).replace('.', ',')}</b> gol</span><span>2,5 üst <b>${u}/${l.length}</b></span><span>Karşılıklı gol <b>${kg}/${l.length}</b></span></div>
+      <button type="button" class="kmy-lnk orta" data-dt="m">Tüm karşılaşmalar ›</button>`);
+  }
+  // Mac bilgisi: lig/hafta, tarih + takvime ekle (.ics), stadyum, hakem, yayin; veri olmayan satir cikmaz
+  function macBilgiListe(m) {
+    const x = xm(m), tur = x.round || m.rd, v = x.venue || {}, hk = (x.ref && x.ref.name) || hakemAdi(m), r = [];
+    const sat = (i, a, b, ek) => `<li><i class="kmy-bi">${i}</i><div><b>${a}</b>${b ? `<small>${b}</small>` : ''}</div>${ek || ''}</li>`;
+    r.push(sat(ligLg(m.c, 'kucuk'), E(ligAd(m.c)), tur ? E(tur) : ''));
+    let ics = '';
+    if (m.t && stt(m).k === 'wait') { const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), t0 = Date.parse(m.t);
+      const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Simuleto//TR', 'BEGIN:VEVENT', 'UID:' + encodeURIComponent(key(m)) + '@simuleto.com', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(t0), 'DTEND:' + z(t0 + 105 * 60000), 'SUMMARY:' + m.h + ' - ' + m.a, 'DESCRIPTION:' + ligAd(m.c) + ' · simuleto.com', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      ics = `<a class="kmy-lnk" href="data:text/calendar;charset=utf-8,${encodeURIComponent(txt)}" download="mac.ics">Takvime ekle ›</a>`; }
+    r.push(sat(ic.tarih, E(gunEtiket(m.t) || uzunTarih(m.t)) + ' · ' + hm(m.t), '', ics));
+    if (v.name) r.push(sat(ic.stad || ic.konum, E(v.name), E([v.city, v.cap ? Number(v.cap).toLocaleString('tr-TR') + ' kişi' : ''].filter(Boolean).join(' · '))));
+    if (hk) r.push(sat(ic.hakem || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg>', E(hk), 'Hakem'));
+    if (x.tv) r.push(sat(ic.tv, E(x.tv), 'Yayın'));
+    return card('kmy-mb', `<h3 class="kmb">Maç bilgisi</h3><ul class="kmy-bl">${r.join('')}</ul>`);
+  }
+  const ANZ_UY = '<p class="kman-uy">İstatistiksel analiz; bahis tavsiyesi değildir. Hiçbir bahis risksiz değildir.</p>';
   const eskiDetail = detail;
   window.detail = function (m) {
     const eski = eskiDetail(m);
@@ -828,7 +877,7 @@
     if (DAR.matches) {
       // telefon: tek akis (FotMob mobil sirasi); sag sutun kartlari Bilgiler sekmesinin icinde
       let ana;
-      if (dt === 'a') ana = kimKazanir(m) + piyasa(m) + analizSekmesi(m);
+      if (dt === 'a') ana = macSonucu(m) + puanMini(m) + formKarti(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+gp,on,oc') + macBilgiListe(m) + ANZ_UY;
       else if (dt === 'p') ana = onemliIstatistik(m) + (etkinlikler(m) || olaylarKarti(m)) + macBilgiKarti(m) + stadKarti(x.venue) + hakemKarti(x.ref || hakemTm(m)) + tabloLig(m.c, [m.h, m.a]) + sonrakiMac(m) + formKarti(m) + kimKazanir(m) + piyasa(m) + h2hKarti(m) + analizSekmesi(m, 'oneri') + (typeof kpBox === 'function' ? kpBox(m) : '') + bilgiKarti(m) + (takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb);
       else if (dt === 'z' && tabloSatir(m.c).length) ana = tabloLig(m.c, [m.h, m.a]);
       else if (dt === 'k') ana = kadroKarti(m);
@@ -837,9 +886,9 @@
       else ana = `<div class="kmeski">${p.kalan}</div>`;
       return sahaFoto(macBaslikMobil(m) + ana);
     }
-    const yan =`<div class="mside">${kimKazanir(m)}${piyasa(m)}${dt === 'a' || dt === 'p' ? analizSekmesi(m, 'oneri') : ''}${stadKarti(x.venue)}${hakemKarti(x.ref || hakemTm(m))}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>`;
+    const yan = dt === 'a' ? `<div class="mside">${macSonucu(m)}${analizSekmesi(m, 'oneri')}${puanMini(m)}${macBilgiListe(m)}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>` : `<div class="mside">${kimKazanir(m)}${piyasa(m)}${dt === 'a' || dt === 'p' ? analizSekmesi(m, 'oneri') : ''}${stadKarti(x.venue)}${hakemKarti(x.ref || hakemTm(m))}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>`;
     let ana;
-    if (dt === 'a') ana = analizSekmesi(m, 'oneriYok');
+    if (dt === 'a') ana = formKarti(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+gp,oc') + ANZ_UY;
     else if (dt === 'p') ana = onemliIstatistik(m) + (etkinlikler(m) || olaylarKarti(m)) + kadroKarti(m) + formKarti(m) + sonrakiMac(m) + h2hKarti(m) + (typeof kpBox === 'function' ? kpBox(m) : '');
     else if (dt === 'z' && tabloSatir(m.c).length) ana = tabloLig(m.c, [m.h, m.a]);
     else if (dt === 'k') ana = kadroKarti(m);
