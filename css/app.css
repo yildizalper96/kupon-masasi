@@ -2900,3 +2900,7 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmc .kmy-cp{flex:1 0 128px;padding:10px 12px}
 .kmc .kmy-cp b{font-size:17px}
 @media (max-width:1099px){.kmc .kmy-pt th:nth-child(n+3),.kmc .kmy-pt td:nth-child(n+3){width:auto}.kmc .kmy-pt th.kmy-fm,.kmc .kmy-pt td.kmy-fm{padding-left:6px}.kmc .kmy-k{width:17px;height:17px;border-radius:4px;font-size:9.5px;margin-left:2px}.kmc .kmy-pt td{padding-top:8px;padding-bottom:8px;font-size:13px}.kmc .kmy-cp{flex:1 0 118px}}
+/* telefon: aralarindaki maclarin hepsi tek ekranda (kaydirma yok), satir satir: tarih solda, skor sagda */
+@media (max-width:1099px){.kmc .kmy-cps{display:grid;grid-template-columns:1fr;gap:6px;overflow:visible;scroll-snap-type:none}
+.kmc .kmy-cp{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;scroll-snap-align:none}
+.kmc .kmy-cp small{order:-1;font-size:12px}.kmc .kmy-cp div{gap:10px}.kmc .kmy-cp b{min-width:46px;text-align:center}}
