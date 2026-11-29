@@ -188,7 +188,7 @@ for (const m of cand) {
       if (lv.fin && !e.injAt && canSpend()) {
         try {
           const ij = await api('/injuries?fixture=' + m.id);
-          e.inj = ij.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, r: x.player.reason || x.player.type || '' }));
+          e.inj = ij.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, id: x.player.id, ty: x.player.type || '', r: x.player.reason || x.player.type || '' }));
           e.injAt = new Date().toISOString(); log.push(`${m.h}-${m.a}: eksik ${e.inj.length} (mac sonu)`);
         } catch (x) { log.push('eksik hata: ' + String(x.message).slice(0, 80)); }
       }
@@ -207,7 +207,7 @@ for (const m of cand) {
     n++;
     try {
       const ij = await api('/injuries?fixture=' + m.id);
-      e.inj = ij.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, r: x.player.reason || x.player.type || '' }));
+      e.inj = ij.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, id: x.player.id, ty: x.player.type || '', r: x.player.reason || x.player.type || '' }));
       e.injAt = new Date().toISOString(); log.push(`${m.h}-${m.a}: eksik ${e.inj.length} (geriye donuk)`);
     } catch (x) { log.push('eksik hata: ' + String(x.message).slice(0, 80)); }
   }
@@ -232,10 +232,11 @@ for (const m of cand) {
   }
 
   // piyasa beklentisi (Pro plan: maca 6 saatten az kala 2 saatte bir, oncesinde 8 saatte bir)
-  // KILIT (26 Kas 2026): maca 3 saatten az kala oran GUNCELLENMEZ (hic oran yoksa ve mac baslamadiysa bir kez alinir).
-  // Sebep: Shakhtar-Fenerbahce'de mactan 14 dk once gelen oran "en olasi secim"i X2'den 1X'e cevirdi; mac sonrasi oneriler degismis gorundu.
-  const kilit = ko < now + HRS(3);
-  if (!PH && soon && canSpend() && (kilit ? (!e.odds && ko > now) : age(e.oddsAt) > HRS(ko < now + HRS(6) ? 2 : 8))) {
+  // KILIT (29 Kas 2026, kullanici karari; onceki 3 saat): oran resmi 11 aciklanmadan hemen once (maca 75 dk, Avrupa kupasi 95 dk kala) donar.
+  // Son tahmin resmi 11 ile tools/kadro-etki.mjs'de verilir; resmi 11 surprizleri (rotasyon) oranda olmadigi icin orada eklenir.
+  // Son 3 saatte oran 45 dk'da bir tazelenir (sakatlik/kadro haberleri piyasaya yansisin).
+  const kilit = ko < now + (EURO.has(m.c) ? 95 : 75) * 60e3;
+  if (!PH && soon && canSpend() && (kilit ? (!e.odds && ko > now) : age(e.oddsAt) > (ko < now + HRS(3) ? 45 * 60e3 : HRS(ko < now + HRS(6) ? 2 : 8)))) {
     try {
       const j = await api('/odds?fixture=' + m.id);
       const mk = marketFrom(j.response);
@@ -248,7 +249,7 @@ for (const m of cand) {
   if (!PH && soon && canSpend() && age(e.injAt) > HRS(6)) {
     try {
       const j = await api('/injuries?fixture=' + m.id);
-      e.inj = j.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, r: x.player.reason || x.player.type || '' }));
+      e.inj = j.response.map(x => ({ s: x.team.id === e.hid ? 'h' : 'a', n: x.player.name, id: x.player.id, ty: x.player.type || '', r: x.player.reason || x.player.type || '' }));
       e.injAt = new Date().toISOString(); log.push(`${m.h}-${m.a}: eksik ${e.inj.length}`);
     } catch (er) { log.push('eksik hata: ' + String(er.message).slice(0, 80)); }
   }

@@ -30,6 +30,8 @@ const steps = {
   veri: [], // istek yok: yalnizca islem + commit (bulutta gecmis cekiminden sonra)
 }[mode];
 for (const [s, ...a] of steps) run(node, [s, ...a]);
+// kadro etkisi: eksik/rotasyon katsayisi + resmi 11 gelince son tahmin ve kilit (istek yok; model-guc'tan once, kilidi o da okur)
+run(node, ['tools/kadro-etki.mjs']);
 // biten maclar -> sezon kaydi (puan tablosu, form, son maclar; istek yok). Kota bitse de daha once cekilmis sonuclar islenir.
 run(node, ['tools/sonuc-ekle.mjs']);
 // gol kralligi: API cift sayimini mac olaylarindan duzelt (istek yok)

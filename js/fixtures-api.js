@@ -99,14 +99,14 @@
       };
       d.m.forEach(function (x) {
         var key = x.c + '|' + x.h + '|' + x.a;
-        if (have.has(key)) { if (x.id) { var r0 = R.find(function (q) { return !q.api && q.c === x.c && q.h === x.h && q.a === x.a; }); if (r0) r0.api = x.id; } setRes(key, x); return; } // elle yazili (veya onceden eklenmis) mac: yalnizca skor/durum
+        if (have.has(key)) { if (x.id) { var r0 = R.find(function (q) { return !q.api && q.c === x.c && q.h === x.h && q.a === x.a; }); if (r0) r0.api = x.id; } var r1 = R.find(function (q) { return q.c === x.c && q.h === x.h && q.a === x.a; }); if (r1 && x.p && (String(r1.kf) !== String(x.kf) || JSON.stringify(r1.ke) !== JSON.stringify(x.ke) || r1.lk !== x.lk)) { r1.kf = x.kf; r1.ke = x.ke; r1.lk = x.lk; changed++; } setRes(key, x); return; } // elle yazili (veya onceden eklenmis) mac: yalnizca skor/durum
         // mac listesinde yeni
         if (!(x.c in LN)) return; // bilinmeyen lig
         // ayni yarismada ayni saatte, takimlardan biri ortak baska bir kayit varsa bu bir kopyadir (ornegin ayni takimin Ingilizce/Turkce adi): ekleme
         var xt = +new Date(x.t);
         if (R.some(function (r) { return r.c === x.c && Math.abs(+r.t - xt) < 3600e3 && (r.h === x.h || r.a === x.a || r.h === x.a || r.a === x.h); })) { have.add(key); return; }
         have.add(key);
-        var m = { c: x.c, t: new Date(x.t), h: x.h, a: x.a, p: x.p || [1 / 3, 1 / 3, 1 / 3], np: !x.p, api: x.id };
+        var m = { c: x.c, t: new Date(x.t), h: x.h, a: x.a, p: x.p || [1 / 3, 1 / 3, 1 / 3], np: !x.p, api: x.id, kf: x.kf, ke: x.ke, lk: x.lk };
         R.push(m);
         added++;
         setRes(key, x);
@@ -332,7 +332,7 @@
       // gorunmuyordu (27 Kas 2026, Car 25 Kas). Ayni mac R'de (elle girilmis, api id'siz) varsa yalniz skoru yaz.
       var ayni = R.find(function (m) { return !m._fin && m.c === x.c && ((m.h === x.h && m.a === x.a && Math.abs(m.t - t) < 864e5) || (Math.abs(m.t - t) < 6e4 && (m.h === x.h || m.a === x.a))); });
       if (ayni) { var k2 = ayni.c + '|' + ayni.h + '|' + ayni.a; if (!RES[k2] || RES[k2].charAt(0) === 'L') RES[k2] = x.x + '-' + x.y; return; }
-      R.push({ c: x.c, t: t, h: x.h, a: x.a, p: ok ? x.p : [1 / 3, 1 / 3, 1 / 3], np: !ok, api: x.id, _fin: 1 });
+      R.push({ c: x.c, t: t, h: x.h, a: x.a, p: ok ? x.p : [1 / 3, 1 / 3, 1 / 3], np: !ok, api: x.id, kf: x.kf, _fin: 1 });
       ids.add(x.id);
       if (!RES[key] || RES[key].charAt(0) === 'L') RES[key] = x.x + '-' + x.y;
       n++;

@@ -200,8 +200,8 @@ const finAdd = list => {
     for (const m of list) {
       if (!FIN_OK.has(m.st) || !m.sc || m.sc[0] == null) continue;
       const v = byId.get(m.id);
-      if (!v) { byId.set(m.id, { id: m.id, c: m.c, t: m.t, h: m.h, a: m.a, x: m.sc[0], y: m.sc[1], ...(m.p ? { p: m.p } : {}) }); n++; }
-      else if (!v.p && m.p) { v.p = m.p; n++; }
+      if (!v) { byId.set(m.id, { id: m.id, c: m.c, t: m.t, h: m.h, a: m.a, x: m.sc[0], y: m.sc[1], ...(m.p ? { p: m.p } : {}), ...(m.kf ? { kf: m.kf } : {}) }); n++; }
+      else if (!v.p && m.p) { v.p = m.p; if (m.kf) v.kf = m.kf; n++; }
     }
     if (!n) return;
     const m = [...byId.values()].sort((a, b) => b.t.localeCompare(a.t)).slice(0, 600);
@@ -379,11 +379,14 @@ let pPiyasa = 0, pApi = 0, pKilit = 0;
 // Tahmin kilidi (27 Kas 2026): maca 3 saatten az kala ya da mac basladiysa onceki p/ps KORUNUR. Sebep: Alanyaspor-Konyaspor
 // macinda 6 saatlik tam calisma devre arasinda yeni piyasa olasiligini yazdi, en olasi secim X2 -> 1X dondu ve mac sonu
 // kullanicinin gordugu son mac oncesi tahmin yerine baska tahmin degerlendirildi. Mac oncesi son tahmin = mac sonu degerlendirilen.
-const eskiP = (() => { const r = new Map(); for (const f of ['finished.json', 'latest.json']) { try { const j = JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8').replace(/^﻿/, '')); for (const x of (j.m || j)) if (x && Array.isArray(x.p) && x.p.length === 3) r.set(x.id, { p: x.p, ps: x.ps || r.get(x.id)?.ps }); } catch (e) {} } return r; })();
-const kilitMs = Date.now() + 3 * 3600e3;
+const eskiP = (() => { const r = new Map(); for (const f of ['finished.json', 'latest.json']) { try { const j = JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8').replace(/^﻿/, '')); for (const x of (j.m || j)) if (x && Array.isArray(x.p) && x.p.length === 3) { const o = r.get(x.id) || {}; r.set(x.id, { p: x.p, ps: x.ps || o.ps, kf: x.kf || o.kf, ke: x.ke || o.ke, lk: x.lk || o.lk }); } } catch (e) {} } return r; })();
+// 29 Kas 2026 (kullanici karari): kilit artik "3 saat kala" degil, RESMI 11 sonrasi. tools/kadro-etki.mjs iki takimin resmi 11'i gelince
+// son tahmini (p + kadro katsayisi kf) yazar ve lk=1 koyar; o andan sonra (ve mac basladiysa) p/ps/kf/ke korunur.
 for (const m of matches) {
   const e = eskiP.get(m.id);
-  if (e && (Date.parse(m.t) <= kilitMs || (m.st && m.st !== 'NS' && m.st !== 'TBD'))) { m.p = e.p; if (e.ps) m.ps = e.ps; pKilit++; continue; }
+  if (e && (e.lk || (m.st && m.st !== 'NS' && m.st !== 'TBD'))) { m.p = e.p; if (e.ps) m.ps = e.ps; if (e.kf) m.kf = e.kf; if (e.ke) m.ke = e.ke; if (e.lk) m.lk = 1; pKilit++; continue; }
+  if (e && e.kf) m.kf = e.kf; // kilitsiz: kadro-etki ayni calismada yeniden hesaplar
+  if (e && e.ke) m.ke = e.ke;
   const o = detOdds[m.id]?.odds?.p;
   if (Array.isArray(o) && o.length === 3 && o.every(Number.isFinite) && o.reduce((a, b) => a + b, 0) > 0.9) { m.p = o.map(x => +x.toFixed(4)); m.ps = 'piyasa'; pPiyasa++; continue; }
   let v = cache[m.id];

@@ -632,7 +632,14 @@
     return card('kmkim', `<h3 class="kmb orta">Kim kazanır? <small>model</small></h3>
       <div class="kmkim-r"><div>${bd(m.h, 1)}</div><div><span class="kmx">X</span></div><div>${bd(m.a, 1)}</div></div>
       <div class="kmkim-o">${P.map((p, i) => `<div class="${i === f ? 'f' : ''}"><small>${['1', 'X', '2'][i]}</small><b>%${Math.round(p * 100)}</b><em>adil ${p > 0 ? (1 / p).toFixed(2) : '–'}</em></div>`).join('')}</div>
-      <p class="kmkay">Model tahmin oranı: bahis sitesi oranı değildir.</p>`);
+      ${kadroEtkiNotu(m)}<p class="kmkay">Model tahmin oranı: bahis sitesi oranı değildir.</p>`);
+  }
+  // kadro etkisi (29 Kas 2026; tools/kadro-etki.mjs m.kf/m.ke): eksik/rotasyon oyunculari tahmine yansir, resmi 11 ile kesinlesir
+  function kadroEtkiNotu(m) {
+    const k = m.ke; if (!k || !((k.h || []).length || (k.a || []).length)) return m.lk ? '<p class="kmkay">Resmi 11 ile kesinleşti.</p>' : '';
+    const s = (t, l) => l && l.length ? `<b>${E(t)}:</b> ${l.map(E).join(', ')}` : '';
+    const ls = [s(m.h, k.h), s(m.a, k.a)].filter(Boolean).join(' · ');
+    return `<p class="kmkay">${k.k === 'xi' ? 'Resmi 11’de olmayan düzenli oyuncular' : 'Eksikler (haber ve sakat listesi)'}: ${ls}. ${m.lk ? 'Tahmin resmi 11 ile kesinleşti.' : 'Tahmin buna göre güncellendi; resmi 11 gelince kesinleşir.'}</p>`;
   }
   function stadKarti(v) {
     if (!v || !v.name) return '';

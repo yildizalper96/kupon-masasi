@@ -282,7 +282,8 @@ const fh=f?f[0]:1,fa=f?f[1]:1,A=pm(T*s*fh),B=pm(T*(1-s)*fa);let t=0,r={o15:0,o25
 const rsg=(m,x)=>{const g=n=>SLG[n]?`${n} bu sezon maç başı ${(sm(SLG[n]).f/SLG[n].length).toFixed(1)} atıp ${(sm(SLG[n]).c/SLG[n].length).toFixed(1)} yiyor.`:'',q=gmk(m);return`${g(m.h)} ${g(m.a)} Beklenen gol: ${m.h} ${q.lh.toFixed(1)}, ${m.a} ${q.la.toFixed(1)} (${q.src=='p'?'piyasanın 2,5 gol beklentisinden ve 1-X-2 ihtimallerinden':q.src=='g'?'takımların tüm maçlarından hesaplanan güç modelinden ve 1-X-2 ihtimallerinden':'1-X-2 ihtimallerinden ve ligin gol ortalamasından'} hesaplandı). Bu seçeneğin lig geneli baz oranı %${Math.round(x.bs*100)}, bu maçta %${Math.round(x.p*100)}.`};
 let LU={};let PS={};
 const p3=(l,k)=>{const A=pm(l),B=pm(k);let w=0,d=0,v=0;A.forEach((x,i)=>B.forEach((y,j)=>{const z=x*y;i>j?w+=z:i==j?d+=z:v+=z}));const t=w+d+v;return[w/t,d/t,v/t]};
-const luf=m=>{const f=(LU[[m.c,m.h,m.a].join('|')]||{}).f;return f&&(f[0]!=1||f[1]!=1)?f:null};
+// 29 Kas 2026: elle LU notu yoksa otomatik kadro katsayisi (m.kf, tools/kadro-etki.mjs: eksik/rotasyon; resmi 11 sonrasi kilitli)
+const luf=m=>{const f=(LU[[m.c,m.h,m.a].join('|')]||{}).f||(Array.isArray(m.kf)&&m.kf.length==2&&m.kf.every(Number.isFinite)?m.kf:null);return f&&(f[0]!=1||f[1]!=1)?f:null};
 const pa=m=>{const f=luf(m);if(!f)return m.p;const g=gmk(m),q0=p3(g.lh,g.la),q1=p3(g.lh*f[0],g.la*f[1]),r=m.p.map((p,i)=>p*q1[i]/q0[i]),t=r[0]+r[1]+r[2];return r.map(x=>x/t)};
 const NOTOT=new Set(['SA','BL']);const NB=m=>{const t=+m.t;return t>=Date.UTC(2026,10,8)&&t<Date.UTC(2026,10,9)};
 const B365=(m,k)=>{try{const o=window.KMX&&KMX.byKey&&KMX.byKey[[m.c,m.h,m.a].join('|')],v=o&&o.odds&&o.odds.b&&+o.odds.b[k];return v>1?v:null}catch(e){return null}};const EO=(x,m)=>(m&&B365(m,x.k))||Math.max(1.01,x.o);
@@ -10495,7 +10496,7 @@ const recAll=()=>{const B=window.kmBiten?kmBiten():[],ky=R.length+'|'+B.length+'
 const seen=new Set(LGR.map(r=>r.mk)),got=new Set(),out=[];
 const add=m=>{const key=[m.c,m.h,m.a].join('|');if(seen.has(key)||got.has(key)||m.np||!m.p||+m.t<REC0)return;got.add(key);let o;try{o=(pops(m)||[]).slice().sort((x,y)=>y.p-x.p).slice(0,3)}catch(e){return}o.forEach(z=>{if(z&&z.k&&z.p)out.push({c:m.c,t:new Date(m.t).toISOString(),h:m.h,a:m.a,k:z.k,p:z.p,o:1/z.p,mk:key,au:1})})};
 R.forEach(add);
-B.forEach(x=>{if(!x)return;const key=[x.c,x.h,x.a].join('|');if((!RES[key]||RES[key][0]=='L')&&x.x!=null&&x.y!=null&&Number.isFinite(+x.x)&&Number.isFinite(+x.y))RES[key]=x.x+'-'+x.y;if(!x.p||!(x.c in LN))return;add({c:x.c,t:new Date(x.t),h:x.h,a:x.a,p:x.p})});
+B.forEach(x=>{if(!x)return;const key=[x.c,x.h,x.a].join('|');if((!RES[key]||RES[key][0]=='L')&&x.x!=null&&x.y!=null&&Number.isFinite(+x.x)&&Number.isFinite(+x.y))RES[key]=x.x+'-'+x.y;if(!x.p||!(x.c in LN))return;add({c:x.c,t:new Date(x.t),h:x.h,a:x.a,p:x.p,kf:x.kf})});
 RECC=LGR.concat(out);RECK=ky;return RECC};
 window.kmRecAll=recAll;
 // Gecmis gunler (23 Kas 2026): gun listesinde gosterilecek gecmis gunler = elle kayit (LGR) gunleri + sonucu (RES) olan her macin gunu.
