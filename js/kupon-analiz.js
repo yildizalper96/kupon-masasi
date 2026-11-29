@@ -148,7 +148,7 @@
   /* ---------- Turkce oneriler ---------- */
   function advice(a) {
     var out = [], n = a.pend.length;
-    if (!n) { out.push({ c: 'mid', t: a.sureFail ? 'Kartta yatan seçim var, tahmin tutmadı.' : 'Kartın tüm maçları bitti ve seçimlerin hepsi tuttu.' }); return out; }
+    if (!n) { out.push({ c: 'mid', t: a.sureFail ? 'Kartta yatan seçim var, tahmin kartı tutmadı.' : 'Kartın tüm maçları bitti ve seçimlerin hepsi tuttu.' }); return out; }
     var weak = a.weakest;
     if (a.risk === 'low') out.push({ c: 'low', t: 'Düşük riskli görünüyor: ' + n + ' seçimin hepsinin tutma ihtimali %' + pc(a.pAll) + ', en zayıf seçim bile %' + pc(a.minP) + '. Yine de hiçbir bahis risksiz değildir.' });
     else if (a.risk === 'mid') out.push({ c: 'mid', t: 'Orta riskli: hepsinin tutma ihtimali %' + pc(a.pAll) + '.' + (n > 1 && weak ? ' En zayıf halka: ' + weak.lab + ' (%' + pc(weak.p) + ').' : '') });
@@ -220,8 +220,8 @@
 
   function ozet(a) {
     var n = a.pend.length, w = a.weakest;
-    if (!n) return a.sureFail ? 'Kartta yatan seçim var, tahmin tutmadı.' : 'Tüm maçlar bitti, seçimlerin hepsi tuttu.';
-    if (a.sureFail) return 'Yatan seçim olduğu için tahmin tutamaz.';
+    if (!n) return a.sureFail ? 'Kartta yatan seçim var, tahmin kartı tutmadı.' : 'Tüm maçlar bitti, seçimlerin hepsi tuttu.';
+    if (a.sureFail) return 'Yatan seçim olduğu için tahmin kartı tutamaz.';
     if (a.risk === 'low') return 'Seçimlerin hepsi güçlü görünüyor; yine de hiçbir bahis risksiz değildir.';
     var s = a.risk === 'mid' ? 'Kartı en çok zorlayan seçim: ' : 'Riskli: ';
     if (a.risk === 'high' && a.weakList.length > 1) return s + a.weakList.length + ' seçimin ihtimali %' + pc(WEAK) + '\'in altında. En zayıfı çıkarmak kartı belirgin güçlendirir.';

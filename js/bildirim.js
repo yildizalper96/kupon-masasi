@@ -77,8 +77,8 @@
         var od = NaN; try { od = kpTot(s.legs).od; } catch (e) {}
         var stk = +s.stake || 0, fm = function (x) { try { return kFm(x); } catch (e) { return (+x || 0).toFixed(2); } };
         var bil = s.legs.length + ' seçim' + (isFinite(od) ? ' · Oran ' + od.toFixed(2) : '');
-        if (kst === 'hit') ekle({ id: 'k' + s.id, kup: 1, tip: 'khit', baslik: 'Tahmin tuttu! ' + ad, alt: bil + (stk && isFinite(od) ? ' · Getiri ' + fm(stk * od) : '') });
-        else ekle({ id: 'k' + s.id, kup: 1, tip: 'kmiss', baslik: 'Tahmin tutmadı: ' + ad, alt: bil + (stk ? ' · Kasa -' + fm(stk) : '') });
+        if (kst === 'hit') ekle({ id: 'k' + s.id, kup: 1, tip: 'khit', baslik: 'Tahmin kartı tuttu! ' + ad, alt: bil + (stk && isFinite(od) ? ' · Getiri ' + fm(stk * od) : '') });
+        else ekle({ id: 'k' + s.id, kup: 1, tip: 'kmiss', baslik: 'Tahmin kartı tutmadı: ' + ad, alt: bil + (stk ? ' · Kasa -' + fm(stk) : '') });
         n++;
       }
       yeni[s.id] = { l: leg, s: kst };
