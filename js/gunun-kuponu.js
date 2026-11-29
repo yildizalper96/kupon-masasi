@@ -47,7 +47,7 @@
       return h;
     }).join('') +
       '<div class="pk"><span class="big">' + od.toFixed(2) + '</span><span class="s">Toplam tahmini oran<br>Birlikte tutma ihtimali ~%' + Math.round(p * 100) + '</span></div>' +
-      '<button class="kpb" data-kall="' + i + '">Kupona ekle (' + L.length + ' seçim)</button>';
+      '<button class="kpb" data-kall="' + i + '">Simülatöre ekle (' + L.length + ' seçim)</button>';
   }
   function ozet(ms, kat) {
     var L = sec(ms, kat); if (!L.length) return KAT[kat].ad;
@@ -60,11 +60,11 @@
     try {
       if (!bekleyen(ms).length) return h; // gecmis gun: eski kutu aynen
       var id = KUTU.push(ms) - 1, kutu = /^<details class='box cpn'/.test(h);
-      var bas = kutu ? h.slice(0, h.indexOf('</summary>')) : "<details class='box cpn' id='cpd'><summary class='cps'><h3>Günün kuponu</h3><span class='mut'></span></summary>";
+      var bas = kutu ? h.slice(0, h.indexOf('</summary>')) : "<details class='box cpn' id='cpd'><summary class='cps'><h3>Günün tahmini</h3><span class='mut'></span></summary>";
       var lo = kutu ? h.slice(h.indexOf('</summary>') + 10, h.lastIndexOf('</details>')).replace(/^<div class='mut'>[^<]*<\/div>/, '') : (h || '<p class="mut">Bu gün düşük riskli kupon yok.</p>');
       var loOz = (bas.match(/<span class='mut'>([^<]*)<\/span>$/) || [])[1] || '';
       var oz = sekme === 'lo' ? (loOz ? 'Düşük risk · ' + loOz : 'Düşük risk') : ozet(ms, sekme);
-      bas = bas.replace(/<h3>[^<]*<\/h3>/, '<h3>' + (BASLIK || 'Günün kuponu') + '</h3>').replace(/<span class='mut'>[^<]*<\/span>$/, "<span class='mut'>" + oz + '</span>');
+      bas = bas.replace(/<h3>[^<]*<\/h3>/, '<h3>' + (BASLIK || 'Günün tahmini') + '</h3>').replace(/<span class='mut'>[^<]*<\/span>$/, "<span class='mut'>" + oz + '</span>');
       var tabs = '<div class="gk-t" data-gkid="' + id + '">' + SIRA.map(function (k) { return '<button class="gk-c' + (k === sekme ? ' on' : '') + '" data-gks="' + k + '">' + (k === 'lo' ? 'Düşük risk' : KAT[k].ad) + '</button>'; }).join('') + '</div>';
       return bas + '</summary>' + tabs + '<div class="gk-lo"' + (sekme === 'lo' ? '' : ' hidden') + ' data-oz="' + loOz.replace(/"/g, '') + '">' + lo + '</div><div class="gk-p">' + (sekme === 'lo' ? '' : panel(ms, sekme)) + '</div></details>';
     } catch (e) { if (window.console) console.warn('gunun-kuponu:', e); return h; }
@@ -79,7 +79,7 @@
         if (typeof LGS !== 'undefined' && LGS && LGS.c === c && LGS.s && LGS.s !== 'o') return h; if (window.KMLigY && window.KMLigY()) return h;
         var son = Date.now() + 7 * 864e5, ms = bekleyen((R || []).filter(function (m) { return m.c === c && +m.t <= son; }));
         if (!ms.length) return h;
-        BASLIK = 'Haftanın kuponu';
+        BASLIK = 'Haftanın tahmini';
         var k; try { k = window.coupon(ms); } finally { BASLIK = null; }
         if (!k || k.indexOf('gk-t') < 0) return h;
         k = k.replace("<details class='box cpn' id='cpd'", "<details class='box cpn gk-lig' id='cpd' open");
@@ -124,11 +124,11 @@
     // bilet gövdesi + mavi başlık
     x.save(); x.beginPath(); if (x.roundRect) x.roundRect(TX, M, TW, tH, 32); else x.rect(TX, M, TW, tH); x.clip();
     x.fillStyle = PAPER; x.fillRect(TX, M, TW, tH);
-    var g = x.createLinearGradient(TX, M, TX + TW, M + HH); g.addColorStop(0, '#24407f'); g.addColorStop(1, '#5F7FD0'); x.fillStyle = g; x.fillRect(TX, M, TW, HH);
+    var g = x.createLinearGradient(TX, M, TX + TW, M + HH); g.addColorStop(0, '#121f42'); g.addColorStop(1, '#26407e'); x.fillStyle = g; x.fillRect(TX, M, TW, HH);
     x.restore();
     x.textBaseline = 'alphabetic'; logo(x, F, TX + IP, M + 92, 54, '#ffffff', '#cfdcff');
     x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
-    x.fillText('KUPON · ' + new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
+    x.fillText('TAHMİN KARTI · ' + new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
     x.fillText(((risk ? risk.toLocaleUpperCase('tr-TR') + ' · ' : '') + n + ' MAÇ'), TX + IP + (risk ? 28 : 0), M + 236);
     try { x.letterSpacing = '0px'; } catch (e) { }
     x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, baslik, TW - 2 * IP), TX + IP, M + 186);
@@ -172,7 +172,7 @@
   }
   // Simülatör kuponu (taslak KPD ya da kayıtlı KPS) -> görsel; seçimlerin kayıtlı ihtimal/oranı kullanılır
   function paylas(baslik, L, mik) {
-    if (!L || !L.length) { try { kToast('Paylaşılacak kupon yok', 2); } catch (e) { } return; }
+    if (!L || !L.length) { try { kToast('Paylaşılacak tahmin yok', 2); } catch (e) { } return; }
     var legs = L.map(function (q) {
       var m = (R || []).find(function (r) { return [r.c, r.h, r.a].join('|') === q.mk; }); if (!m) return null;
       var p = +q.p || null, od = +q.od || null; try { if (!p) p = kprob(m, q.k); if (!od) od = kodd(m, q.k); } catch (e) { }
@@ -181,20 +181,20 @@
       var sec = q.k; try { sec = String(labx(q.k, m)).replace(/\s*\([^)]*\)\s*$/, ''); } catch (e) { }
       return { mac: m.h + ' – ' + m.a, alt: lig + ' · ' + saat, sec: sec, p: p, od: od || 1 / p };
     }).filter(Boolean);
-    if (!legs.length) { try { kToast('Paylaşılacak kupon yok', 2); } catch (e) { } return; }
+    if (!legs.length) { try { kToast('Paylaşılacak tahmin yok', 2); } catch (e) { } return; }
     var risk = null; try { var r = window.KMA && KMA.analyze(L).risk; risk = r === 'low' ? 'Düşük risk' : r === 'mid' ? 'Orta risk' : r === 'high' ? 'Yüksek risk' : null; } catch (e) { }
     mik = +mik; if (!(mik > 0 && mik < 1e7)) mik = 0;
     var cv = gorsel(baslik, risk, legs, mik);
     cv.toBlob(function (blob) {
       if (!blob) return;
-      var ad = 'simuleto-kupon.png', file = null; try { file = new File([blob], ad, { type: 'image/png' }); } catch (e) { }
+      var ad = 'simuleto-tahmin-karti.png', file = null; try { file = new File([blob], ad, { type: 'image/png' }); } catch (e) { }
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: 'Simuleto', text: baslik + ' · simuleto.com' }).catch(function () { });
         return;
       }
       var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-      try { kToast('Kupon görseli indirildi', 1); } catch (e) { }
+      try { kToast('Tahmin kartı indirildi', 1); } catch (e) { }
     }, 'image/png');
   }
   // Simülatör: taslağa ve kayıtlı kuponlara "Görsel olarak paylaş" düğmesi
@@ -215,8 +215,8 @@
     var sd = e.target && e.target.closest && e.target.closest('[data-gksd],[data-gkss]');
     if (sd) {
       e.preventDefault(); e.stopPropagation();
-      if (sd.hasAttribute('data-gksd')) { var nm = ((document.getElementById('kpname') || {}).value || (typeof KPEN !== 'undefined' && KPEN) || '').trim(); paylas(nm || 'Kuponum', typeof KPD !== 'undefined' ? KPD : [], typeof KPST !== 'undefined' ? KPST : 0); }
-      else { var id = sd.getAttribute('data-gkss'), sl = (typeof KPS !== 'undefined' ? KPS : []).find(function (z) { return String(z.id) === id; }); if (sl) paylas(sl.name || 'Kuponum', sl.legs, sl.stake); }
+      if (sd.hasAttribute('data-gksd')) { var nm = ((document.getElementById('kpname') || {}).value || (typeof KPEN !== 'undefined' && KPEN) || '').trim(); paylas(nm || 'Tahmin kartım', typeof KPD !== 'undefined' ? KPD : [], typeof KPST !== 'undefined' ? KPST : 0); }
+      else { var id = sd.getAttribute('data-gkss'), sl = (typeof KPS !== 'undefined' ? KPS : []).find(function (z) { return String(z.id) === id; }); if (sl) paylas(sl.name || 'Tahmin kartım', sl.legs, sl.stake); }
       return;
     }
     var b = e.target && e.target.closest && e.target.closest('[data-gks]'); if (!b) return;
