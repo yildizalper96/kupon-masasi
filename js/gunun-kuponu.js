@@ -93,68 +93,81 @@
   function satirSar(ctx, t, w) { var k = String(t).split(' '), out = [], cur = ''; k.forEach(function (x) { var y = cur ? cur + ' ' + x : x; if (ctx.measureText(y).width > w && cur) { out.push(cur); cur = x; } else cur = y; }); if (cur) out.push(cur); return out; }
   function kirp(ctx, t, w) { t = String(t); if (ctx.measureText(t).width <= w) return t; while (t.length > 1 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
   // marka logosu: "simulet" + top seklinde "o" (index.html #kmball yolu, uygulamadaki .wm ile ayni oranlar)
-  function logo(x, F, X, Y, sz) {
-    x.save(); x.fillStyle = '#e8edf1'; x.font = '700 ' + sz + 'px ' + F; try { x.letterSpacing = (-0.035 * sz) + 'px'; } catch (e) { }
+  function logo(x, F, X, Y, sz, c1, c2) {
+    x.save(); x.fillStyle = c1 || '#e8edf1'; x.font = '700 ' + sz + 'px ' + F; try { x.letterSpacing = (-0.035 * sz) + 'px'; } catch (e) { }
     x.fillText('simulet', X, Y); var w = x.measureText('simulet').width; try { x.letterSpacing = '0px'; } catch (e) { }
     var el = document.getElementById('kmball'), d = el && el.getAttribute('d'), b = 0.63 * sz, bx = X + w + 0.045 * sz, by = Y - b + 0.012 * sz;
     if (d && window.Path2D) {
       var k = b / 424; x.translate(bx, by); x.scale(k, k); x.translate(-44, -44);
-      var pth = new Path2D(d); x.fillStyle = '#8EAAEB'; x.strokeStyle = '#8EAAEB'; x.lineWidth = 16; x.lineJoin = 'round'; x.fill(pth, 'evenodd'); x.stroke(pth);
+      var pth = new Path2D(d); x.fillStyle = c2 || '#8EAAEB'; x.strokeStyle = c2 || '#8EAAEB'; x.lineWidth = 16; x.lineJoin = 'round'; x.fill(pth, 'evenodd'); x.stroke(pth);
     } else { x.fillText('o', bx, Y); }
     x.restore();
   }
   var para = function (v) { return (+v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   function rr(x, X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); x.fill(); }
   function gorsel(baslik, risk, legs, mik) {
-    // 29 Kas 2026: kart yüksekliği metne göre (uzun maç/seçim adı alt satıra kayar, kutudan taşmaz); tuval boyu içeriğe göre uzar (en az 1080x1350)
-    var W = 1080, P = 72, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
-    var CP = 30, GAP = 18, rw = 190, tw = W - 2 * P - 2 * CP - rw - 24;
-    var lay = legs.map(function (l) {
-      x.font = '700 40px ' + F; var a = satirSar(x, l.mac, tw).slice(0, 2);
-      x.font = '500 28px ' + F; var b = kirp(x, l.alt, tw);
-      x.font = '600 34px ' + F; var c = satirSar(x, l.sec, tw).slice(0, 3);
-      return { a: a, b: b, c: c, h: Math.max(2 * CP + a.length * 50 + 40 + c.length * 44 + 4, 150) };
+    // 29 Kas 2026: "Bilet" tasarımı (kullanıcı seçimi): kâğıt bilet, marka mavisi başlık, kesik çizgili koçan, barkod.
+    // Satır yüksekliği metne göre (uzun maç/seçim alt satıra kayar); tuval boyu içeriğe göre uzar (en az 1080x1350).
+    var W = 1080, M = 54, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
+    var BG = '#161d2a', PAPER = '#f4f2ec', INK = '#18202c', SUB = '#5b6370', DASH = '#c3c0b6';
+    var TX = M, TW = W - 2 * M, IP = 54, rw = 170, tw = TW - 2 * IP - rw - 20, HH = 270;
+    var n = legs.length, lay = legs.map(function (l) {
+      x.font = '700 36px ' + F; var a = satirSar(x, l.mac, tw).slice(0, 2);
+      x.font = '600 30px ' + F; var c = satirSar(x, l.sec, tw).slice(0, 3);
+      x.font = '500 24px ' + F; var b = kirp(x, l.alt, tw);
+      return { a: a, b: b, c: c, h: Math.max(a.length * 46 + c.length * 40 + 34 + 40, 124) };
     });
-    var kart = lay.reduce(function (s, k) { return s + k.h + GAP; }, 0);
-    var alt = 196 + (mik > 0 ? 102 : 0) + 96, H = Math.max(1350, 390 + kart + 10 + alt);
-    cv.width = W; cv.height = H;
-    var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0';
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141d27'); g.addColorStop(1, '#0b1117'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.textBaseline = 'alphabetic'; logo(x, F, P, 122, 64);
-    x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.textAlign = 'right';
-    x.fillText(new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }), W - P, 118); x.textAlign = 'left';
-    x.fillStyle = '#ffffff'; x.font = '800 74px ' + F; x.fillText(kirp(x, baslik, W - 2 * P), P, 250);
-    if (risk) { x.font = '700 34px ' + F; var bw = x.measureText(risk).width + 48;
-    x.fillStyle = RC; rr(x, P, 284, bw, 60, 30);
-    x.fillStyle = '#fff'; x.fillText(risk, P + 24, 326); }
-    var y = 390;
+    var leg = lay.reduce(function (t, k) { return t + k.h; }, 0), stub = 210 + (mik > 0 ? 70 : 0);
+    var tH = HH + 30 + leg + 40 + stub, H = Math.max(1080, M + tH + 110);
+    tH = H - M - 110; cv.width = W; cv.height = H;
+    x.fillStyle = BG; x.fillRect(0, 0, W, H);
+    // bilet gövdesi + mavi başlık
+    x.save(); x.beginPath(); if (x.roundRect) x.roundRect(TX, M, TW, tH, 32); else x.rect(TX, M, TW, tH); x.clip();
+    x.fillStyle = PAPER; x.fillRect(TX, M, TW, tH);
+    var g = x.createLinearGradient(TX, M, TX + TW, M + HH); g.addColorStop(0, '#24407f'); g.addColorStop(1, '#5F7FD0'); x.fillStyle = g; x.fillRect(TX, M, TW, HH);
+    x.restore();
+    x.textBaseline = 'alphabetic'; logo(x, F, TX + IP, M + 92, 54, '#ffffff', '#cfdcff');
+    x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
+    x.fillText('KUPON · ' + new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
+    x.fillText(((risk ? risk.toLocaleUpperCase('tr-TR') + ' · ' : '') + n + ' MAÇ'), TX + IP + (risk ? 28 : 0), M + 236);
+    try { x.letterSpacing = '0px'; } catch (e) { }
+    x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, baslik, TW - 2 * IP), TX + IP, M + 186);
+    if (risk) { var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
+      try { x.letterSpacing = '0px'; } catch (e) { }
+      x.fillStyle = RC; x.beginPath(); x.arc(TX + IP + 9, M + 228, 9, 0, 7); x.fill(); }
+    // seçimler
+    var y = M + HH + 30;
     legs.forEach(function (l, i) {
-      var k = lay[i], ix = P + CP, ty = y + CP;
-      x.fillStyle = 'rgba(255,255,255,.05)'; rr(x, P, y, W - 2 * P, k.h, 26);
-      x.fillStyle = '#ffffff'; x.font = '700 40px ' + F; k.a.forEach(function (t) { ty += 42; x.fillText(t, ix, ty); ty += 8; });
-      x.fillStyle = '#93a1ad'; x.font = '500 28px ' + F; ty += 32; x.fillText(k.b, ix, ty); ty += 8;
-      x.fillStyle = '#dfe6ec'; x.font = '600 34px ' + F; k.c.forEach(function (t) { ty += 38; x.fillText(t, ix, ty); ty += 6; });
-      var my = y + k.h / 2;
-      x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = '800 56px ' + F; x.fillText(l.od.toFixed(2), W - P - CP, my + 6);
-      x.fillStyle = '#93a1ad'; x.font = '600 30px ' + F; x.fillText('%' + Math.round(l.p * 100), W - P - CP, my + 46); x.textAlign = 'left';
-      y += k.h + GAP;
+      var k = lay[i], ty = y + 20;
+      x.fillStyle = INK; x.font = '700 36px ' + F; k.a.forEach(function (t) { ty += 38; x.fillText(t, TX + IP, ty); ty += 8; });
+      x.fillStyle = '#2f3846'; x.font = '600 30px ' + F; k.c.forEach(function (t) { ty += 34; x.fillText(t, TX + IP, ty); ty += 6; });
+      x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; ty += 30; x.fillText(k.b, TX + IP, ty);
+      var my = y + k.h / 2; x.textAlign = 'right';
+      x.fillStyle = INK; x.font = '800 46px ' + F; x.fillText(l.od.toFixed(2), TX + TW - IP, my + 8);
+      x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; x.fillText('%' + Math.round(l.p * 100), TX + TW - IP, my + 42); x.textAlign = 'left';
+      y += k.h;
+      if (i < n - 1) { x.strokeStyle = DASH; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(TX + IP, y); x.lineTo(TX + TW - IP, y); x.stroke(); x.setLineDash([]); }
     });
-    var od = legs.reduce(function (a, l) { return a * l.od; }, 1), pr = legs.reduce(function (a, l) { return a * l.p; }, 1);
-    y = Math.max(y + 10, H - alt);
-    x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(P, y, W - 2 * P, 2);
-    x.fillStyle = '#ffffff'; x.font = '800 96px ' + F; x.fillText(od.toFixed(2), P, y + 120);
-    x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('toplam tahmini oran', P, y + 166);
-    x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText('%' + Math.round(pr * 100), W - P, y + 110);
-    x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('birlikte tutma ihtimali', W - P, y + 166); x.textAlign = 'left';
+    // koçan: delikli çizgi + yarım daire kesikler
+    var py = M + tH - stub;
+    x.strokeStyle = '#b5b1a4'; x.lineWidth = 3; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(TX + 40, py); x.lineTo(TX + TW - 40, py); x.stroke(); x.setLineDash([]);
+    x.fillStyle = BG; [TX, TX + TW].forEach(function (cx) { x.beginPath(); x.arc(cx, py, 30, 0, 7); x.fill(); });
+    var od = legs.reduce(function (a, l) { return a * l.od; }, 1), pr = legs.reduce(function (a, l) { return a * l.p; }, 1), sy = py + 40;
     if (mik > 0) {
-      var py = y + 200; x.fillStyle = 'rgba(255,255,255,.06)'; rr(x, P, py, W - 2 * P, 78, 22);
-      x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('Miktar', P + 30, py + 50);
-      var mw = x.measureText('Miktar').width; x.fillStyle = '#ffffff'; x.font = '700 34px ' + F; x.fillText(para(mik), P + 30 + mw + 16, py + 51);
-      x.textAlign = 'right'; x.fillStyle = '#3fd08a'; x.font = '800 38px ' + F; var kz = para(mik * od); x.fillText(kz, W - P - 30, py + 52);
-      var kw = x.measureText(kz).width; x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('Olası kazanç', W - P - 30 - kw - 16, py + 50); x.textAlign = 'left';
+      x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText('Miktar', TX + IP, sy + 32); var mw = x.measureText('Miktar').width;
+      x.fillStyle = INK; x.font = '700 32px ' + F; x.fillText(para(mik), TX + IP + mw + 14, sy + 33);
+      x.textAlign = 'right'; x.fillStyle = '#3d63c9'; x.font = '800 34px ' + F; var kz = para(mik * od); x.fillText(kz, TX + TW - IP, sy + 34);
+      var kw = x.measureText(kz).width; x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText('Olası kazanç', TX + TW - IP - kw - 14, sy + 32); x.textAlign = 'left';
+      sy += 70;
     }
-    x.fillStyle = '#6f7d89'; x.font = '500 22px ' + F; x.textAlign = 'center';
-    x.fillText('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', W / 2, H - 44); x.textAlign = 'left';
+    x.fillStyle = INK; x.font = '800 96px ' + F; x.fillText(od.toFixed(2), TX + IP, sy + 92);
+    x.fillStyle = SUB; x.font = '600 22px ' + F; try { x.letterSpacing = '2px'; } catch (e) { }
+    x.fillText('TOPLAM TAHMİNİ ORAN · %' + Math.round(pr * 100) + ' İHTİMAL', TX + IP, sy + 134); try { x.letterSpacing = '0px'; } catch (e) { }
+    // barkod (süs)
+    var bx = TX + TW - IP - 230, by = sy + 30, bxi = 0, ws = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 1, 3, 2];
+    x.fillStyle = INK; ws.forEach(function (w, i) { if (i % 2 === 0) x.fillRect(bx + bxi, by, w * 2.4, 72); bxi += w * 2.4 + 2; });
+    x.fillStyle = '#7f8b96'; x.font = '500 22px ' + F; x.textAlign = 'center';
+    x.fillText('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', W / 2, H - 48); x.textAlign = 'left';
     return cv;
   }
   // Simülatör kuponu (taslak KPD ya da kayıtlı KPS) -> görsel; seçimlerin kayıtlı ihtimal/oranı kullanılır
