@@ -61,7 +61,7 @@
       if (!bekleyen(ms).length) return h; // gecmis gun: eski kutu aynen
       var id = KUTU.push(ms) - 1, kutu = /^<details class='box cpn'/.test(h);
       var bas = kutu ? h.slice(0, h.indexOf('</summary>')) : "<details class='box cpn' id='cpd'><summary class='cps'><h3>Günün tahmini</h3><span class='mut'></span></summary>";
-      var lo = kutu ? h.slice(h.indexOf('</summary>') + 10, h.lastIndexOf('</details>')).replace(/^<div class='mut'>[^<]*<\/div>/, '') : (h || '<p class="mut">Bu gün düşük riskli kupon yok.</p>');
+      var lo = kutu ? h.slice(h.indexOf('</summary>') + 10, h.lastIndexOf('</details>')).replace(/^<div class='mut'>[^<]*<\/div>/, '') : (h || '<p class="mut">Bu gün düşük riskli tahmin yok.</p>');
       var loOz = (bas.match(/<span class='mut'>([^<]*)<\/span>$/) || [])[1] || '';
       var oz = sekme === 'lo' ? (loOz ? 'Düşük risk · ' + loOz : 'Düşük risk') : ozet(ms, sekme);
       bas = bas.replace(/<h3>[^<]*<\/h3>/, '<h3>' + (BASLIK || 'Günün tahmini') + '</h3>').replace(/<span class='mut'>[^<]*<\/span>$/, "<span class='mut'>" + oz + '</span>');

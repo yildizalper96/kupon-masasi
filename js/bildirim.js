@@ -60,7 +60,7 @@
     var snap = jget(K_KSNAP, null), ilk = !snap, yeni = {}, n = 0;
     L.forEach(function (s) {
       if (!s || s.id == null || !Array.isArray(s.legs) || !s.legs.length) return;
-      var o = (snap && snap[s.id]) || null, ad = s.name || 'Kupon';
+      var o = (snap && snap[s.id]) || null, ad = s.name || 'Tahmin kartı';
       var leg = s.legs.map(function (l, i) {
         var eski = o && o.l ? o.l[i] : null, st = 'wait', m = null;
         try { m = kmatch(l); st = m ? pso(m, { k: l.k }) : 'wait'; } catch (e) {}
@@ -68,7 +68,7 @@
         if (o && st === 'hit' && eski !== 'hit' && m && s.legs.length > 1) {
           var z = {}; try { z = stt(m) || {}; } catch (e) {}
           var sc = z.sc || [null, null], tx = l.k; try { tx = labx(l.k, m); } catch (e) {}
-          ekle({ id: 'k' + s.id + '_' + i, kup: 1, tip: 'kmac', c: m.c, h: m.h, a: m.a, skor: (sc[0] == null ? '-' : sc[0]) + ' - ' + (sc[1] == null ? '-' : sc[1]), baslik: 'Kupondaki seçim tuttu: ' + tx, alt: ad }); n++;
+          ekle({ id: 'k' + s.id + '_' + i, kup: 1, tip: 'kmac', c: m.c, h: m.h, a: m.a, skor: (sc[0] == null ? '-' : sc[0]) + ' - ' + (sc[1] == null ? '-' : sc[1]), baslik: 'Karttaki seçim tuttu: ' + tx, alt: ad }); n++;
         }
         return st;
       });
@@ -98,7 +98,7 @@
     var sat = liste.length ? liste.map(function (b) {
       if (b.kup && !b.h) return "<button class='bld-r" + (b.yeni ? ' yeni' : '') + "' data-bsim='1'><i class='bld-ik t-" + b.tip + "'>" + (IK[b.tip] || '•') + "</i><span><b>" + esc(b.baslik) + "</b><em>" + esc(b.alt) + "</em><small>Simülatör · " + once(b.at) + '</small></span></button>';
       return "<button class='bld-r" + (b.yeni ? ' yeni' : '') + "' data-bq='" + esc(b.h) + "'" + (b.c ? " data-bm='" + esc([b.c, b.h, b.a].join('|')) + "'" : '') + "><i class='bld-ik t-" + b.tip + "'>" + (IK[b.tip] || '•') + "</i><span><b>" + esc(b.baslik) + "</b><em>" + esc(b.h) + ' <strong>' + esc(b.skor) + '</strong> ' + esc(b.a) + "</em><small>" + (b.alt ? esc(b.alt) + ' · ' : '') + esc(ligAd(b.c)) + ' · ' + once(b.at) + '</small></span></button>';
-    }).join('') : "<div class='bld-bos'>" + ZIL + "<b>Henüz bildirim yok</b><small>Favori takımlarının maçlarında gol, başlama ve sonuç; kuponlarında tutan seçim ve kupon sonucu burada görünür.</small></div>";
+    }).join('') : "<div class='bld-bos'>" + ZIL + "<b>Henüz bildirim yok</b><small>Favori takımlarının maçlarında gol, başlama ve sonuç; tahmin kartlarında tutan seçim ve kart sonucu burada görünür.</small></div>";
     panel.innerHTML = "<div class='bld-h'><b>Bildirimler</b><button class='bld-ses" + (sesAcik ? ' on' : '') + "' data-bact='ses' title='Bildirim sesi'>" + (sesAcik ? '🔔 Ses açık' : '🔕 Ses kapalı') + "</button></div><div class='bld-l'>" + sat + "</div>" + (liste.length ? "<div class='bld-f'><button data-bact='sil'>Temizle</button></div>" : '');
   }
   var dugmeler = [];
