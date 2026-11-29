@@ -104,46 +104,57 @@
     x.restore();
   }
   var para = function (v) { return (+v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  function rr(x, X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); x.fill(); }
   function gorsel(baslik, risk, legs, mik) {
-    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var x = cv.getContext('2d'), F = (getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
+    // 29 Kas 2026: kart yüksekliği metne göre (uzun maç/seçim adı alt satıra kayar, kutudan taşmaz); tuval boyu içeriğe göre uzar (en az 1080x1350)
+    var W = 1080, P = 72, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
+    var CP = 30, GAP = 18, rw = 190, tw = W - 2 * P - 2 * CP - rw - 24;
+    var lay = legs.map(function (l) {
+      x.font = '700 40px ' + F; var a = satirSar(x, l.mac, tw).slice(0, 2);
+      x.font = '500 28px ' + F; var b = kirp(x, l.alt, tw);
+      x.font = '600 34px ' + F; var c = satirSar(x, l.sec, tw).slice(0, 3);
+      return { a: a, b: b, c: c, h: Math.max(2 * CP + a.length * 50 + 40 + c.length * 44 + 4, 150) };
+    });
+    var kart = lay.reduce(function (s, k) { return s + k.h + GAP; }, 0);
+    var alt = 196 + (mik > 0 ? 102 : 0) + 96, H = Math.max(1350, 390 + kart + 10 + alt);
+    cv.width = W; cv.height = H;
     var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0';
     var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141d27'); g.addColorStop(1, '#0b1117'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    var P = 72;
     x.textBaseline = 'alphabetic'; logo(x, F, P, 122, 64);
     x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.textAlign = 'right';
     x.fillText(new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }), W - P, 118); x.textAlign = 'left';
     x.fillStyle = '#ffffff'; x.font = '800 74px ' + F; x.fillText(kirp(x, baslik, W - 2 * P), P, 250);
     if (risk) { x.font = '700 34px ' + F; var bw = x.measureText(risk).width + 48;
-    x.fillStyle = RC; x.beginPath(); if (x.roundRect) x.roundRect(P, 284, bw, 60, 30); else x.rect(P, 284, bw, 60); x.fill();
+    x.fillStyle = RC; rr(x, P, 284, bw, 60, 30);
     x.fillStyle = '#fff'; x.fillText(risk, P + 24, 326); }
-    var y = 390, kh = legs.length > 3 ? 158 : 186;
-    legs.forEach(function (l) {
-      x.fillStyle = 'rgba(255,255,255,.05)'; x.beginPath(); if (x.roundRect) x.roundRect(P, y, W - 2 * P, kh - 24, 26); else x.rect(P, y, W - 2 * P, kh - 24); x.fill();
-      var ix = P + 32, rw = 210;
-      x.fillStyle = '#ffffff'; x.font = '700 40px ' + F; x.fillText(kirp(x, l.mac, W - 2 * P - 64 - rw), ix, y + 60);
-      x.fillStyle = '#93a1ad'; x.font = '500 28px ' + F; x.fillText(kirp(x, l.alt, W - 2 * P - 64 - rw), ix, y + 100);
-      x.fillStyle = '#dfe6ec'; x.font = '600 34px ' + F; x.fillText(kirp(x, l.sec, W - 2 * P - 64 - rw), ix, y + 146);
-      x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = '800 56px ' + F; x.fillText(l.od.toFixed(2), W - P - 32, y + 82);
-      x.fillStyle = '#93a1ad'; x.font = '600 30px ' + F; x.fillText('%' + Math.round(l.p * 100), W - P - 32, y + 124); x.textAlign = 'left';
-      y += kh;
+    var y = 390;
+    legs.forEach(function (l, i) {
+      var k = lay[i], ix = P + CP, ty = y + CP;
+      x.fillStyle = 'rgba(255,255,255,.05)'; rr(x, P, y, W - 2 * P, k.h, 26);
+      x.fillStyle = '#ffffff'; x.font = '700 40px ' + F; k.a.forEach(function (t) { ty += 42; x.fillText(t, ix, ty); ty += 8; });
+      x.fillStyle = '#93a1ad'; x.font = '500 28px ' + F; ty += 32; x.fillText(k.b, ix, ty); ty += 8;
+      x.fillStyle = '#dfe6ec'; x.font = '600 34px ' + F; k.c.forEach(function (t) { ty += 38; x.fillText(t, ix, ty); ty += 6; });
+      var my = y + k.h / 2;
+      x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = '800 56px ' + F; x.fillText(l.od.toFixed(2), W - P - CP, my + 6);
+      x.fillStyle = '#93a1ad'; x.font = '600 30px ' + F; x.fillText('%' + Math.round(l.p * 100), W - P - CP, my + 46); x.textAlign = 'left';
+      y += k.h + GAP;
     });
     var od = legs.reduce(function (a, l) { return a * l.od; }, 1), pr = legs.reduce(function (a, l) { return a * l.p; }, 1);
-    y = Math.max(y + 6, H - 368);
+    y = Math.max(y + 10, H - alt);
     x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(P, y, W - 2 * P, 2);
     x.fillStyle = '#ffffff'; x.font = '800 96px ' + F; x.fillText(od.toFixed(2), P, y + 120);
     x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('toplam tahmini oran', P, y + 166);
     x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText('%' + Math.round(pr * 100), W - P, y + 110);
     x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('birlikte tutma ihtimali', W - P, y + 166); x.textAlign = 'left';
     if (mik > 0) {
-      var py = y + 196; x.fillStyle = 'rgba(255,255,255,.06)'; x.beginPath(); if (x.roundRect) x.roundRect(P, py, W - 2 * P, 78, 22); else x.rect(P, py, W - 2 * P, 78); x.fill();
+      var py = y + 200; x.fillStyle = 'rgba(255,255,255,.06)'; rr(x, P, py, W - 2 * P, 78, 22);
       x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('Miktar', P + 30, py + 50);
       var mw = x.measureText('Miktar').width; x.fillStyle = '#ffffff'; x.font = '700 34px ' + F; x.fillText(para(mik), P + 30 + mw + 16, py + 51);
       x.textAlign = 'right'; x.fillStyle = '#3fd08a'; x.font = '800 38px ' + F; var kz = para(mik * od); x.fillText(kz, W - P - 30, py + 52);
       var kw = x.measureText(kz).width; x.fillStyle = '#93a1ad'; x.font = '500 30px ' + F; x.fillText('Olası kazanç', W - P - 30 - kw - 16, py + 50); x.textAlign = 'left';
     }
     x.fillStyle = '#6f7d89'; x.font = '500 22px ' + F; x.textAlign = 'center';
-    x.fillText('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', W / 2, H - 50); x.textAlign = 'left';
+    x.fillText('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', W / 2, H - 44); x.textAlign = 'left';
     return cv;
   }
   // Simülatör kuponu (taslak KPD ya da kayıtlı KPS) -> görsel; seçimlerin kayıtlı ihtimal/oranı kullanılır
