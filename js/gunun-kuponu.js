@@ -134,8 +134,8 @@
     x.fillText(((risk ? risk.toLocaleUpperCase('tr-TR') + ' · ' : '') + n + ' MAÇ'), TX + IP + (risk ? 28 : 0), M + 236);
     try { x.letterSpacing = '0px'; } catch (e) { }
     var sw = 0;
-    if (SON) { var st = SON === 'hit' ? '✓ TAHMİN KARTI TUTTU' : '✗ TAHMİN KARTI TUTMADI'; x.font = '800 26px ' + F; try { x.letterSpacing = '1.5px'; } catch (e) { }
-      sw = x.measureText(st).width + 44; x.fillStyle = SON === 'hit' ? OK : NO; rr(x, TX + TW - IP - sw, M + 200, sw, 52, 26);
+    { var st = SON === 'hit' ? '✓ TAHMİN KARTI TUTTU' : SON === 'miss' ? '✗ TAHMİN KARTI TUTMADI' : 'BEKLİYOR'; x.font = '800 26px ' + F; try { x.letterSpacing = '1.5px'; } catch (e) { }
+      sw = x.measureText(st).width + 44; x.fillStyle = SON === 'hit' ? OK : SON === 'miss' ? NO : 'rgba(255,255,255,.16)'; rr(x, TX + TW - IP - sw, M + 200, sw, 52, 26);
       x.fillStyle = '#ffffff'; x.textAlign = 'right'; x.fillText(st, TX + TW - IP - 22, M + 235); x.textAlign = 'left'; try { x.letterSpacing = '0px'; } catch (e) { } }
     x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, baslik, TW - 2 * IP), TX + IP, M + 186);
     if (risk) { var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
