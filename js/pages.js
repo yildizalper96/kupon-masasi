@@ -886,9 +886,9 @@
       else ana = `<div class="kmeski">${p.kalan}</div>`;
       return sahaFoto(macBaslikMobil(m) + ana);
     }
-    const yan = dt === 'a' ? `<div class="mside">${piyasa(m)}${macBilgiListe(m)}${stadKarti(x.venue)}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>` : `<div class="mside">${kimKazanir(m)}${piyasa(m)}${dt === 'a' || dt === 'p' ? analizSekmesi(m, 'oneri') : ''}${stadKarti(x.venue)}${hakemKarti(x.ref || hakemTm(m))}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>`;
+    const yan = dt === 'a' ? `<div class="mside">${analizSekmesi(m, 'oneri')}${piyasa(m)}${macBilgiListe(m)}${stadKarti(x.venue)}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>` : `<div class="mside">${kimKazanir(m)}${piyasa(m)}${dt === 'a' || dt === 'p' ? analizSekmesi(m, 'oneri') : ''}${stadKarti(x.venue)}${hakemKarti(x.ref || hakemTm(m))}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>`;
     let ana;
-    if (dt === 'a') ana = macSonucu(m) + puanMini(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp,on') + ANZ_UY;
+    if (dt === 'a') ana = macSonucu(m) + puanMini(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp') + ANZ_UY;
     else if (dt === 'p') ana = onemliIstatistik(m) + (etkinlikler(m) || olaylarKarti(m)) + kadroKarti(m) + formKarti(m) + sonrakiMac(m) + h2hKarti(m) + (typeof kpBox === 'function' ? kpBox(m) : '');
     else if (dt === 'z' && tabloSatir(m.c).length) ana = tabloLig(m.c, [m.h, m.a]);
     else if (dt === 'k') ana = kadroKarti(m);
