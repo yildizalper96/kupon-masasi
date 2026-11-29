@@ -429,4 +429,35 @@
     }
   } catch (e) {}
   (window.kmBoot||function(p){return p})(boot()); // ilk acilis kapisi bu yuklemeyi bekler (index.html kmBoot)
+
+  /* Otomatik tazeleme (29 Kas 2026): sekmeye/uygulamaya geri donunce, telefonda arka plandan gelince (bfcache dahil)
+   * ve menuden/geri tusuyla sayfa degisince tum veri (maclar, canli skor, biten maclar, sonuclar) agdan tazelenir;
+   * ekran tek kez, kaydirma konumu korunarak cizilir. Yenile tusuna gerek kalmaz. En fazla 15 sn'de bir calisir. */
+  var tzSon = Date.now(), tzCalis = false;
+  function kmTazele(zorla) {
+    if (tzCalis || (!zorla && Date.now() - tzSon < 15000)) return;
+    if (document.visibilityState === 'hidden' || window.__fxWait || window.kmHold) return;
+    var ae = document.activeElement;
+    if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+    if (document.getElementById('kpq')) return;
+    var Y = (window.kmReloaders || []).slice(); if (!Y.length) return;
+    tzCalis = true; tzSon = Date.now(); window.kmHold = true;
+    Promise.all(Y.map(function (f) { try { return Promise.resolve(f()).catch(function () {}); } catch (e) { return null; } }))
+      .then(function () {
+        window.kmHold = false; window.kmHoldP = 0; tzCalis = false;
+        try { staleNote(); } catch (e) {}
+        try { var y = window.scrollY; render(); window.scrollTo(0, y); } catch (e) {}
+      });
+  }
+  window.kmTazele = kmTazele;
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kmTazele(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) kmTazele(true); });
+  window.addEventListener('focus', function () { kmTazele(); });
+  window.addEventListener('online', function () { kmTazele(true); });
+  window.addEventListener('popstate', function () { setTimeout(kmTazele, 50); });
+  window.addEventListener('hashchange', function () { setTimeout(kmTazele, 50); });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('nav button[data-t], [data-kgok], header .brand');
+    if (b) setTimeout(kmTazele, 50);
+  }, true);
 })();
