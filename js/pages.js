@@ -632,7 +632,7 @@
     return card('kmkim', `<h3 class="kmb orta">Kim kazanır? <small>model</small></h3>
       <div class="kmkim-r"><div>${bd(m.h, 1)}</div><div><span class="kmx">X</span></div><div>${bd(m.a, 1)}</div></div>
       <div class="kmkim-o">${P.map((p, i) => `<div class="${i === f ? 'f' : ''}"><small>${['1', 'X', '2'][i]}</small><b>%${Math.round(p * 100)}</b><em>adil ${p > 0 ? (1 / p).toFixed(2) : '–'}</em></div>`).join('')}</div>
-      ${kadroEtkiNotu(m)}<p class="kmkay">Model tahmin oranı: bahis sitesi oranı değildir.</p>`);
+      ${kadroEtkiNotu(m)}<p class="kmkay">Model tahmin oranı: piyasa oranı değildir.</p>`);
   }
   // kadro etkisi (29 Kas 2026; tools/kadro-etki.mjs m.kf/m.ke): eksik/rotasyon oyunculari tahmine yansir, resmi 11 ile kesinlesir
   function kadroEtkiNotu(m) {

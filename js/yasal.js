@@ -53,7 +53,7 @@
     if (document.getElementById('km18')) return;
     var d = document.createElement('div');
     d.id = 'km18'; d.className = 'km18'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite'); d.setAttribute('aria-label', 'Yaş ve kullanım uyarısı');
-    d.innerHTML = '<div class="km18-i"><b class="km18-r">18+</b><p><b>Simuleto bir analiz ve kupon simülatörüdür, bahis yaptırmaz.</b> Olasılıklar tahmindir, hiçbir bahis risksiz değildir. 18 yaşından küçükler için değildir. ' +
+    d.innerHTML = '<div class="km18-i"><b class="km18-r">18+</b><p><b>Simuleto bir analiz ve tahmin simülatörüdür, bahis yaptırmaz.</b> Olasılıklar tahmindir, hiçbir bahis risksiz değildir. 18 yaşından küçükler için değildir. ' +
       '<a href="/kosullar/" target="_blank" rel="noopener">Kullanım Koşulları</a> · <a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a></p>' +
       '<button type="button" class="km18-b">Anladım, 18 yaşından büyüğüm</button></div>';
     d.querySelector('button').addEventListener('click', function () { yaz(); d.classList.add('kapan'); setTimeout(function () { d.remove(); }, 250); });
