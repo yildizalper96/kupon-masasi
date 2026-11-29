@@ -868,6 +868,8 @@
     if (x.tv) r.push(sat(ic.tv, E(x.tv), 'Yayın'));
     return card('kmy-mb', `<h3 class="kmb">Maç bilgisi</h3><ul class="kmy-bl">${r.join('')}</ul>`);
   }
+  // Analiz: tam puan durumu (iki takim vurgulu); telefonda "Tam" gorunum acik (atilan-yenilen, AV, form)
+  const tabloAnaliz = m => tabloLig(m.c, [m.h, m.a]).replace('<section class="kmc kmtablo"', '<section data-v="t" class="kmc kmtablo kmy-tam"').replace('<button data-kmtv="k" class="on">', '<button data-kmtv="k">').replace('<button data-kmtv="t">', '<button data-kmtv="t" class="on">') || puanMini(m);
   const ANZ_UY = '<p class="kman-uy">İstatistiksel analiz; bahis tavsiyesi değildir. Hiçbir bahis risksiz değildir.</p>';
   const eskiDetail = detail;
   window.detail = function (m) {
@@ -877,7 +879,7 @@
     if (DAR.matches) {
       // telefon: tek akis (FotMob mobil sirasi); sag sutun kartlari Bilgiler sekmesinin icinde
       let ana;
-      if (dt === 'a') ana = macSonucu(m) + puanMini(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp,on') + ANZ_UY;
+      if (dt === 'a') ana = macSonucu(m) + tabloAnaliz(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp,on') + ANZ_UY;
       else if (dt === 'p') ana = onemliIstatistik(m) + (etkinlikler(m) || olaylarKarti(m)) + macBilgiKarti(m) + stadKarti(x.venue) + hakemKarti(x.ref || hakemTm(m)) + tabloLig(m.c, [m.h, m.a]) + sonrakiMac(m) + formKarti(m) + kimKazanir(m) + piyasa(m) + h2hKarti(m) + analizSekmesi(m, 'oneri') + (typeof kpBox === 'function' ? kpBox(m) : '') + bilgiKarti(m) + (takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb);
       else if (dt === 'z' && tabloSatir(m.c).length) ana = tabloLig(m.c, [m.h, m.a]);
       else if (dt === 'k') ana = kadroKarti(m);
@@ -888,7 +890,7 @@
     }
     const yan = dt === 'a' ? `<div class="mside">${analizSekmesi(m, 'oneri')}${piyasa(m)}${macBilgiListe(m)}${stadKarti(x.venue)}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>` : `<div class="mside">${kimKazanir(m)}${piyasa(m)}${dt === 'a' || dt === 'p' ? analizSekmesi(m, 'oneri') : ''}${stadKarti(x.venue)}${hakemKarti(x.ref || hakemTm(m))}${bilgiKarti(m)}${takimNotlari(new Set([m.h, m.a]), 'Haberler ve takım notları') || p.nwb}</div>`;
     let ana;
-    if (dt === 'a') ana = macSonucu(m) + puanMini(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp') + ANZ_UY;
+    if (dt === 'a') ana = macSonucu(m) + tabloAnaliz(m) + analizSekmesi(m, '+fk') + h2hYatay(m) + analizSekmesi(m, '+oc,gp') + ANZ_UY;
     else if (dt === 'p') ana = onemliIstatistik(m) + (etkinlikler(m) || olaylarKarti(m)) + kadroKarti(m) + formKarti(m) + sonrakiMac(m) + h2hKarti(m) + (typeof kpBox === 'function' ? kpBox(m) : '');
     else if (dt === 'z' && tabloSatir(m.c).length) ana = tabloLig(m.c, [m.h, m.a]);
     else if (dt === 'k') ana = kadroKarti(m);
