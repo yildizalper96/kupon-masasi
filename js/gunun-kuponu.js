@@ -109,7 +109,9 @@
     // 29 Kas 2026: "Bilet" tasarımı (kullanıcı seçimi): kâğıt bilet, marka mavisi başlık, kesik çizgili koçan, barkod.
     // Satır yüksekliği metne göre (uzun maç/seçim alt satıra kayar); tuval boyu içeriğe göre uzar (en az 1080x1350).
     var W = 1080, M = 54, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
-    var BG = '#161d2a', PAPER = '#f4f2ec', INK = '#18202c', SUB = '#5b6370', DASH = '#c3c0b6';
+    var BG = '#161d2a', PAPER = '#f4f2ec', INK = '#18202c', SUB = '#5b6370', DASH = '#c3c0b6', OK = '#1f9d5c', NO = '#d64541';
+    // sonuç: bir seçim yattıysa kart tutmadı; hepsi tuttuysa tuttu; yoksa gösterilmez
+    var SON = legs.some(function (l) { return l.res === 'miss'; }) ? 'miss' : legs.every(function (l) { return l.res === 'hit'; }) ? 'hit' : null;
     var TX = M, TW = W - 2 * M, IP = 54, rw = 170, tw = TW - 2 * IP - rw - 20, HH = 270;
     var n = legs.length, lay = legs.map(function (l) {
       x.font = '700 36px ' + F; var a = satirSar(x, l.mac, tw).slice(0, 2);
@@ -131,6 +133,10 @@
     x.fillText('TAHMİN KARTI · ' + new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
     x.fillText(((risk ? risk.toLocaleUpperCase('tr-TR') + ' · ' : '') + n + ' MAÇ'), TX + IP + (risk ? 28 : 0), M + 236);
     try { x.letterSpacing = '0px'; } catch (e) { }
+    var sw = 0;
+    if (SON) { var st = SON === 'hit' ? '✓ TAHMİN KARTI TUTTU' : '✗ TAHMİN KARTI TUTMADI'; x.font = '800 26px ' + F; try { x.letterSpacing = '1.5px'; } catch (e) { }
+      sw = x.measureText(st).width + 44; x.fillStyle = SON === 'hit' ? OK : NO; rr(x, TX + TW - IP - sw, M + 200, sw, 52, 26);
+      x.fillStyle = '#ffffff'; x.textAlign = 'right'; x.fillText(st, TX + TW - IP - 22, M + 235); x.textAlign = 'left'; try { x.letterSpacing = '0px'; } catch (e) { } }
     x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, baslik, TW - 2 * IP), TX + IP, M + 186);
     if (risk) { var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
       try { x.letterSpacing = '0px'; } catch (e) { }
@@ -144,7 +150,9 @@
       x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; ty += 30; x.fillText(k.b, TX + IP, ty);
       var my = y + k.h / 2; x.textAlign = 'right';
       x.fillStyle = INK; x.font = '800 46px ' + F; x.fillText(l.od.toFixed(2), TX + TW - IP, my + 8);
-      x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; x.fillText('%' + Math.round(l.p * 100), TX + TW - IP, my + 42); x.textAlign = 'left';
+      if (l.res === 'hit' || l.res === 'miss') { x.fillStyle = l.res === 'hit' ? OK : NO; x.font = '700 24px ' + F; x.fillText(l.res === 'hit' ? '✓ Tuttu' : '✗ Tutmadı', TX + TW - IP, my + 42); }
+      else { x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; x.fillText('%' + Math.round(l.p * 100), TX + TW - IP, my + 42); }
+      x.textAlign = 'left';
       y += k.h;
       if (i < n - 1) { x.strokeStyle = DASH; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(TX + IP, y); x.lineTo(TX + TW - IP, y); x.stroke(); x.setLineDash([]); }
     });
@@ -179,7 +187,8 @@
       if (!p) return null;
       var lig = (typeof LGNM !== 'undefined' && LGNM[m.c]) || m.c, saat = ''; try { saat = new Date(m.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + new Date(m.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { }
       var sec = q.k; try { sec = String(labx(q.k, m)).replace(/\s*\([^)]*\)\s*$/, ''); } catch (e) { }
-      return { mac: m.h + ' – ' + m.a, alt: lig + ' · ' + saat, sec: sec, p: p, od: od || 1 / p };
+      var res = null; try { res = pso(m, { k: q.k }); } catch (e) { }
+      return { mac: m.h + ' – ' + m.a, alt: lig + ' · ' + saat, sec: sec, p: p, od: od || 1 / p, res: res };
     }).filter(Boolean);
     if (!legs.length) { try { kToast('Paylaşılacak tahmin yok', 2); } catch (e) { } return; }
     var risk = null; try { var r = window.KMA && KMA.analyze(L).risk; risk = r === 'low' ? 'Düşük risk' : r === 'mid' ? 'Orta risk' : r === 'high' ? 'Yüksek risk' : null; } catch (e) { }
