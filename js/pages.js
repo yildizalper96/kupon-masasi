@@ -537,9 +537,10 @@
       if (t.yer.ok) { const y = t.yer; p(`${ev ? 'Evinde' : 'Deplasmanda'}: ${y.g} galibiyet, ${y.b} beraberlik, ${y.m} mağlubiyet`, y.g > y.m ? 0 : y.g < y.m ? 2 : 1, 1.2, `${y.g}G ${y.b}B ${y.m}M`); }
       if (rr) p(`Ligde ${rr.r}. sırada, ${rr.p} puan`, rr.r <= 4 ? 0 : rr.r >= tb.length - 2 ? 2 : 1, rr.r <= 3 || rr.r >= tb.length - 2 ? 2 : 1.1, `${rr.r}.`);
       if (Array.isArray(hh) && hh.length >= 3) { const w = hh.filter(r => (r.h === t.n && r.x > r.y) || (r.a === t.n && r.y > r.x)).length; if (w / hh.length >= .6 || w === 0) p(`Rakibine karşı son ${hh.length} maçta ${w} galibiyet`, w ? 0 : 2, 2, `${w}/${hh.length}`); }
-      return l.sort((a, b) => b.w - a.w).slice(0, mod && mod[0] === '+' ? 3 : 5);
+      return l.sort((a, b) => b.w - a.w).slice(0, 5);
     };
-    const LA = ocT(A, true, ra), LB = ocT(B, false, rb);
+    let LA = ocT(A, true, ra), LB = ocT(B, false, rb);
+    if (LA.length && LB.length) { const n = Math.min(LA.length, LB.length); LA = LA.slice(0, n); LB = LB.slice(0, n); } // iki takimda esit madde
     if (LA.length || LB.length) {
       const kol = (n, L, c) => `<div class="kman-occ ${c}"><div class="kman-och">${bd(n)}<b>${E(n)}</b></div>${L.length ? `<ul>${L.map(o => `<li class="c${o.c}"><span>${o.x}</span><b>${o.v}</b></li>`).join('')}</ul>` : '<p class="kmbos">Veri yok.</p>'}</div>`;
       out.push(card('kman kman-oc', `<h3 class="kmb">Öne çıkanlar <small>son maçlara göre</small></h3><div class="kman-ocg">${kol(m.h, LA, 'kman-occ-ev')}${kol(m.a, LB, 'kman-occ-dep')}</div>`));

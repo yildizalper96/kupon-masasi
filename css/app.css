@@ -2892,3 +2892,11 @@ section.kmy-ms p.kmkay{padding:0 24px!important;margin:8px 0 0}section.kmy-ms p.
 .kmc .kmy-k.g{background:#2f9e63}.kmc .kmy-k.b{background:#7c838d}.kmc .kmy-k.m{background:#d9534f}
 section.kmy-pm p.kmkay{padding-top:4px}
 @media (max-width:1099px){.kmc .kmy-ptw{padding:0 16px}.kmc .kmy-ptw .kmy-pt{margin:0 0 4px}.kmc .kmy-pt th,.kmc .kmy-pt td{padding-left:3px;padding-right:3px;font-size:13px}.kmc .kmy-pt td:nth-child(2) em{max-width:84px}.kmc .kmy-pt td:nth-child(2) .bd{display:none}.kmc .kmy-k{width:14px;height:14px;font-size:8.5px;margin-left:2px}}
+/* duzeltme (29 Kas): puan durumu sutunlari ve form kareleri genis, karsilasma kutulari satiri doldurur */
+.kmc .kmy-pt th:nth-child(n+3),.kmc .kmy-pt td:nth-child(n+3){width:9%}
+.kmc .kmy-pt th.kmy-fm,.kmc .kmy-pt td.kmy-fm{width:auto;padding-left:16px}
+.kmc .kmy-k{width:26px;height:26px;border-radius:6px;font-size:12px;margin-left:5px}
+.kmc .kmy-pt td{padding-top:10px;padding-bottom:10px;font-size:15px}
+.kmc .kmy-cp{flex:1 0 128px;padding:10px 12px}
+.kmc .kmy-cp b{font-size:17px}
+@media (max-width:1099px){.kmc .kmy-pt th:nth-child(n+3),.kmc .kmy-pt td:nth-child(n+3){width:auto}.kmc .kmy-pt th.kmy-fm,.kmc .kmy-pt td.kmy-fm{padding-left:6px}.kmc .kmy-k{width:17px;height:17px;border-radius:4px;font-size:9.5px;margin-left:2px}.kmc .kmy-pt td{padding-top:8px;padding-bottom:8px;font-size:13px}.kmc .kmy-cp{flex:1 0 118px}}
