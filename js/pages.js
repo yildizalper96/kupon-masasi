@@ -1588,10 +1588,11 @@
   }
   const kfOf = e => {
     if (!e) return {};
-    const k = e.id && window.KMFOOT && window.KMFOOT[e.id]; if (k) return k;
+    // kimlik kaydi (foot.json) once; eksik alanlari (deger, dogum vb.) ad kaydindan (foot-ad) tamamlanir
+    const k = e.id && window.KMFOOT && window.KMFOOT[e.id];
     const kay = [e.ps].concat(e.diger || []).filter(Boolean);
-    for (const x of kay) { const lig = String(x.tk || '').split('|')[0]; if (!lig) continue; if (!FAD[lig]) { fadYukle(lig); continue; } const v = FAD[lig][x.team + '|' + x.p[0]]; if (v) return v; }
-    return {};
+    for (const x of kay) { const lig = String(x.tk || '').split('|')[0]; if (!lig) continue; if (!FAD[lig]) { fadYukle(lig); continue; } const v = FAD[lig][x.team + '|' + x.p[0]]; if (v) return k ? Object.assign({}, v, k) : v; }
+    return k || {};
   };
   const yasHesap = b => { const d = b ? new Date(b + 'T12:00:00Z') : null; return d && !isNaN(d) ? Math.floor((Date.now() - d) / 315576e5) : null; };
   const degerYaz = v => { v = +v; if (!(v > 0)) return ''; if (v >= 1e6) { const m = v / 1e6; return '€' + (m >= 10 ? Math.round(m) : (Math.round(m * 10) / 10).toString().replace('.', ',')) + ' Mn'; } return '€' + Math.round(v / 1e3) + ' B'; };
