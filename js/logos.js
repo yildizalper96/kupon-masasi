@@ -7,7 +7,11 @@
   const ANAH = 'kmTeamIds';
   let T = {};
   try { const v = JSON.parse(localStorage.getItem(ANAH) || 'null'); if (v && typeof v === 'object') T = v; } catch (e) { }
-  window.kmTeamId = n => T[n] || null;
+  // yedek (1 Ara 2026): ids.json'da olmayan takim (or. yerel kupa) icin maclarin kendi kimligi (latest.json hi/ai); sozluk her zaman once gelir
+  const EK = {};
+  window.kmTeamIdEk = (n, id) => { if (n && id > 0 && !T[n]) EK[n] = id; };
+  window.kmTeamId = n => T[n] || EK[n] || null;
+  try { (window.kmEkQ || []).forEach(q => window.kmTeamIdEk(q[0], q[1])); window.kmEkQ = null; } catch (e) { }
   const LL = {};
   window.kmLogoOk = (el, id) => { LL[id] = 1; try { el.classList.add('ok'); (el.parentNode || el).classList.add('hl'); } catch (e) { } };
   window.kmLogoErr = el => { try { if (!el.dataset.r) { el.dataset.r = '1'; const s = el.src; setTimeout(() => { el.src = s + (s.indexOf('?') < 0 ? '?r=1' : ''); }, 800); } else el.remove(); } catch (e) { el.remove(); } };
@@ -15,7 +19,7 @@
   let MS = null, MN = -1;
   const milli = n => { try { if (MN !== R.length) { MS = new Set(); R.forEach(m => { if (m.c === 'UNL') { MS.add(m.h); MS.add(m.a); } }); MN = R.length; } return MS.has(n); } catch (e) { return false; } };
   window.kmLogo = function (n) {
-    const id = T[n];
+    const id = T[n] || EK[n];
     if (!id) return '';
     // bir kez yuklenen logo (LL) yeniden cizimde dogrudan gorunur (ok): bas harf/bos daire an bile gorunmez.
     // yukleme hatasinda bir kez yeniden denenir; ancak o da olmazsa bas harf rozeti kalir.

@@ -232,6 +232,7 @@ function toMatch(x) {
   if (!DOMESTIC_CUPS.has(c)) { tidAdd(hn, x.teams.home.id); tidAdd(an, x.teams.away.id); }
   return {
     id: x.fixture.id, c, t: x.fixture.date.slice(0, 16) + 'Z', h: hn, a: an,
+    hi: x.teams.home.id, ai: x.teams.away.id, // mac basina takim kimligi (1 Ara 2026): kupa takimlarinin logosu icin, ids.json'a yazilmaz
     st: x.fixture.status.short, el: x.fixture.status.elapsed ?? null,
     sc: x.goals.home == null ? null : [x.goals.home, x.goals.away],
     rd: x.league.round || '',

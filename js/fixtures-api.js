@@ -101,6 +101,7 @@
       };
       d.m.forEach(function (x) {
         var key = x.c + '|' + x.h + '|' + x.a;
+        try { if (x.hi || x.ai) { if (window.kmTeamIdEk) { kmTeamIdEk(x.h, x.hi); kmTeamIdEk(x.a, x.ai); } else (window.kmEkQ = window.kmEkQ || []).push([x.h, x.hi], [x.a, x.ai]); } } catch (e) { }
         if (have.has(key)) { if (x.id) { var r0 = R.find(function (q) { return !q.api && q.c === x.c && q.h === x.h && q.a === x.a; }); if (r0) r0.api = x.id; } var r1 = R.find(function (q) { return q.c === x.c && q.h === x.h && q.a === x.a; }); if (r1 && x.p && (String(r1.kf) !== String(x.kf) || JSON.stringify(r1.ke) !== JSON.stringify(x.ke) || r1.lk !== x.lk)) { r1.kf = x.kf; r1.ke = x.ke; r1.lk = x.lk; changed++; } setRes(key, x); return; } // elle yazili (veya onceden eklenmis) mac: yalnizca skor/durum
         // mac listesinde yeni
         if (!(x.c in LN)) return; // bilinmeyen lig
