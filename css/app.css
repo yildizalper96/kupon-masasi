@@ -1427,7 +1427,7 @@ body #kpt,body #kpt.ok,body #kpt.info{background:var(--sf);color:var(--ink);bord
   #dz .mr .sc,#dz .mr .sct{font:600 15px var(--f)!important;color:var(--ink)!important}
   #dz .mr .lt span{font:700 10.5px var(--f)!important}
   #dz .mr[data-k="ft"] .lt span{background:var(--sf2)!important;border-radius:999px!important;padding:4px 0!important;color:var(--mut)!important}
-  #dz .mr[data-k="live"] .lt span,#dz .mr[data-k="on"] .lt span{color:var(--hot)!important}
+  #dz .mr[data-k="live"] .lt span,#dz .mr[data-k="on"] .lt span{color:var(--hot)!important;background:var(--hotbg)!important;border-radius:999px!important;padding:4px 0!important;font-variant-numeric:tabular-nums}
   #app>#cpd,#app>.box.cpn{padding:14px 16px!important}
 
   /* ===== mac sayfasi ===== */

@@ -95,6 +95,8 @@
         else if (x.st && x.st !== 'NS' && x.st !== 'TBD' && x.st !== 'PST' && x.st !== 'CANC' && x.st !== 'ABD' && x.st !== 'AWD' && x.st !== 'WO') {
           if (!cur || cur.charAt(0) === 'L') v = 'L' + sc;
         }
+        // canli dakika (1 Ara 2026): mac listesinde Canli yerine dakika rozeti
+        try { var LM = window.LMIN || (window.LMIN = {}); if (FIN[x.st]) delete LM[key]; else if (v !== null || (cur && cur.charAt(0) === 'L')) LM[key] = { st: x.st, el: x.el }; } catch (e) { }
         if (v !== null && v !== cur) { RES[key] = v; changed++; }
       };
       d.m.forEach(function (x) {
