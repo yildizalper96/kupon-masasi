@@ -3031,3 +3031,15 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmkdm-dd{z-index:11}
 .kmkd-u .bd{border-radius:50%!important;overflow:hidden}
 .kmkd-u .bd svg,.kmkd-u .bd img{width:100%;height:100%;object-fit:cover}
+/* gol/asist ikonlari (KMIC) */
+.kmic{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.14em}
+.kmkd .kmic{width:12px;height:12px}
+.ico .kmic{width:13px;height:13px;margin-right:1px}
+.kmpx-av{cursor:pointer;transition:opacity .16s ease;border-radius:50%}
+.kmpx-av:hover{opacity:.6}
+.kmpx-av:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.kmpx-av{transition:none}}
+/* saha oyuncu isaretleri tek satir (gol + kart yan yana, isme tasmaz); cip satiri ust/alt simetrik (1 Ara 2026) */
+.kmsaha .kmpp .kmpalt{top:32px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:2px!important;line-height:0;white-space:nowrap}
+.kmsaha .kmpp .kmpalt>span{display:inline-flex!important;align-items:center;gap:1px;line-height:0}
+.kmkadro .kmkdm{padding:16px 20px!important;margin:0!important}
