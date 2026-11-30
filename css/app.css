@@ -2959,3 +2959,35 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmpx-pr,.kmpx-x{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:600 15px var(--f);cursor:pointer;padding:6px 4px}
 .kmpx-pr svg{width:20px;height:20px}.kmpx-x{color:var(--acc)}
 @media (max-width:700px){.kmpx{padding:0;place-items:end stretch}.kmpx-k{width:100%;max-height:92vh;border-radius:24px 24px 0 0}.kmpx-u{padding:24px 60px 16px}.kmpx-ok{top:48px}.kmpx-ok.l{left:12px}.kmpx-ok.r{right:12px}.kmpx-g{grid-template-columns:1fr;padding:4px 20px 16px}.kmpx-a{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}}
+/* kadro gorunum cipleri ve saha uzerine gelme (1 Ara 2026) */
+.kmkdm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 20px 16px}
+.kmkdm-c{position:relative;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--sf2,rgba(127,127,127,.12));color:var(--ink);font:600 13.5px var(--f);padding:9px 16px;cursor:pointer;transition:background .15s,color .15s}
+.kmkdm-c:hover{background:color-mix(in srgb,var(--ink) 12%,var(--sf))}
+.kmkdm-c.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.kmkdm-c:focus-visible,.kmkdm-sel:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.kmkdm-sel{padding-right:34px}.kmkdm-sel select{appearance:none;-webkit-appearance:none;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;outline:none}
+.kmkdm-sel select option{background:var(--sf);color:var(--ink)}
+.kmkdm-sel svg{position:absolute;right:14px;width:12px;height:12px;pointer-events:none}
+.kmkdm-k{color:var(--mut);font-size:12px;margin-left:4px}
+.kmpu.kmpv{background:color-mix(in srgb,var(--ink) 16%,var(--sf))!important;color:var(--ink)!important;display:inline-flex!important;align-items:center;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kmpu.kmpv.bos{opacity:.65}
+.kmpv-s svg{width:11px;height:11px;margin-right:1px}.kmpv-s i{font-style:normal;opacity:.7;margin-left:5px;margin-right:1px}
+.kmpu.kmpv-u{background:transparent!important;padding:0!important}.kmpv-u .bd{width:20px!important;height:20px!important;line-height:20px!important;font-size:6px!important;box-shadow:0 0 0 2px var(--sf)}
+.kmsaha .pp{transition:opacity .16s ease;cursor:pointer}
+.kmsaha .pp:hover{opacity:.55}
+.kmkadro .kmyd{transition:opacity .16s ease;cursor:pointer}
+.kmkadro .kmyd:hover{opacity:.6}
+@media (prefers-reduced-motion:reduce){.kmsaha .pp,.kmkadro .kmyd,.kmkdm-c{transition:none}}
+/* oyuncu penceresi govdesi: bolumler iki sutunda bosluksuz akar */
+.kmpx-g{display:block!important;column-count:2;column-gap:44px;column-fill:balance}
+.kmpx-g section{break-inside:avoid;-webkit-column-break-inside:avoid;padding-top:14px;padding-bottom:6px}
+.kmpx-g>.kmkay,.kmpx-g>.kmbos{column-span:all;-webkit-column-span:all}
+@media (max-width:700px){.kmpx-g{column-count:1}.kmkdm{padding:2px 14px 14px}}
+.kmsaha .kmpp .kmpu.kmpv{top:38px!important;left:50%!important;margin-left:0!important;transform:translateX(-50%);box-shadow:0 0 0 2px var(--sf)}
+.kmsaha .kmpp:has(.kmpv) .kmpalt{display:none}
+.kmsaha .kmpp:has(.kmpv)>span:last-child{margin-top:10px}
+.kmpx-g{column-rule:1px solid var(--ln)}
+.kmsaha .pp .shw{position:relative}
+.kmsaha .shw .kmpu.kmpv{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:2;box-shadow:0 0 0 2px var(--sf)}
+.kmsaha .shw:has(.kmpv)>:not(.sh):not(.kmpv){display:none}
+.kmsaha .pp:has(.shw .kmpv)>span{margin-top:12px}
