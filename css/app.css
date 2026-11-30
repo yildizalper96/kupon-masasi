@@ -3038,3 +3038,7 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmpx-av:hover{opacity:.6}
 .kmpx-av:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.kmpx-av{transition:none}}
+/* saha oyuncu isaretleri tek satir (gol + kart yan yana, isme tasmaz); cip satiri ust/alt simetrik (1 Ara 2026) */
+.kmsaha .kmpp .kmpalt{top:32px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:2px!important;line-height:0;white-space:nowrap}
+.kmsaha .kmpp .kmpalt>span{display:inline-flex!important;align-items:center;gap:1px;line-height:0}
+.kmkadro .kmkdm{padding:16px 20px!important;margin:0!important}
