@@ -293,47 +293,95 @@
     if (!o) { o = document.createElement('div'); o.className = 'kmpx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); document.addEventListener('keydown', pxTus);
       o.addEventListener('click', e => {
         if (e.target === o || e.target.closest('.kmpx-x')) { pxKapat(); return; }
-        const b = e.target.closest('[data-pxo]'); if (b) pxGit(o, +b.dataset.pxo, false);
+        const b = e.target.closest('[data-pxo]'); if (b) pxGit(o, +b.dataset.pxo);
       });
       pxKaydir(o); }
     o._m = m;
-    o.dataset.s = s; o.dataset.i = i; o.innerHTML = `<div class="kmpx-k">${pxIcerik(m, s, i)}</div>`;
+    o.dataset.s = s; o.dataset.i = i; o._yan = null; o._anim = 0; o.innerHTML = `<div class="kmpx-k"><div class="kmpx-i">${pxIcerik(m, s, i)}</div></div>`;
     const k = o.querySelector('.kmpx-ok.r:not([disabled])') || o.querySelector('.kmpx-x'); try { k && k.focus({ preventScroll: true }); } catch (e) { }
   }
-  // gecis: d=+1 sonraki, -1 onceki. iPhone gibi kayarak (surukle: kart zaten kenarda, yalniz cikis+giris animasyonu)
+  // gecis (2 Ara 2026): iPhone sayfa kaydirma gibi; kart sabit, yalniz icerik paneli kayar, komsu panel yanindan gelir.
+  // Dokunmalar pencerede kalir (stopPropagation): arka plandaki gun kaydirma tetiklenmez. Asagi cekince kapanir.
   const pxAzHareket = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  function pxDegistir(o, d) {
-    const m = o._m, l = pxListe(m, o.dataset.s), n = l.length; if (!n) return false;
-    const j = ((+o.dataset.i + d) % n + n) % n; o.dataset.i = j; o.querySelector('.kmpx-k').innerHTML = pxIcerik(m, o.dataset.s, j); return true;
+  const PXEAS = 'cubic-bezier(.22,.9,.3,1)';
+  const pxN = o => pxListe(o._m, o.dataset.s).length;
+  function pxYan(o, d) {
+    if (o._yan && o._yan.d === d) return o._yan;
+    if (o._yan) o._yan.el.remove(); o._yan = null;
+    const n = pxN(o); if (n < 2) return null;
+    const j = ((+o.dataset.i + d) % n + n) % n, el = document.createElement('div');
+    el.className = 'kmpx-i yan'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = pxIcerik(o._m, o.dataset.s, j);
+    o.querySelector('.kmpx-k').appendChild(el); return (o._yan = { el, j, d });
   }
-  function pxGit(o, d, suruklendi) {
-    const k = o.querySelector('.kmpx-k'); if (!k || o._anim) return;
-    if (pxListe(o._m, o.dataset.s).length < 2) return;
-    if (pxAzHareket()) { pxDegistir(o, d); k.style.transform = k.style.opacity = ''; return; }
-    const w = k.offsetWidth || innerWidth; o._anim = 1;
-    const cik = () => { pxDegistir(o, d); k.style.transition = 'none'; k.style.transform = `translateX(${d * w * 0.45}px)`; k.style.opacity = '0';
-      void k.offsetWidth; k.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s ease'; k.style.transform = 'translateX(0)'; k.style.opacity = '1';
-      setTimeout(() => { k.style.transition = k.style.transform = k.style.opacity = ''; o._anim = 0; }, 340); };
-    k.style.transition = `transform ${suruklendi ? .18 : .2}s cubic-bezier(.4,0,1,1),opacity .18s ease`; k.style.transform = `translateX(${-d * w}px)`; k.style.opacity = '0';
-    setTimeout(cik, suruklendi ? 180 : 200);
+  function pxKonum(o, dx, ms) {
+    const k = o.querySelector('.kmpx-k'), cur = k.querySelector('.kmpx-i:not(.yan)'), y = o._yan, w = k.offsetWidth, tr = ms ? `transform ${ms}ms ${PXEAS}` : 'none';
+    cur.style.transition = tr; cur.style.transform = `translate3d(${dx}px,0,0)`;
+    if (y) { y.el.style.transition = tr; y.el.style.transform = `translate3d(${dx + y.d * w}px,0,0)`; }
   }
-  // dokunmatik kaydirma: yatay surukleme parmagi izler, dikey kaydirma (istatistik listesi) bozulmaz
+  function pxYanSil(o) { if (o._yan) o._yan.el.remove(); o._yan = null; const c = o.querySelector('.kmpx-i'); if (c) c.style.transition = c.style.transform = ''; }
+  function pxGit(o, d, dx0, hiz) {
+    if (o._anim) return; const y = pxYan(o, d); if (!y) return;
+    const k = o.querySelector('.kmpx-k'), w = k.offsetWidth, bit = () => {
+      const cur = k.querySelector('.kmpx-i:not(.yan)'); if (cur) cur.remove();
+      y.el.classList.remove('yan'); y.el.removeAttribute('aria-hidden'); y.el.style.transition = y.el.style.transform = '';
+      o.dataset.i = y.j; o._yan = null; o._anim = 0;
+    };
+    if (pxAzHareket()) { bit(); return; }
+    o._anim = 1;
+    if (dx0 == null) { pxKonum(o, 0, 0); void k.offsetWidth; dx0 = 0; }
+    const kalan = w - Math.abs(dx0), ms = Math.round(Math.max(180, Math.min(340, hiz > 0 ? kalan / hiz * 1.6 : 320)));
+    pxKonum(o, -d * w, ms); setTimeout(bit, ms + 20);
+  }
+  function pxKapatAnim(o, hiz) {
+    const k = o.querySelector('.kmpx-k'); if (!k || pxAzHareket()) { pxKapat(); return; }
+    o._anim = 1; const h = k.offsetHeight, ms = Math.round(Math.max(160, Math.min(300, hiz > 0 ? h / hiz : 280)));
+    k.style.transition = `transform ${ms}ms ${PXEAS}`; k.style.transform = `translate3d(0,${h + 40}px,0)`;
+    o.style.transition = `background-color ${ms}ms linear`; o.style.backgroundColor = 'rgba(0,0,0,0)';
+    setTimeout(pxKapat, ms);
+  }
   function pxKaydir(o) {
-    let x0 = 0, y0 = 0, t0 = 0, yon = 0, dx = 0;
-    o.addEventListener('touchstart', e => { if (e.touches.length !== 1 || o._anim) { yon = -1; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); yon = 0; dx = 0; }, { passive: true });
+    let x0 = 0, y0 = 0, yon = 0, dx = 0, dy = 0, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0, g = null;
+    const dur = e => e.stopPropagation();
+    o.addEventListener('touchstart', e => {
+      dur(e); if (e.touches.length !== 1 || o._anim) { yon = -1; return; }
+      const t = e.touches[0]; x0 = lx = t.clientX; y0 = ly = t.clientY; lt = Date.now(); yon = 0; dx = dy = vx = vy = 0; g = e.target.closest && e.target.closest('.kmpx-g');
+    }, { passive: true });
     o.addEventListener('touchmove', e => {
-      if (yon < 0 || o._anim) return; const t = e.touches[0], ax = t.clientX - x0, ay = t.clientY - y0;
-      if (!yon) { if (Math.abs(ax) < 8 && Math.abs(ay) < 8) return; yon = Math.abs(ax) > Math.abs(ay) * 1.1 ? 1 : -1; if (yon < 0) return; }
-      e.preventDefault(); const k = o.querySelector('.kmpx-k'); if (!k) return;
-      const tek = pxListe(o._m, o.dataset.s).length < 2; dx = tek ? ax * 0.25 : ax;
-      k.style.transition = 'none'; k.style.transform = `translateX(${dx}px)`; k.style.opacity = String(1 - Math.min(Math.abs(dx) / (k.offsetWidth || innerWidth), 1) * 0.35);
+      dur(e); if (yon < 0 || o._anim) return;
+      const t = e.touches[0], ax = t.clientX - x0, ay = t.clientY - y0, now = Date.now(), dt = Math.max(now - lt, 1);
+      vx = vx * 0.3 + (t.clientX - lx) / dt * 0.7; vy = vy * 0.3 + (t.clientY - ly) / dt * 0.7; lx = t.clientX; ly = t.clientY; lt = now;
+      if (!yon) {
+        if (Math.abs(ax) < 8 && Math.abs(ay) < 8) return;
+        if (Math.abs(ax) > Math.abs(ay) * 1.1) yon = 1;
+        else if (ay > 0 && (!g || g.scrollTop <= 0)) yon = 2;
+        else { yon = -1; return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      const k = o.querySelector('.kmpx-k'); if (!k) return;
+      if (yon === 1) {
+        if (pxN(o) < 2) dx = ax * 0.25; else { dx = ax; pxYan(o, dx < 0 ? 1 : -1); }
+        pxKonum(o, dx, 0);
+      } else {
+        dy = ay > 0 ? ay : ay * 0.2; const h = k.offsetHeight || innerHeight;
+        k.style.transition = 'none'; k.style.transform = `translate3d(0,${dy}px,0)`;
+        o.style.transition = 'none'; o.style.backgroundColor = `rgba(0,0,0,${(0.62 * (1 - Math.min(Math.max(dy, 0) / h, 1))).toFixed(3)})`;
+      }
     }, { passive: false });
-    const bitir = () => {
-      if (yon !== 1) { yon = 0; return; } yon = 0; const k = o.querySelector('.kmpx-k'); if (!k) return;
-      const w = k.offsetWidth || innerWidth, hiz = Math.abs(dx) / Math.max(Date.now() - t0, 1), tek = pxListe(o._m, o.dataset.s).length < 2;
-      if (!tek && (Math.abs(dx) > w * 0.22 || (hiz > 0.45 && Math.abs(dx) > 30))) { pxGit(o, dx < 0 ? 1 : -1, true); return; }
-      k.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease'; k.style.transform = 'translateX(0)'; k.style.opacity = '1';
-      setTimeout(() => { if (!o._anim) k.style.transition = k.style.transform = k.style.opacity = ''; }, 320);
+    const bitir = e => {
+      dur(e); const y = yon; yon = 0; if (y < 1 || o._anim) return;
+      const k = o.querySelector('.kmpx-k'); if (!k) return;
+      if (Date.now() - lt > 80) { vx = 0; vy = 0; }
+      if (y === 1) {
+        const w = k.offsetWidth;
+        if (pxN(o) >= 2 && (Math.abs(dx) > w * 0.3 || (Math.abs(vx) > 0.25 && Math.sign(vx) === Math.sign(dx) && Math.abs(dx) > 16))) { pxGit(o, dx < 0 ? 1 : -1, dx, Math.abs(vx)); return; }
+        pxKonum(o, 0, 300); o._anim = 1; setTimeout(() => { pxYanSil(o); o._anim = 0; }, 310);
+      } else {
+        const h = k.offsetHeight;
+        if (dy > h * 0.25 || (vy > 0.5 && dy > 16)) { pxKapatAnim(o, vy); return; }
+        k.style.transition = `transform 320ms ${PXEAS}`; k.style.transform = 'translate3d(0,0,0)';
+        o.style.transition = 'background-color 320ms linear'; o.style.backgroundColor = '';
+        o._anim = 1; setTimeout(() => { k.style.transition = k.style.transform = ''; o.style.transition = ''; o._anim = 0; }, 330);
+      }
     };
     o.addEventListener('touchend', bitir); o.addEventListener('touchcancel', bitir);
   }
