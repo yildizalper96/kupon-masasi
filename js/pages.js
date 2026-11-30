@@ -403,39 +403,65 @@
   // Kadro sahasi gorunumu (1 Ara 2026, FotMob gibi): '' mac puani; s sezon (API-Football gol/asist), d transfer degeri, y yas, u ulke (Transfermarkt);
   // i:<alan> bu macin oyuncu istatistigi (API-Football live.px). Veri yoksa '–' (uydurma yok).
   let KDM = '';
-  const KDMI = [['sh', 'Toplam şut'], ['sot', 'İsabetli şut'], ['pa', 'Tutarlı pas'], ['kp', 'Kilit pas'], ['drs', 'Başarılı çalım'], ['tk', 'Top kapma'], ['int', 'Pas arası'], ['dw', 'Kazanılan ikili mücadele'], ['fd', 'Kendisine yapılan faul'], ['fc', 'Faul'], ['sv', 'Kurtarış']];
+  // API-Football mac basi oyuncu istatistigi alanlari (live.px); xG/xA/topa dokunma API'de yok, listelenmez
+  const KDMI = [['g', 'Goller'], ['a', 'Asistler'], ['sh', 'Şut'], ['sot', 'İsabetli şut'], ['kp', 'Yaratılan gol fırsatları'], ['ps', 'Pas'], ['pa', 'Pas isabeti'], ['drs', 'Başarılı çalım'], ['tk', 'Top kapma'], ['int', 'Pas arası'], ['bl', 'Blok'], ['dw', 'İkili mücadele'], ['fd', 'Kendisine yapılan faul'], ['fc', 'Faul'], ['off', 'Ofsayt'], ['sv', 'Kurtarış']];
   const KDMK = { s: 'Kaynak: API-Football (sezon)', d: 'Kaynak: Transfermarkt', y: 'Kaynak: Transfermarkt', u: 'Kaynak: Transfermarkt' };
+  const KICO = {
+    g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.8h-4l-1.2-3.8z" fill="currentColor" stroke="none"/><path d="M12 7.5V3.6M15.2 9.8l3.6-1.3M14 13.6l2.3 3.2M10 13.6l-2.3 3.2M8.8 9.8L5.2 8.5"/></svg>',
+    a: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 15.5c0-1 .6-1.6 1.6-1.6h3.3l2.4-6.4c.3-.8 1.3-1.1 2-.6l1.3.9-1.1 2.6 2.3.9 1-2.4 1.6 1.1c.5.4.8 1 .8 1.6V14c2 .3 3.8 1 3.8 2.6V18H3z"/></svg>'
+  };
+  // secili gorunumun oyuncu isareti: pu = puan yuvasi (sag ust), ek = avatarin altina/kosesine, gizle = mac olaylari (degisiklik, kart, gol) gizlenir, liste = yedek satiri
   function kdmHap(m, n, ad) {
     const k = KDM; if (!k) return null;
-    const bos = '<b class="kmpu kmpv bos" title="veri yok">–</b>', hap = (t, ti) => `<b class="kmpu kmpv"${ti ? ` title="${E(ti)}"` : ''}>${t}</b>`;
+    const kd = (t, c) => `<b class="kmkd${c ? ' ' + c : ''}">${t}</b>`, bos = kd('–', 'bos');
     if (k.startsWith('i:')) {
-      const f = k.slice(2), b = pxBul(m, n, ad), q = b && pxListe(m, b.s)[b.i]; if (!q) return bos;
-      const kap = [q.sh, q.ps, q.tk, q.du].some(x => x != null && x !== ''), z = x => x != null && x !== '' ? +x : (kap && q.min > 0 ? 0 : null);
-      const ik = (a, t) => z(t) == null ? null : `${z(a) || 0}/${z(t)}`;
-      const v = f === 'pa' ? ik(q.pa, q.ps) : f === 'drs' ? ik(q.drs, q.dra) : f === 'dw' ? ik(q.dw, q.du) : z(q[f]);
-      return v == null ? bos : hap(E(String(v)));
+      const f = k.slice(2), b = pxBul(m, n, ad), q = b && pxListe(m, b.s)[b.i];
+      let v = null;
+      if (q) { const kap = [q.sh, q.ps, q.tk, q.du].some(x => x != null && x !== ''), z = x => x != null && x !== '' ? +x : (kap && q.min > 0 ? 0 : null), ik = (a, t) => z(t) == null ? null : `${z(a) || 0}/${z(t)}`;
+        v = f === 'pa' ? (z(q.ps) ? `%${Math.round((z(q.pa) || 0) / z(q.ps) * 100)}` : (z(q.ps) === 0 ? '–' : null)) : f === 'drs' ? ik(q.drs, q.dra) : f === 'dw' ? ik(q.dw, q.du) : z(q[f]); }
+      const h = v == null ? bos : kd(E(String(v)));
+      return { pu: h.replace('class="kmkd', 'class="kmpu kmkd'), ek: '', gizle: false, liste: h };
     }
     let e = null; try { e = oyuncuBul(n + '|' + ad); } catch (x) { }
-    if (k === 's') { const q = e && e.ps && e.ps.p; if (!q) return bos; const g = +q[3] || 0, a = +q[4] || 0; return `<b class="kmpu kmpv kmpv-s" title="Sezon: ${g} gol, ${a} asist, ${+q[1] || 0} maç">${icon.gol}${g}<i>A</i>${a}</b>`; }
+    if (k === 's') {
+      const q = e && e.ps && e.ps.p; if (!q) return { pu: '', ek: '', gizle: true, liste: '' };
+      const g = +q[3] || 0, a = +q[4] || 0, ti = ` title="Sezon: ${g} gol, ${a} asist, ${+q[1] || 0} maç"`;
+      const ia = a > 0 ? `<b class="kmkd">${KICO.a}${a}</b>` : '<i></i>', ig = g > 0 ? `<b class="kmkd">${KICO.g}${g}</b>` : '<i></i>';
+      return { pu: '', ek: `<span class="kmkd-s"${ti}>${ia}${ig}</span>`, gizle: true, liste: g || a ? `<span class="kmkd-sl"${ti}>${a > 0 ? `<b class="kmkd">${KICO.a}${a}</b>` : ''}${g > 0 ? `<b class="kmkd">${KICO.g}${g}</b>` : ''}</span>` : '' };
+    }
     const kf = e ? kfOf(e) : {};
-    if (k === 'd') { const d = degerYaz(kf.v); return d ? hap(E(d)) : bos; }
-    if (k === 'y') { const y = yasHesap(kf.b) || (e && e.a) || (e && e.ps && +e.ps.p[10] > 0 ? e.ps.p[10] : null); return y ? hap(E(String(y)), y + ' yaşında') : bos; }
-    if (k === 'u') { const u = kf.n || (e && e.ps && e.ps.p[11]) || ''; return u ? `<span class="kmpu kmpv kmpv-u" title="${E(u)}">${bd(u)}</span>` : bos; }
+    if (k === 'd') { const d = degerYaz(kf.v), h = d ? kd(E(d)) : bos; return { pu: '', ek: `<span class="kmkd-alt">${h}</span>`, gizle: true, liste: h }; }
+    if (k === 'y') { const y = yasHesap(kf.b) || (e && e.a) || (e && e.ps && +e.ps.p[10] > 0 ? e.ps.p[10] : null), h = y ? kd(E(String(y))) : bos; return { pu: h.replace('class="kmkd', 'class="kmpu kmkd'), ek: '', gizle: false, liste: h }; }
+    if (k === 'u') { const u = kf.n || (e && e.ps && e.ps.p[11]) || '', h = u ? `<span class="kmkd-u" title="${E(u)}">${bd(u)}</span>` : ''; return { pu: '', ek: h, gizle: true, liste: h || bos }; }
     return null;
+  }
+  // takim basligi: transfer degerinde ilk 11 toplami, yasta ilk 11 yas ortalamasi (FotMob gibi); diger gorunumlerde takim puani kalir
+  function kdmBas(n, xi) {
+    if (KDM !== 'd' && KDM !== 'y') return null;
+    let t = 0, c = 0; (xi || []).forEach(p => { const ad = p && (p.n || String(p).split('|').pop()); let e = null; try { e = oyuncuBul(n + '|' + ad); } catch (x) { } const kf = e ? kfOf(e) : {};
+      const v = KDM === 'd' ? +kf.v : +(yasHesap(kf.b) || (e && e.a) || (e && e.ps && e.ps.p[10]) || 0); if (v > 0) { t += v; c++; } });
+    if (!c) return null;
+    const ti = ` title="${KDM === 'd' ? 'İlk 11 toplam transfer değeri' : 'İlk 11 yaş ortalaması'} (${c}/${(xi || []).length} oyuncu)"`;
+    return `<b class="kmkd kmkd-b"${ti}>${E(KDM === 'd' ? degerYaz(t) : (t / c).toFixed(1).replace('.', ','))}</b>`;
   }
   function kdmCubuk(m) {
     const chip = (k, t) => `<button type="button" class="kmkdm-c${KDM === k ? ' on' : ''}" data-kdm="${k}" aria-pressed="${KDM === k}">${t}</button>`;
-    const sel = pxOf(m) ? `<label class="kmkdm-c kmkdm-sel${KDM.startsWith('i:') ? ' on' : ''}"><select data-kdms aria-label="Maç istatistiği"><option value="">İstatistikler</option>${KDMI.map(([k, t]) => `<option value="i:${k}"${KDM === 'i:' + k ? ' selected' : ''}>${t}</option>`).join('')}</select><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9l6 7 6-7z"/></svg></label>` : '';
-    const kay = KDM ? `<small class="kmkdm-k">${KDM.startsWith('i:') ? 'Bu maç · Kaynak: API-Football' : KDMK[KDM] || ''}</small>` : '';
-    return `<div class="kmkdm">${chip('s', 'Sezon istatistikleri')}${chip('d', 'Transfer değeri')}${chip('y', 'Yaş')}${chip('u', 'Ülke')}${sel}${kay}</div>`;
+    const ia = KDM.startsWith('i:'), sec = ia && KDMI.find(x => 'i:' + x[0] === KDM);
+    const dd = pxOf(m) ? `<div class="kmkdm-dd"><button type="button" class="kmkdm-c${ia ? ' on' : ''}" data-kdmac aria-haspopup="true" aria-expanded="false">${sec ? E(sec[1]) : 'İstatistikler'}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9l6 7 6-7z"/></svg></button><div class="kmkdm-m" role="menu" hidden>${KDMI.map(([k, t]) => `<button type="button" role="menuitem" data-kdm="i:${k}" class="${KDM === 'i:' + k ? 'on' : ''}">${t}</button>`).join('')}</div></div>` : '';
+    const kay = KDM ? `<small class="kmkdm-k">${ia ? 'Bu maç · Kaynak: API-Football' : KDMK[KDM] || ''}</small>` : '';
+    return `<div class="kmkdm">${chip('s', 'Sezon istatistikleri')}${chip('d', 'Transfer değeri')}${chip('y', 'Yaş')}${chip('u', 'Ülke')}${dd}${kay}</div>`;
   }
+  document.addEventListener('click', e => {
+    const ac = e.target.closest && e.target.closest('[data-kdmac]'), acik = document.querySelector('.kmkdm-dd.ac');
+    if (ac) { e.preventDefault(); e.stopPropagation(); const d = ac.parentElement, m = d.querySelector('.kmkdm-m'), on = !d.classList.contains('ac'); d.classList.toggle('ac', on); m.hidden = !on; ac.setAttribute('aria-expanded', on); return; }
+    if (acik && !acik.contains(e.target)) { acik.classList.remove('ac'); acik.querySelector('.kmkdm-m').hidden = true; acik.querySelector('[data-kdmac]').setAttribute('aria-expanded', 'false'); }
+  }, true);
   const kdmCiz = () => { const y = window.scrollY; try { render(); window.scrollTo(0, y); } catch (e) { } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kdm]'); if (!b) return; e.preventDefault(); e.stopPropagation(); KDM = KDM === b.dataset.kdm ? '' : b.dataset.kdm; kdmCiz(); }, true);
-  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-kdms]'); if (!s) return; KDM = s.value || ''; kdmCiz(); }, true);
   // forma cizimli sahaya (shirtP: elle girilen/tahmini kadro) secili gorunumun hapi
   function kdmEkle(m, html) {
     const t = document.createElement('template'); t.innerHTML = html;
-    t.content.querySelectorAll('.pp[data-pn]').forEach(pp => { const v = pp.dataset.pn, i = v.indexOf('|'), h = kdmHap(m, v.slice(0, i), v.slice(i + 1)); if (h) (pp.querySelector('.shw') || pp).insertAdjacentHTML('beforeend', h); });
+    t.content.querySelectorAll('.pp[data-pn]').forEach(pp => { const v = pp.dataset.pn, i = v.indexOf('|'), h = kdmHap(m, v.slice(0, i), v.slice(i + 1)); if (!h) return; const w = pp.querySelector('.shw') || pp; if (h.gizle) w.classList.add('kdmg'); pp.classList.add('kdm-' + KDM.slice(0, 1)); w.insertAdjacentHTML('beforeend', h.pu + h.ek); });
     return t.innerHTML;
   }
   function hamSaha(m, raw, o = {}) {
@@ -452,7 +478,8 @@
       return { pu, ust, alt };
     };
     const oyuncu = (n, p, s) => { const [a, b] = renk(n), r = oyuncuStat(m, s, p.n), i = isaret(r);
-      return `<div class="pp kmpp" data-pn="${E(n)}|${E(p.n)}">${i.ust}<span class="kmav buyuk" style="--ka:${a};--kb:${b}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(n, p))}</span>${kdmHap(m, n, p.n) ?? i.pu}${i.alt ? `<span class="kmpalt">${i.alt}</span>` : ''}<span>${p.no ? `<em>${E(p.no)}</em> ` : ''}${E(String(p.n).split(' ').pop())}</span></div>`; };
+      const kh = kdmHap(m, n, p.n), ust = kh && kh.gizle ? '' : i.ust, alt = kh && kh.gizle ? '' : i.alt;
+      return `<div class="pp kmpp${kh ? ' kdm-' + KDM.slice(0, 1) : ''}" data-pn="${E(n)}|${E(p.n)}">${ust}<span class="kmav buyuk" style="--ka:${a};--kb:${b}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(n, p))}</span>${kh ? kh.pu + kh.ek : i.pu}${alt ? `<span class="kmpalt">${alt}</span>` : ''}<span>${p.no ? `<em>${E(p.no)}</em> ` : ''}${E(String(p.n).split(' ').pop())}</span></div>`; };
     const sutunlar = (n, t, ters, s) => {
       const g = {}; t.xi.forEach(p => { const [r, c] = String(p.grid).split(':').map(Number); (g[r] = g[r] || []).push([c, p]); });
       return Object.keys(g).map(Number).sort((x, y) => x - y).map(r => {
@@ -466,13 +493,13 @@
       const gir = x => { const d = String(x.r && x.r[10] || ''); return /▲/.test(d) ? +d.replace('▲', '') : 999; };
       l.sort((x, y) => gir(x) - gir(y));
       return l.map(({ p, r }) => { const [a, b] = renk(n), d = String(r && r[10] || '');
-        return `<div class="kmoyr kmyd"><span class="kmav" style="--ka:${a};--kb:${b}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(n, p))}</span>${kdmHap(m, n, p.n) ?? (r && +r[2] > 0 ? puanHap(r[2], iy && iy === r) : '<b class="kmpu bos"></b>')}<em class="kmno">${E(p.no || '')}</em><div><b class="kmpln" data-pn="${E(n + '|' + p.n)}">${E(p.n)}</b><small>${E(MEV[p.pos] || '')}</small></div>${/▲/.test(d) ? `<span class="kmgir">${E(d.replace('▲', ''))}'${icon.gir}</span>` : ''}</div>`; }).join('');
+        return `<div class="kmoyr kmyd"><span class="kmav" style="--ka:${a};--kb:${b}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(n, p))}</span>${(KDM && (kdmHap(m, n, p.n) || {}).liste) || (KDM ? '<b class="kmpu bos"></b>' : (r && +r[2] > 0 ? puanHap(r[2], iy && iy === r) : '<b class="kmpu bos"></b>'))}<em class="kmno">${E(p.no || '')}</em><div><b class="kmpln" data-pn="${E(n + '|' + p.n)}">${E(p.n)}</b><small>${E(MEV[p.pos] || '')}</small></div>${/▲/.test(d) ? `<span class="kmgir">${E(d.replace('▲', ''))}'${icon.gir}</span>` : ''}</div>`; }).join('');
     };
     const X = window.KMX, e = X && X.byKey && X.byKey[key(m)], inj = (e && e.inj) || [], lu = e && e.lu;
     const eks = s => { const o = inj.filter(x => x.s === s); return o.length ? o.map(eksSatir).join('') : '<p class="kmbos">Açıklanan eksik yok.</p>'; };
     const tp = s => { const v = takimPuani(m, s); return v ? puanHap(v.toFixed(1)) : ''; };
     const hoca = lu && (lu.h && lu.h.co || lu.a && lu.a.co) ? `<div class="kmhoca"><span>${E(lu.h && lu.h.co || '–')}</span><b>Antrenör</b><span>${E(lu.a && lu.a.co || '–')}</span></div>` : '';
-    return card('kmkadro', `<div class="kmkb"><div>${tp('h')}${bd(m.h)}<b>${E(m.h)}</b><span>${E(raw.h.f || '')}</span></div><h3>${o.baslik || 'Resmi ilk 11'}</h3><div><span>${E(raw.a.f || '')}</span><b>${E(m.a)}</b>${bd(m.a)}${tp('a')}</div></div>
+    return card('kmkadro', `<div class="kmkb"><div>${kdmBas(m.h, raw.h.xi) ?? tp('h')}${bd(m.h)}<b>${E(m.h)}</b><span>${E(raw.h.f || '')}</span></div><h3>${o.baslik || 'Resmi ilk 11'}</h3><div><span>${E(raw.a.f || '')}</span><b>${E(m.a)}</b>${bd(m.a)}${kdmBas(m.a, raw.a.xi) ?? tp('a')}</div></div>
       ${kdmCubuk(m)}
       <div class="kmsaha"><i class="kmorta-c"></i><i class="kmorta-n"></i><i class="kmceza s"></i><i class="kmceza g"></i>
         <div class="kmyari">${sutunlar(m.h, raw.h, false, 'h')}</div><div class="kmyari dep">${sutunlar(m.a, raw.a, true, 'a')}</div></div>
