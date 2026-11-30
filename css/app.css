@@ -3078,7 +3078,8 @@ section.kmy-pm p.kmkay{padding-top:4px}
 @media (prefers-reduced-motion:reduce){.kmszb,.kmszb svg{transition:none}}
 /* gecmis sezon yan tablosu: dar sutuna sigar */
 .kmtablo-k table{width:100%;table-layout:fixed;border-collapse:collapse}
-.kmtablo-k th:nth-child(1),.kmtablo-k td:nth-child(1){width:34px}
+.kmtablo-k th:nth-child(1),.kmtablo-k td:nth-child(1){width:48px;padding-left:12px!important;padding-right:8px!important;text-align:right!important;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.kmtablo-k td.tk{padding-left:8px!important}
 .kmtablo-k th:nth-child(3),.kmtablo-k td:nth-child(3){width:38px}
 .kmtablo-k th:nth-child(4),.kmtablo-k td:nth-child(4){width:46px}
 .kmtablo-k th:nth-child(5),.kmtablo-k td:nth-child(5){width:40px}
