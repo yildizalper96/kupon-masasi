@@ -300,7 +300,7 @@
   const gunEt = d => {
     const g = n => dk(new Date(Date.now() + n * 864e5));
     if (d === g(0)) return 'Bugün'; if (d === g(1)) return 'Yarın'; if (d === g(-1)) return 'Dün';
-    const x = new Date(d + 'T12:00'); return x.toLocaleDateString('tr-TR', { weekday: 'short' }) + ' ' + x.getDate() + ' ' + AY[x.getMonth()];
+    const x = new Date(d + 'T12:00'); return ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][x.getDay()] + ' ' + x.getDate() + ' ' + AY[x.getMonth()];
   };
   function gunler() {
     try {
@@ -320,7 +320,8 @@
     el.innerHTML = l.map(d => `<button type="button" data-kmgun="${esc(d)}" class="${d === cur ? 'on' : ''}">${esc(gunEt(d))}</button>`).join('');
     stk.before(el);
     el.querySelectorAll('[data-kmgun]').forEach(b => b.onclick = () => { try { day = b.dataset.kmgun; window.__dayAuto = 0; render(); } catch (e) { } });
-    const on = el.querySelector('.on'); if (on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+    // ortalama bir sonraki karede (render icinde zorunlu yerlesim hesabi olmasin)
+    const on = el.querySelector('.on'); if (on) requestAnimationFrame(() => { if (el.isConnected) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; });
   }
   // Ligler sayfasi (telefon): buyuk baslik + "Lig bul" kutusu, liste ada gore suzulur
   function ligAramasi() {

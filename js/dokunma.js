@@ -54,26 +54,34 @@
     var W = window.innerWidth || 375; if (Date.now() - lt > 90) vx = 0;
     return Math.abs(dx) > W * 0.25 || (Math.abs(vx) > 0.3 && (vx < 0) === (dx < 0) && Math.abs(dx) > 30);
   };
-  // gecis: eski icerik parmagin yonunde cikar, sonra go() (render), yeni icerik ters yandan gelir
+  // gecis (2 Ara 2026, iPhone sayfa itme): go() (render) hemen calisir; eski icerigin ekranda gorunen parcalari ayni yerde
+  // sabitlenip geri eklenir, eski ve yeni icerik yan yana BIRLIKTE kayar -> arada siyah/bos ekran kalmaz.
   window.kmSwGecis = function (dx, go) {
-    var eski = yatay && hedefler.length ? hedefler : icerik(), W = window.innerWidth || 375, yon = dx < 0 ? -1 : 1;
+    var eski = yatay && hedefler.length ? hedefler : icerik(), W = window.innerWidth || 375, H = window.innerHeight || 700, yon = dx < 0 ? -1 : 1;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     var az = false; try { az = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
     if (az || !eski.length) { go(); return; }
     gecisVar = true; hedefler = eski;
-    var kalan = W - Math.min(Math.abs(hedef), W), ms = Math.round(Math.max(110, Math.min(200, kalan / Math.max(Math.abs(vx), 1.6))));
-    yaz(eski, yon * W, ms, 0.6);
-    setTimeout(function () {
-      try { go(); } catch (e) { }
-      requestAnimationFrame(function () {
-        var yeni = icerik();
-        if (eski[0] && eski[0].isConnected && yeni[0] === eski[0]) { // degisen bir sey olmadi: geri yaylan
-          yaz(eski, 0, 280, 1); gecisVar = false; temizle(eski, 280); return;
-        }
-        hedefler = yeni; yaz(yeni, -yon * W * 0.3, 0, 0.4); void document.body.offsetWidth;
-        yaz(yeni, 0, 320, 1); gecisVar = false; temizle(yeni, 320);
-      });
-    }, ms);
+    var bas = yatay ? hedef : 0, app = document.getElementById('app');
+    // ekranda gorunen eski parcalarin konumu (donusumsuz)
+    var gor = [];
+    eski.forEach(function (e) { var r = e.getBoundingClientRect(); var L = r.left - bas; if (r.bottom > 0 && r.top < H && r.height > 0) gor.push({ e: e, t: r.top, l: L, w: r.width }); });
+    try { go(); } catch (e) { }
+    var yeni = icerik();
+    if (eski[0] && eski[0].isConnected && yeni[0] === eski[0]) { // degisen bir sey olmadi: geri yaylan
+      yaz(eski, 0, 280, null); gecisVar = false; temizle(eski, 280); return;
+    }
+    // eski parcalari ayni ekran konumunda sabitle (secicileri bozulmasin diye yine #app icinde)
+    var tut = [];
+    gor.forEach(function (g) {
+      var e = g.e, st = e.style; st.position = 'fixed'; st.top = g.t + 'px'; st.left = g.l + 'px'; st.width = g.w + 'px'; st.margin = '0'; st.boxSizing = 'border-box'; st.zIndex = '1'; st.pointerEvents = 'none';
+      st.transition = 'none'; st.transform = 'translate3d(' + bas + 'px,0,0)'; st.opacity = ''; app && app.appendChild(e); tut.push(e);
+    });
+    hedefler = yeni; yaz(yeni, bas - yon * W, 0, null);
+    void document.body.offsetWidth;
+    var kalan = W - Math.min(Math.abs(bas), W), ms = Math.round(Math.max(220, Math.min(340, kalan / Math.max(Math.abs(vx), 1.4) + 120)));
+    yaz(tut, yon * W, ms, null); yaz(yeni, 0, ms, null);
+    setTimeout(function () { tut.forEach(function (e) { e.remove(); }); gecisVar = false; temizle(yeni, 0); }, ms + 20);
   };
   function birak() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
