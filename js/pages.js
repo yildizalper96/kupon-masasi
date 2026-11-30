@@ -943,7 +943,7 @@
     const m = R.filter(x => (x.h === n || x.a === n) && (stt(x).k === 'live' || stt(x).k === 'on') && !stt(x).old).sort((p, q) => q.t - p.t)[0];
     if (!m) return '';
     const s = stt(m), sc = s.sc || ['0', '0'], dk = typeof lmin === 'function' ? lmin(m) : 'Canlı';
-    return card(cls, `<div class="kmb2"><h3 class="kmb">Devam eden</h3><small>${ligLg(m.c, 'kucuk')} ${E(ligAd(m.c))}</small></div>
+    return card(cls, `<div class="kmb2"><h3 class="kmb">Devam eden</h3><small class="kmb2-lig" data-kmgolig="${E(m.c)}">${ligLg(m.c, 'kucuk')}${E(ligAd(m.c))}</small></div>
       <div class="kmsm" data-kmm="${E(key(m))}"><div>${bd(m.h, 1)}<b>${E(m.h)}</b></div><div class="kmsm-o"><b>${E(sc[0])} - ${E(sc[1])}</b><span class="kmdk">${E(dk)}</span></div><div>${bd(m.a, 1)}<b>${E(m.a)}</b></div></div>`);
   }
   function sonrakiKutusu(n) {
@@ -958,7 +958,7 @@
         <div class="kmsm" data-kmm="${E(key(son))}"><div>${bd(son.h, 1)}<b>${E(son.h)}</b></div><div class="kmsm-o"><b>${sc[0]} - ${sc[1]}</b><small>${E(kisaTarih(son.t))}</small></div><div>${bd(son.a, 1)}<b>${E(son.a)}</b></div></div>
         <p class="kmkay">Takvimde sıradaki maç yok; son oynanan maç gösteriliyor.</p>`);
     }
-    return card('kmsonraki', `<div class="kmb2"><h3 class="kmb">Sonraki maç</h3><small>${E(ligAd(x.c))}</small></div>
+    return card('kmsonraki', `<div class="kmb2"><h3 class="kmb">Sonraki maç</h3><small class="kmb2-lig" data-kmgolig="${E(x.c)}">${ligLg(x.c, 'kucuk')}${E(ligAd(x.c))}</small></div>
       <div class="kmsm"${kmmA(x)}><div>${bd(x.h, 1)}<b>${E(x.h)}</b></div><div class="kmsm-o"><b>${hm(x.t)}</b><small>${E(gunEtiket(x.t) || kisaTarih(x.t))}</small></div><div>${bd(x.a, 1)}<b>${E(x.a)}</b></div></div>`);
   }
   // yarismanin puan tablosu satirlari: lig (TM), Sampiyonlar Ligi (clT), Avrupa/Konferans Ligi (EUS)
@@ -1284,7 +1284,7 @@
     const f2 = v => v.toFixed(2).replace('.', ',');
     const sat = (ad, vh, va, az, fmt) => vh == null || va == null ? '' : istatSatir(ad, fmt(vh), fmt(va), { na: vh, nb: va, az });
     const tablo = h && a ? sat('Tablodaki sıra', h.r, a.r, 1, v => v) + sat('Maç başına gol', h.g, a.g, 0, f2) + sat('Maç başına yenilen gol', h.y, a.y, 1, f2) : '';
-    return card('kmsonraki kmsk2', `<div class="kmb2"><h3 class="kmb">Sonraki maç</h3><small>${ligLg(x.c, 'kucuk')} ${E(ligAd(x.c))}</small></div>
+    return card('kmsonraki kmsk2', `<div class="kmb2"><h3 class="kmb">Sonraki maç</h3><small class="kmb2-lig" data-kmgolig="${E(x.c)}">${ligLg(x.c, 'kucuk')}${E(ligAd(x.c))}</small></div>
       <div class="kmsm"${kmmA(x)}><div>${bd(x.h, 1)}<b>${E(x.h)}</b></div><div class="kmsm-o"><b>${hm(x.t)}</b><small>${E(gunEtiket(x.t) || kisaTarih(x.t))}</small></div><div>${bd(x.a, 1)}<b>${E(x.a)}</b></div></div>
       ${tablo ? `<div class="kmsk2-t">${tablo}</div>` : ''}`);
   }
