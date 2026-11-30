@@ -2929,3 +2929,5 @@ section.kmy-pm p.kmkay{padding-top:4px}
 /* canli dakika rozeti (1 Ara 2026): MS kutusuyla ayni bicim, logo rengi (--acc) yari saydam */
 #dz .mr[data-k="live"] .lt span,#dz .mr[data-k="on"] .lt span{display:block!important;text-align:center!important;visibility:visible!important;color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 16%,transparent)!important;border-radius:999px!important;padding:4px 0!important;font-weight:700!important;font-variant-numeric:tabular-nums}
 .kmorta span.kmdk,.kmhm .kmorta span.kmdk{display:inline-block!important;min-width:46px;padding:4px 12px!important;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)!important;font:700 14px var(--f)!important;font-variant-numeric:tabular-nums;text-align:center}
+.kmsm-o{display:flex;flex-direction:column;align-items:center;gap:8px}
+.kmsm-o span.kmdk{display:inline-block;min-width:46px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:700 14px var(--f);font-variant-numeric:tabular-nums;text-align:center}

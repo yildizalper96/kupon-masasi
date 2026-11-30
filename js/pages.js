@@ -938,7 +938,16 @@
     let f = son5(n); if (!f.length) { const v = milliV(n); if (v) f = milliSon5(n, v); }
     return card('kmtform', `<h3 class="kmb">Takım formu</h3>${f.length ? `<div class="kmtf">${f.map(r => `<div><i class="kmhap ${sonuc(r.r)}">${r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`}</i>${bd(r.o, 1)}<small data-tm="${E(r.o)}">${E(r.o)}</small></div>`).join('')}</div>` : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}`);
   }
+  // devam eden mac (1 Ara 2026): takimin o an canli maci varsa Sonraki mac yerine gosterilir; bitince siradaki (wait) mac doner
+  function devamEden(n, cls) {
+    const m = R.filter(x => (x.h === n || x.a === n) && (stt(x).k === 'live' || stt(x).k === 'on') && !stt(x).old).sort((p, q) => q.t - p.t)[0];
+    if (!m) return '';
+    const s = stt(m), sc = s.sc || ['0', '0'], dk = typeof lmin === 'function' ? lmin(m) : 'Canlı';
+    return card(cls, `<div class="kmb2"><h3 class="kmb">Devam eden</h3><small>${ligLg(m.c, 'kucuk')} ${E(ligAd(m.c))}</small></div>
+      <div class="kmsm" data-kmm="${E(key(m))}"><div>${bd(m.h, 1)}<b>${E(m.h)}</b></div><div class="kmsm-o"><b>${E(sc[0])} - ${E(sc[1])}</b><span class="kmdk">${E(dk)}</span></div><div>${bd(m.a, 1)}<b>${E(m.a)}</b></div></div>`);
+  }
   function sonrakiKutusu(n) {
+    const de = devamEden(n, 'kmsonraki'); if (de) return de;
     const x = siradaki(n);
     if (!x) {
       // gelecek mac yoksa son oynanan mac (gercek skor)
@@ -1268,6 +1277,7 @@
     return card('kmtm', `<div class="kmmh">${ok(-1, TMS.i > 0)}<div><h3>Maçlar</h3><small>${TMS.i + 1}–${Math.min(TMS.i + SAY, l.length)} / ${l.length}</small></div>${ok(1, TMS.i + SAY < l.length)}</div>${yzCip(ctx, yar, k => hep.filter(x => cOf(x) === k).length, hep.length, akt)}${sayfa.map(sat).join('')}`);
   }
   function sonrakiKarsilastir(n) {
+    const de = devamEden(n, 'kmsonraki kmsk2'); if (de) return de;
     const x = siradaki(n); if (!x) return sonrakiKutusu(n);
     const ist = t => { const T = TM[t]; if (!T) return null; const o = T.w + T.d + T.o; return o ? { r: T.r, g: T.f / o, y: T.a / o } : null; };
     const h = ist(x.h), a = ist(x.a);
