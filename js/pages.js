@@ -195,11 +195,11 @@
   const puanHap = (p, iy) => p > 0 ? `<b class="kmpu ${puanSinif(+p, iy)}">${(+p).toFixed(1).replace('.', ',')}${iy ? ' ★' : ''}</b>` : '';
   const dakikaYaz = m => (+m > 90 ? '90+' + (+m - 90) : String(m)) + "'";
   const icon = {
-    gol: '<svg class="kmic-g" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M12 7.2l3.3 2.4-1.3 3.9h-4l-1.3-3.9z" fill="#111"/></svg>',
+    gol: KMIC.gol,
     cik: '<svg class="kmic-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e5534b"/><path d="M14 7l-5 5 5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     gir: '<svg class="kmic-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2f9e63"/><path d="M10 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     mac: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/></svg>',
-    krampon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 15.5c0-1.2.8-2 2-2.2l5.5-.8 2.2-4.8c.3-.7 1.2-.9 1.8-.4l2.3 1.9 3.2.6c1 .2 1.7 1 1.7 2v2.7c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2z"/><path d="M6 19h2v1.6H6zM10.5 19h2v1.6h-2zM15 19h2v1.6h-2z"/></svg>',
+    krampon: KMIC.asist,
     deg: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3" stroke="#2f9e63"/><path d="M20 15H7l3 3" stroke="#e5534b"/></svg>',
   };
   // 1) Onemli istatistik (topa sahip olma cubugu + secili satirlar)
@@ -279,7 +279,7 @@
     return `<div class="kmpx-u" style="--tr:${c1}">
         <button class="kmpx-ok l" type="button" data-pxo="-1" aria-label="Önceki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(-1)}</button>
         <button class="kmpx-ok r" type="button" data-pxo="1" aria-label="Sonraki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(1)}</button>
-        <div class="kmpx-av"><span class="kmav" style="--ka:${c1};--kb:${c2}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(tm, p))}</span>${r}<span class="kmpx-tl">${bd(tm)}</span></div>
+        <div class="kmpx-av" data-pn="${E(tm + '|' + p.n)}" role="link" tabindex="0" title="${E(p.n)} profili"><span class="kmav" style="--ka:${c1};--kb:${c2}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(tm, p))}</span>${r}<span class="kmpx-tl">${bd(tm)}</span></div>
         <h3 class="kmpx-ad">${E(p.n)}${p.cap ? ' <small>(K)</small>' : ''}</h3>
         <div class="kmpx-uc"><div><b>${E(PXMEV[p.pos] || '–')}</b><small>Pozisyon</small></div><div><b>${E(p.no || '–')}</b><small>Forma no</small></div><div><b>${E(tm)}</b><small>Takım</small></div></div>
       </div>
@@ -287,7 +287,7 @@
       <div class="kmpx-a"><button class="kmpx-pr" type="button" data-pn="${E(tm + '|' + p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg>Profil</button><button class="kmpx-x" type="button">Kapat</button></div>`;
   }
   function pxKapat() { const o = document.querySelector('.kmpx'); if (o) o.remove(); document.removeEventListener('keydown', pxTus); }
-  function pxTus(e) { if (e.key === 'Escape') pxKapat(); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = document.querySelector(`.kmpx [data-pxo="${e.key === 'ArrowLeft' ? -1 : 1}"]`); if (b) b.click(); } }
+  function pxTus(e) { if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('kmpx-av')) { e.preventDefault(); document.activeElement.click(); return; } if (e.key === 'Escape') pxKapat(); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = document.querySelector(`.kmpx [data-pxo="${e.key === 'ArrowLeft' ? -1 : 1}"]`); if (b) b.click(); } }
   function pxAc(m, s, i) {
     let o = document.querySelector('.kmpx');
     if (!o) { o = document.createElement('div'); o.className = 'kmpx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); document.addEventListener('keydown', pxTus);
@@ -406,10 +406,7 @@
   // API-Football mac basi oyuncu istatistigi alanlari (live.px); xG/xA/topa dokunma API'de yok, listelenmez
   const KDMI = [['g', 'Goller'], ['a', 'Asistler'], ['sh', 'Şut'], ['sot', 'İsabetli şut'], ['kp', 'Yaratılan gol fırsatları'], ['ps', 'Pas'], ['pa', 'Pas isabeti'], ['drs', 'Başarılı çalım'], ['tk', 'Top kapma'], ['int', 'Pas arası'], ['bl', 'Blok'], ['dw', 'İkili mücadele'], ['fd', 'Kendisine yapılan faul'], ['fc', 'Faul'], ['off', 'Ofsayt'], ['sv', 'Kurtarış']];
   const KDMK = { s: 'Kaynak: API-Football (sezon)', d: 'Kaynak: Transfermarkt', y: 'Kaynak: Transfermarkt', u: 'Kaynak: Transfermarkt' };
-  const KICO = {
-    g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.8h-4l-1.2-3.8z" fill="currentColor" stroke="none"/><path d="M12 7.5V3.6M15.2 9.8l3.6-1.3M14 13.6l2.3 3.2M10 13.6l-2.3 3.2M8.8 9.8L5.2 8.5"/></svg>',
-    a: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 15.5c0-1 .6-1.6 1.6-1.6h3.3l2.4-6.4c.3-.8 1.3-1.1 2-.6l1.3.9-1.1 2.6 2.3.9 1-2.4 1.6 1.1c.5.4.8 1 .8 1.6V14c2 .3 3.8 1 3.8 2.6V18H3z"/></svg>'
-  };
+  const KICO = { g: KMIC.gol, a: KMIC.asist };
   // secili gorunumun oyuncu isareti: pu = puan yuvasi (sag ust), ek = avatarin altina/kosesine, gizle = mac olaylari (degisiklik, kart, gol) gizlenir, liste = yedek satiri
   function kdmHap(m, n, ad) {
     const k = KDM; if (!k) return null;
