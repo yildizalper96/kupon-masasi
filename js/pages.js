@@ -112,11 +112,19 @@
       ${x.tv ? `<div class="kmmb-r"><i class="kmmb-i">${ic.tv}</i><b>${E(x.tv)}</b></div>` : ''}`);
   }
   // yapiskan seritte kucuk skor: buyuk baslik ekrandan cikinca gorunur
-  addEventListener('scroll', () => {
-    const y = document.querySelector('#app > .kmyap'), s = document.querySelector('#app > .kmhm .kmh-skor');
-    if (y && s) y.classList.toggle('mini', s.getBoundingClientRect().bottom < 8);
-    if (y) document.documentElement.style.setProperty('--yapH', y.offsetHeight + 'px');
-  }, { passive: true });
+  // (2 Ara 2026) serit akista yer kaplamaz (fixed); kare basina bir kez olculur (rAF), yukseklik degiskenleri yalniz degisince yazilir
+  let yapRaf = 0, yapMH = -1, yapYH = -1;
+  const yapGuncelle = () => {
+    yapRaf = 0; const y = document.querySelector('#app > .kmyap'); if (!y) return;
+    const mn = y.querySelector('.kmmini'), s = document.querySelector('#app > .kmhm .kmh-skor'), de = document.documentElement.style;
+    const mh = mn ? mn.offsetHeight : 0, yh = mh + (y.offsetHeight || 0);
+    if (mh !== yapMH) { yapMH = mh; if (mh) de.setProperty('--miniH', mh + 'px'); else de.removeProperty('--miniH'); }
+    if (yh !== yapYH) { yapYH = yh; de.setProperty('--yapH', yh + 'px'); }
+    if (s) y.classList.toggle('mini', s.getBoundingClientRect().bottom < mh);
+  };
+  const yapIste = () => { if (!yapRaf) yapRaf = requestAnimationFrame(yapGuncelle); };
+  addEventListener('scroll', yapIste, { passive: true }); addEventListener('resize', yapIste, { passive: true });
+  try { new MutationObserver(yapIste).observe(document.getElementById('app') || document.body, { childList: true }); } catch (e) { }
   // puan tablosu gorunumu (telefon): Kisa / Tam / Form
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-kmtv]'); if (!b) return;

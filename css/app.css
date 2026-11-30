@@ -1455,9 +1455,10 @@ body #kpt,body #kpt.ok,body #kpt.info{background:var(--sf);color:var(--ink);bord
   .kmhm .dgl{display:grid!important;grid-template-columns:1fr 24px 1fr!important;gap:8px!important;padding:2px 4px 10px!important;font:500 13.5px/1.5 var(--f)!important;color:var(--mut)!important}
   .kmhm .dgl>div:first-child{text-align:right}
   /* yapiskan serit: kaydirinca kucuk skor + sekmeler */
-  #app>.kmyap{position:sticky;top:0;z-index:12;margin:0 -10px 12px;background:var(--sf);border-bottom:1px solid var(--ln)}
-  .kmmini{display:none;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 0;min-height:52px}
-  .kmyap.mini .kmmini{display:flex}
+  /* kucuk skor seridi (2 Ara 2026): akista yer kaplamaz (sabit, yumusak belirir) -> kaydirirken icerik ziplamaz; sekme seridi altina yapisir */
+  #app>.kmyap{position:sticky;top:var(--miniH,0px);z-index:12;margin:0 -10px 12px;background:var(--sf);border-bottom:1px solid var(--ln)}
+  .kmmini{display:flex;position:fixed;top:0;left:0;right:0;z-index:13;background:var(--sf);align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 0;min-height:52px;opacity:0;transform:translate3d(0,-10px,0);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .24s cubic-bezier(.22,.9,.3,1),visibility 0s linear .24s}
+  .kmyap.mini .kmmini{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s ease,transform .24s cubic-bezier(.22,.9,.3,1),visibility 0s}
   .kmmini-s{flex:1;display:flex;align-items:center;justify-content:center;gap:16px}
   .kmmini-s b{font:600 21px var(--f);color:var(--ink);white-space:nowrap}
   .kmmini-s .bd{width:28px!important;height:28px!important;border-radius:50%!important}
@@ -3027,6 +3028,6 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmsaha .shw.kdmg>:not(.sh):not(.kmkd):not(.kmkd-alt):not(.kmkd-s):not(.kmkd-u){display:none}
 .kmsaha .pp.kdm-d:has(.shw)>span,.kmsaha .pp.kdm-s:has(.shw)>span{margin-top:12px}
 .kmkadro .kmkdm,.kmkadro .kmkdm-dd{overflow:visible!important}
-.kmkdm-dd{z-index:20}
+.kmkdm-dd{z-index:11}
 .kmkd-u .bd{border-radius:50%!important;overflow:hidden}
 .kmkd-u .bd svg,.kmkd-u .bd img{width:100%;height:100%;object-fit:cover}

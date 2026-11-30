@@ -18,7 +18,10 @@
 
   // ---- 2) yatay kaydirma parmagi takip eder (FotMob gibi): mac sayfasinda baslik ve sekme seridi sabit, yalniz icerik kayar.
   // Gecis karari app.js'teki touchend'de; burada gorsel takip, gecis olduysa yeni icerik yandan kayarak gelir, olmadiysa geri yaylanir.
-  var sx = 0, sy = 0, yatay = null, hedefler = [], uygun = false, hedef = 0, rafId = 0;
+  // (2 Ara 2026) iPhone gibi: icerik parmagi 1:1 izler; karar mesafe VEYA hiza gore (fiske). Gecis olunca eski icerik
+  // once ekrandan kayarak cikar (kompozitorde), sonra render calisir ve yeni icerik ters yandan kayarak gelir -> render takilmasi gorunmez.
+  var sx = 0, sy = 0, yatay = null, hedefler = [], uygun = false, hedef = 0, rafId = 0, lx = 0, lt = 0, vx = 0, gecisVar = false;
+  var EAS = 'cubic-bezier(.22,.9,.3,1)';
   function ayaripKaydirilir(n) { while (n && n !== document.body) { if (n.scrollWidth > n.clientWidth + 2) { var o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } n = n.parentElement; } return false; }
   function icerik() { // mac/oyuncu/takim sayfasi: sekme seridinden (.kmyap) sonraki kardesler; yoksa tum #app
     var app = document.getElementById('app'); if (!app) return [];
@@ -27,35 +30,58 @@
     if (!s) return [app];
     var l = [], n = s.nextElementSibling; while (n) { l.push(n); n = n.nextElementSibling; } return l;
   }
-  function yaz(x, gecis) { var W = window.innerWidth || 375; hedefler.forEach(function (e) { e.style.willChange = x === null ? '' : 'transform,opacity'; e.style.transition = gecis ? gecis + ',opacity .26s' : 'none'; e.style.transform = x === null ? '' : 'translate3d(' + x + 'px,0,0)'; e.style.opacity = x === null ? '' : String(Math.max(0.35, 1 - Math.abs(x) / W * 0.9)); }); }
-  // 100px'ten sonra direnc: icerik parmagi izler ama ekran bosalmaz
-  function direnc(dx) { var a = Math.abs(dx); return (dx < 0 ? -1 : 1) * (a <= 100 ? a : 100 + (a - 100) * 0.35); }
+  function yaz(l, x, ms, op) { l.forEach(function (e) { e.style.willChange = x === null ? '' : 'transform'; e.style.transition = ms ? 'transform ' + ms + 'ms ' + EAS + ',opacity ' + ms + 'ms ease' : 'none'; e.style.transform = x === null ? '' : 'translate3d(' + x + 'px,0,0)'; e.style.opacity = op == null ? '' : String(op); }); }
+  function temizle(l, ms) { setTimeout(function () { if (!gecisVar || l !== hedefler) l.forEach(function (x) { x.style.transition = ''; x.style.transform = ''; x.style.willChange = ''; x.style.opacity = ''; }); }, ms + 30); }
+  // genislik yarisindan sonra hafif direnc (ekran bosalmasin)
+  function direnc(dx) { var W = window.innerWidth || 375, a = Math.abs(dx), h = W * 0.6; return (dx < 0 ? -1 : 1) * (a <= h ? a : h + (a - h) * 0.4); }
   document.addEventListener('touchstart', function (e) {
-    var t = e.touches[0]; sx = t.clientX; sy = t.clientY; yatay = null; hedefler = [];
-    uygun = e.touches.length === 1 && !ayaripKaydirilir(e.target) && !(e.target.closest && e.target.closest('nav,input,textarea,select,#kmarae,#kpq,#kmara,[data-kmdeg]'));
+    var t = e.touches[0]; sx = lx = t.clientX; sy = t.clientY; lt = Date.now(); vx = 0; yatay = null; hedef = 0; if (!gecisVar) hedefler = [];
+    uygun = !gecisVar && e.touches.length === 1 && !ayaripKaydirilir(e.target) && !(e.target.closest && e.target.closest('nav,input,textarea,select,#kmarae,#kpq,#kmara,[data-kmdeg],.kmpx'));
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!uygun || e.touches.length !== 1) return;
-    var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy, now = Date.now();
+    vx = vx * 0.3 + (t.clientX - lx) / Math.max(now - lt, 1) * 0.7; lx = t.clientX; lt = now;
     if (yatay === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { yatay = Math.abs(dx) > Math.abs(dy) * 1.3; if (yatay) hedefler = icerik(); }
     if (!yatay) return;
-    if (e.cancelable) e.preventDefault(); // tarayici sayfayi kendisi yana/asagi kaydirmasin (titreme ve yana kayma bunun yuzundendi)
+    if (e.cancelable) e.preventDefault(); // tarayici sayfayi kendisi yana/asagi kaydirmasin
     hedef = direnc(dx);
-    if (!rafId) rafId = requestAnimationFrame(function () { rafId = 0; yaz(hedef); });
+    if (!rafId) rafId = requestAnimationFrame(function () { rafId = 0; yaz(hedefler, hedef, 0); });
   }, { passive: false });
-  function birak(e) {
+  // app.js touchend karari icin: yatay takip yoksa null (app.js eski kurali kullanir)
+  window.kmSwKarar = function (dx) {
+    if (!yatay || !hedefler.length) return null;
+    var W = window.innerWidth || 375; if (Date.now() - lt > 90) vx = 0;
+    return Math.abs(dx) > W * 0.25 || (Math.abs(vx) > 0.3 && (vx < 0) === (dx < 0) && Math.abs(dx) > 30);
+  };
+  // gecis: eski icerik parmagin yonunde cikar, sonra go() (render), yeni icerik ters yandan gelir
+  window.kmSwGecis = function (dx, go) {
+    var eski = yatay && hedefler.length ? hedefler : icerik(), W = window.innerWidth || 375, yon = dx < 0 ? -1 : 1;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    if (!yatay || !hedefler.length) { yatay = null; return; }
-    var eski = hedefler, dx = hedef, W = window.innerWidth; yatay = null;
-    // app.js touchend'i bizden once calisir; render senkron ya da bir kare sonra olabilir
-    requestAnimationFrame(function () {
-      if (!eski[0].isConnected) { // yeni icerik geldi: parmagin yonunden kayarak gelsin
-        hedefler = icerik(); yaz(dx > 0 ? -W * 0.35 : W * 0.35);
-        void document.body.offsetWidth;
-        yaz(0, 'transform .26s cubic-bezier(.2,.8,.2,1)');
-      } else { hedefler = eski; yaz(0, 'transform .24s cubic-bezier(.2,.8,.2,1)'); }
-      var son = hedefler; setTimeout(function () { son.forEach(function (x) { x.style.transition = ''; x.style.transform = ''; x.style.willChange = ''; x.style.opacity = ''; }); }, 280);
-    });
+    var az = false; try { az = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+    if (az || !eski.length) { go(); return; }
+    gecisVar = true; hedefler = eski;
+    var kalan = W - Math.min(Math.abs(hedef), W), ms = Math.round(Math.max(110, Math.min(200, kalan / Math.max(Math.abs(vx), 1.6))));
+    yaz(eski, yon * W, ms, 0.6);
+    setTimeout(function () {
+      try { go(); } catch (e) { }
+      requestAnimationFrame(function () {
+        var yeni = icerik();
+        if (eski[0] && eski[0].isConnected && yeni[0] === eski[0]) { // degisen bir sey olmadi: geri yaylan
+          yaz(eski, 0, 280, 1); gecisVar = false; temizle(eski, 280); return;
+        }
+        hedefler = yeni; yaz(yeni, -yon * W * 0.3, 0, 0.4); void document.body.offsetWidth;
+        yaz(yeni, 0, 320, 1); gecisVar = false; temizle(yeni, 320);
+      });
+    }, ms);
+  };
+  function birak() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    var y = yatay; yatay = null;
+    if (gecisVar || !y || !hedefler.length) return; // gecis basladiysa kmSwGecis yonetir
+    var l = hedefler;
+    // app.js touchend'i bizden once calisir; gecis olmadiysa geri yaylan
+    yaz(l, 0, 280, null); temizle(l, 280);
   }
   document.addEventListener('touchend', birak, { passive: true });
   document.addEventListener('touchcancel', birak, { passive: true });
