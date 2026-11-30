@@ -287,15 +287,20 @@
     return `<div class="kmpx-u" style="--tr:${c1}">
         <button class="kmpx-ok l" type="button" data-pxo="-1" aria-label="Önceki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(-1)}</button>
         <button class="kmpx-ok r" type="button" data-pxo="1" aria-label="Sonraki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(1)}</button>
-        <div class="kmpx-av" data-pn="${E(tm + '|' + p.n)}" role="link" tabindex="0" title="${E(p.n)} profili"><span class="kmav" style="--ka:${c1};--kb:${c2}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(tm, p))}</span>${r}<span class="kmpx-tl">${bd(tm)}</span></div>
-        <h3 class="kmpx-ad">${E(p.n)}${p.cap ? ' <small>(K)</small>' : ''}</h3>
+        <div class="kmpx-kim" data-pn="${E(tm + '|' + p.n)}" role="link" tabindex="0" title="${E(p.n)} profili"><div class="kmpx-av"><span class="kmav" style="--ka:${c1};--kb:${c2}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(tm, p))}</span>${r}<span class="kmpx-tl">${bd(tm)}</span></div>
+        <h3 class="kmpx-ad">${E(p.n)}${p.cap ? ' <small>(K)</small>' : ''}</h3></div>
         <div class="kmpx-uc"><div><b>${E(PXMEV[p.pos] || '–')}</b><small>Pozisyon</small></div><div><b>${E(p.no || '–')}</b><small>Forma no</small></div><div><b>${E(tm)}</b><small>Takım</small></div></div>
       </div>
-      <div class="kmpx-g">${govde || '<p class="kmbos">Bu oyuncu için maç istatistiği yok.</p>'}${kap ? '' : '<p class="kmkay">Bu maç için ayrıntılı oyuncu istatistiği yok.</p>'}<p class="kmkay kmpx-ky">Kaynak: API-Football</p></div>
+      <div class="kmpx-g">${govde ? `<div class="kmpx-gi">${govde}</div>` : '<p class="kmbos">Bu oyuncu için maç istatistiği yok.</p>'}${kap ? '' : '<p class="kmkay">Bu maç için ayrıntılı oyuncu istatistiği yok.</p>'}<p class="kmkay kmpx-ky">Kaynak: API-Football</p></div>
       <div class="kmpx-a"><button class="kmpx-pr" type="button" data-pn="${E(tm + '|' + p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg>Profil</button><button class="kmpx-x" type="button">Kapat</button></div>`;
   }
+  // komsu oyuncularin fotografi onceden yuklenir: gecis sirasinda resim beklenmez (takilma olmaz)
+  function pxOnYukle(o) {
+    try { const l = pxListe(o._m, o.dataset.s), n = l.length, tm = o.dataset.s === 'a' ? o._m.a : o._m.h; if (n < 2) return;
+      [-1, 1].forEach(d => { const p = l[((+o.dataset.i + d) % n + n) % n], u = p && fotoUrl(tm, p); if (u) { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; } }); } catch (e) { }
+  }
   function pxKapat() { const o = document.querySelector('.kmpx'); if (o) o.remove(); document.removeEventListener('keydown', pxTus); }
-  function pxTus(e) { if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('kmpx-av')) { e.preventDefault(); document.activeElement.click(); return; } if (e.key === 'Escape') pxKapat(); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = document.querySelector(`.kmpx [data-pxo="${e.key === 'ArrowLeft' ? -1 : 1}"]`); if (b) b.click(); } }
+  function pxTus(e) { if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('kmpx-kim')) { e.preventDefault(); document.activeElement.click(); return; } if (e.key === 'Escape') pxKapat(); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = document.querySelector(`.kmpx [data-pxo="${e.key === 'ArrowLeft' ? -1 : 1}"]`); if (b) b.click(); } }
   function pxAc(m, s, i) {
     let o = document.querySelector('.kmpx');
     if (!o) { o = document.createElement('div'); o.className = 'kmpx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); document.addEventListener('keydown', pxTus);
@@ -305,7 +310,7 @@
       });
       pxKaydir(o); }
     o._m = m;
-    o.dataset.s = s; o.dataset.i = i; o._yan = null; o._anim = 0; o.innerHTML = `<div class="kmpx-k"><div class="kmpx-i">${pxIcerik(m, s, i)}</div></div>`;
+    o.dataset.s = s; o.dataset.i = i; o._yan = null; o._anim = 0; o.innerHTML = `<div class="kmpx-k"><div class="kmpx-i">${pxIcerik(m, s, i)}</div></div>`; pxOnYukle(o);
     const k = o.querySelector('.kmpx-ok.r:not([disabled])') || o.querySelector('.kmpx-x'); try { k && k.focus({ preventScroll: true }); } catch (e) { }
   }
   // gecis (2 Ara 2026): iPhone sayfa kaydirma gibi; kart sabit, yalniz icerik paneli kayar, komsu panel yanindan gelir.
@@ -332,7 +337,7 @@
     const k = o.querySelector('.kmpx-k'), w = k.offsetWidth, bit = () => {
       const cur = k.querySelector('.kmpx-i:not(.yan)'); if (cur) cur.remove();
       y.el.classList.remove('yan'); y.el.removeAttribute('aria-hidden'); y.el.style.transition = y.el.style.transform = '';
-      o.dataset.i = y.j; o._yan = null; o._anim = 0;
+      o.dataset.i = y.j; o._yan = null; o._anim = 0; pxOnYukle(o);
     };
     if (pxAzHareket()) { bit(); return; }
     o._anim = 1;
@@ -457,11 +462,19 @@
     return `<div class="kmkdm">${chip('s', 'Sezon istatistikleri')}${chip('d', 'Transfer değeri')}${chip('y', 'Yaş')}${chip('u', 'Ülke')}${dd}${kay}</div>`;
   }
   document.addEventListener('click', e => {
-    const ac = e.target.closest && e.target.closest('[data-kdmac]'), acik = document.querySelector('.kmkdm-dd.ac');
-    if (ac) { e.preventDefault(); e.stopPropagation(); const d = ac.parentElement, m = d.querySelector('.kmkdm-m'), on = !d.classList.contains('ac'); d.classList.toggle('ac', on); m.hidden = !on; ac.setAttribute('aria-expanded', on); return; }
-    if (acik && !acik.contains(e.target)) { acik.classList.remove('ac'); acik.querySelector('.kmkdm-m').hidden = true; acik.querySelector('[data-kdmac]').setAttribute('aria-expanded', 'false'); }
+    const ac = e.target.closest && e.target.closest('[data-kdmac]'), acik = document.querySelector('.kmkdm-dd.kmkdm-acik');
+    if (ac) { e.preventDefault(); e.stopPropagation(); const d = ac.parentElement, m = d.querySelector('.kmkdm-m'), on = !d.classList.contains('kmkdm-acik'); d.classList.toggle('kmkdm-acik', on); m.hidden = !on; ac.setAttribute('aria-expanded', on); return; }
+    if (acik && !acik.contains(e.target)) { acik.classList.remove('kmkdm-acik'); acik.querySelector('.kmkdm-m').hidden = true; acik.querySelector('[data-kdmac]').setAttribute('aria-expanded', 'false'); }
   }, true);
-  const kdmCiz = () => { const y = window.scrollY; try { render(); window.scrollTo(0, y); } catch (e) { } };
+  // gorunum degisince yeniden cizim: kartin ekrandaki yeri birebir korunur (masaustunde sayfa ic kutuda kayar; pencere + tum kaydirma kutulari + kart konumu)
+  const kdmCiz = () => {
+    const k0 = document.querySelector('.kmkadro'), y0 = k0 ? k0.getBoundingClientRect().top : null, ks = [];
+    for (let e = k0 && k0.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1) ks.push([e, e.scrollTop]);
+    const wy = window.scrollY;
+    try { render(); } catch (e) { }
+    window.scrollTo(0, wy); ks.forEach(([e, t]) => { if (e.isConnected) e.scrollTop = t; });
+    const k1 = document.querySelector('.kmkadro'); if (k1 && y0 != null) { const d = k1.getBoundingClientRect().top - y0; if (Math.abs(d) >= 0.5) { let sc = null; for (let e = k1.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { sc = e; break; } if (sc) sc.scrollTop += d; else window.scrollBy(0, d); } }
+  };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kdm]'); if (!b) return; e.preventDefault(); e.stopPropagation(); KDM = KDM === b.dataset.kdm ? '' : b.dataset.kdm; kdmCiz(); }, true);
   // forma cizimli sahaya (shirtP: elle girilen/tahmini kadro) secili gorunumun hapi
   function kdmEkle(m, html) {
