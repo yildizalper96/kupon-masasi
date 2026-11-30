@@ -293,12 +293,49 @@
     if (!o) { o = document.createElement('div'); o.className = 'kmpx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); document.addEventListener('keydown', pxTus);
       o.addEventListener('click', e => {
         if (e.target === o || e.target.closest('.kmpx-x')) { pxKapat(); return; }
-        const b = e.target.closest('[data-pxo]'); if (!b) return;
-        const l = pxListe(m, o.dataset.s), n = l.length; if (!n) return;
-        const j = ((+o.dataset.i + +b.dataset.pxo) % n + n) % n; o.dataset.i = j; o.querySelector('.kmpx-k').innerHTML = pxIcerik(m, o.dataset.s, j);
-      }); }
+        const b = e.target.closest('[data-pxo]'); if (b) pxGit(o, +b.dataset.pxo, false);
+      });
+      pxKaydir(o); }
+    o._m = m;
     o.dataset.s = s; o.dataset.i = i; o.innerHTML = `<div class="kmpx-k">${pxIcerik(m, s, i)}</div>`;
     const k = o.querySelector('.kmpx-ok.r:not([disabled])') || o.querySelector('.kmpx-x'); try { k && k.focus({ preventScroll: true }); } catch (e) { }
+  }
+  // gecis: d=+1 sonraki, -1 onceki. iPhone gibi kayarak (surukle: kart zaten kenarda, yalniz cikis+giris animasyonu)
+  const pxAzHareket = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  function pxDegistir(o, d) {
+    const m = o._m, l = pxListe(m, o.dataset.s), n = l.length; if (!n) return false;
+    const j = ((+o.dataset.i + d) % n + n) % n; o.dataset.i = j; o.querySelector('.kmpx-k').innerHTML = pxIcerik(m, o.dataset.s, j); return true;
+  }
+  function pxGit(o, d, suruklendi) {
+    const k = o.querySelector('.kmpx-k'); if (!k || o._anim) return;
+    if (pxListe(o._m, o.dataset.s).length < 2) return;
+    if (pxAzHareket()) { pxDegistir(o, d); k.style.transform = k.style.opacity = ''; return; }
+    const w = k.offsetWidth || innerWidth; o._anim = 1;
+    const cik = () => { pxDegistir(o, d); k.style.transition = 'none'; k.style.transform = `translateX(${d * w * 0.45}px)`; k.style.opacity = '0';
+      void k.offsetWidth; k.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s ease'; k.style.transform = 'translateX(0)'; k.style.opacity = '1';
+      setTimeout(() => { k.style.transition = k.style.transform = k.style.opacity = ''; o._anim = 0; }, 340); };
+    k.style.transition = `transform ${suruklendi ? .18 : .2}s cubic-bezier(.4,0,1,1),opacity .18s ease`; k.style.transform = `translateX(${-d * w}px)`; k.style.opacity = '0';
+    setTimeout(cik, suruklendi ? 180 : 200);
+  }
+  // dokunmatik kaydirma: yatay surukleme parmagi izler, dikey kaydirma (istatistik listesi) bozulmaz
+  function pxKaydir(o) {
+    let x0 = 0, y0 = 0, t0 = 0, yon = 0, dx = 0;
+    o.addEventListener('touchstart', e => { if (e.touches.length !== 1 || o._anim) { yon = -1; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); yon = 0; dx = 0; }, { passive: true });
+    o.addEventListener('touchmove', e => {
+      if (yon < 0 || o._anim) return; const t = e.touches[0], ax = t.clientX - x0, ay = t.clientY - y0;
+      if (!yon) { if (Math.abs(ax) < 8 && Math.abs(ay) < 8) return; yon = Math.abs(ax) > Math.abs(ay) * 1.1 ? 1 : -1; if (yon < 0) return; }
+      e.preventDefault(); const k = o.querySelector('.kmpx-k'); if (!k) return;
+      const tek = pxListe(o._m, o.dataset.s).length < 2; dx = tek ? ax * 0.25 : ax;
+      k.style.transition = 'none'; k.style.transform = `translateX(${dx}px)`; k.style.opacity = String(1 - Math.min(Math.abs(dx) / (k.offsetWidth || innerWidth), 1) * 0.35);
+    }, { passive: false });
+    const bitir = () => {
+      if (yon !== 1) { yon = 0; return; } yon = 0; const k = o.querySelector('.kmpx-k'); if (!k) return;
+      const w = k.offsetWidth || innerWidth, hiz = Math.abs(dx) / Math.max(Date.now() - t0, 1), tek = pxListe(o._m, o.dataset.s).length < 2;
+      if (!tek && (Math.abs(dx) > w * 0.22 || (hiz > 0.45 && Math.abs(dx) > 30))) { pxGit(o, dx < 0 ? 1 : -1, true); return; }
+      k.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s ease'; k.style.transform = 'translateX(0)'; k.style.opacity = '1';
+      setTimeout(() => { if (!o._anim) k.style.transition = k.style.transform = k.style.opacity = ''; }, 320);
+    };
+    o.addEventListener('touchend', bitir); o.addEventListener('touchcancel', bitir);
   }
   // tiklama: "takim|ad" bu macta istatistigi olan oyuncuysa pencere acilir (true), yoksa false (oyuncu sayfasi akisi devam eder)
   window.kmPxTik = function (v) {
