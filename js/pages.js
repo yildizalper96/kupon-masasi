@@ -66,7 +66,7 @@
     // siralama: macin oynandigi yarismanin tablosundaki yer (CL macinda CL sirasi); tablo yoksa takimin kendi ligi
     const alt = n => { const q = tbm.find(y => y.n === n); if (q && q.r) return `${E(ligAd(m.c))} · ${q.r}.`; const r = x.rank && (n === m.h ? x.rank.h : x.rank.a); if (r) return E(r); const t = TM[n]; if (t && t.r) return `${E(ligAd(t.l))} · ${t.r}.`; const mn = !TM[n] && tmMilli(n); return mn && mn.rk ? `FIFA #${mn.rk}` : ''; };
     const orta = s.sc
-      ? `<b class="kmskor">${s.sc[0]} - ${s.sc[1]}</b><span>${s.k === 'ft' ? 'Maç sonu' : (s.k === 'live' || s.k === 'on') ? 'Canlı' : 'Son skor'}</span>`
+      ? `<b class="kmskor">${s.sc[0]} - ${s.sc[1]}</b>${(s.k === 'live' || s.k === 'on') && !s.old ? `<span class="kmdk">${typeof lmin === 'function' ? lmin(m) : 'Canlı'}</span>` : `<span>${s.k === 'ft' ? 'Maç sonu' : 'Son skor'}</span>`}`
       : `<b class="kmskor">${hm(m.t)}</b><span>${gun || dd(m.t)}</span>`;
     const bilgi = [`<span>${ic.tarih}${E(uzunTarih(m.t))}, ${hm(m.t)}</span>`];
     if (x.venue && x.venue.name) bilgi.push(`<span>${ic.stad}${E(x.venue.name)}</span>`);
@@ -90,8 +90,8 @@
   function macBaslikMobil(m) {
     const s = stt(m), x = xm(m), gun = gunEtiket(m.t), canli = s.k === 'live' || s.k === 'on', tbm = tabloSatir(m.c);
     const alt = n => { const q = tbm.find(y => y.n === n); if (q && q.r) return `${q.r}. sırada`; const r = x.rank && (n === m.h ? x.rank.h : x.rank.a); if (r) return E(r); const t = TM[n]; return t && t.r && t.l === m.c ? `${t.r}. sırada` : ''; };
-    const durum = s.k === 'ft' ? 'Maç sonu' : canli ? 'Canlı' : 'Son skor';
-    const orta = s.sc ? `<b class="kmskor">${s.sc[0]} - ${s.sc[1]}</b><span class="${canli ? 'cn' : ''}">${durum}</span>`
+    const dk = canli && !s.old, durum = s.k === 'ft' ? 'Maç sonu' : dk ? (typeof lmin === 'function' ? lmin(m) : 'Canlı') : 'Son skor';
+    const orta = s.sc ? `<b class="kmskor">${s.sc[0]} - ${s.sc[1]}</b><span class="${dk ? 'cn kmdk' : ''}">${durum}</span>`
       : `<b class="kmskor saat">${hm(m.t)}</b><span>${E(gun || kisaTarih(m.t))}</span>`;
     const tk = (n, c) => { const a = alt(n); return `<div class="kmtk ${c}">${bd(n, 1)}<b data-tm="${E(n)}">${E(n)}</b>${a ? `<small>${a}</small>` : ''}</div>`; };
     const sek = [['a', 'Analiz'], ['p', 'Bilgiler'], ['k', 'Kadro'], ['z', 'Tablo'], ['i', 'İstatistik'], ['m', 'Maçlar'], ['s', 'Seriler']];
