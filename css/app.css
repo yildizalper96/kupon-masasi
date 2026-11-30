@@ -3062,3 +3062,26 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmkb .kmkd-b{height:20px;box-sizing:border-box;padding:0 9px!important;font-size:12.5px!important;line-height:20px!important}
 .kmsaha .kmkd-alt,.kmsaha .kmkd-s{top:35px!important}
 .kmsaha .shw .kmkd-alt,.kmsaha .shw .kmkd-s{top:auto!important}
+/* sezon secici: site tasariminda acilir menu (2 Ara 2026) */
+.kmszd{position:relative;display:inline-block;z-index:30}
+.kmszb{gap:8px;cursor:pointer;background:transparent;transition:background .15s}
+.kmszb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.kmszb svg{width:16px;height:16px;transition:transform .15s}
+.kmszd-acik .kmszb{background:color-mix(in srgb,var(--ink) 8%,transparent)}.kmszd-acik .kmszb svg{transform:rotate(180deg)}
+.kmszb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kmszm{position:absolute;top:calc(100% + 6px);right:0;min-width:100%;width:max-content;max-height:320px;overflow:auto;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,var(--sf));box-shadow:0 18px 44px rgba(0,0,0,.5);z-index:60}
+.kmszm[hidden]{display:none}
+.kmszm button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:600 15px var(--f);padding:9px 16px;border-radius:9px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kmszm button:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.kmszm button.on{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.kmszm button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.kmszb,.kmszb svg{transition:none}}
+/* gecmis sezon yan tablosu: dar sutuna sigar */
+.kmtablo-k table{width:100%;table-layout:fixed;border-collapse:collapse}
+.kmtablo-k th:nth-child(1),.kmtablo-k td:nth-child(1){width:34px}
+.kmtablo-k th:nth-child(3),.kmtablo-k td:nth-child(3){width:38px}
+.kmtablo-k th:nth-child(4),.kmtablo-k td:nth-child(4){width:46px}
+.kmtablo-k th:nth-child(5),.kmtablo-k td:nth-child(5){width:40px}
+.kmtablo-k td.tk{overflow:hidden}.kmtablo-k td.tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kmc:has(.kmszd){overflow:visible!important;position:relative;z-index:8}
+.kmc:has(.kmszd) .kmth-u,.kmc:has(.kmszd) .kmth-b,.kmc:has(.kmszd) .kmlh-u{overflow:visible!important}

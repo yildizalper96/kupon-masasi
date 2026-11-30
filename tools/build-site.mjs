@@ -31,7 +31,7 @@ const copy = rel => {
 for (const rel of [
   'index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'css', 'js',
   'data/results', 'data/lineups', 'data/players', 'data/tm',
-  'data/history/all.json', 'data/fixtures/latest.json', 'data/fixtures/details.json', 'data/fixtures/finished.json', 'data/fixtures/dis-form.json','data/teams/ids.json','data/standings', 'data/api', 'data/model', 'data/extra',
+  'data/history/all.json', 'data/fixtures/latest.json', 'data/fixtures/details.json', 'data/fixtures/finished.json', 'data/fixtures/dis-form.json','data/teams/ids.json','data/teams/coaches.json','data/standings', 'data/api', 'data/model', 'data/extra',
 ]) copy(rel);
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
