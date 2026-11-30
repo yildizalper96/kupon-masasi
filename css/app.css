@@ -2934,3 +2934,28 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmb2:has(.kmb2-lig){align-items:center}
 .kmb2 small.kmb2-lig{display:inline-flex;align-items:center;gap:6px;line-height:1}
 .kmb2-lig .kmlo{flex:none}
+/* oyuncu mac istatistigi penceresi (1 Ara 2026) */
+[data-pxn]{cursor:pointer}
+[data-pxn]:hover{text-decoration:underline;text-underline-offset:3px}
+.kmpx{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:24px 16px}
+.kmpx-k{width:min(940px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;background:var(--sf);color:var(--ink);border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.kmpx-u{position:relative;text-align:center;padding:30px 72px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--tr) 78%,transparent) 0%,color-mix(in srgb,var(--tr) 26%,transparent) 55%,transparent 100%);border-bottom:1px solid var(--ln)}
+.kmpx-ok{position:absolute;top:58px;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(0,0,0,.42);color:#fff;cursor:pointer}
+.kmpx-ok svg{width:18px;height:18px}.kmpx-ok.l{left:24px}.kmpx-ok.r{right:24px}.kmpx-ok[disabled]{opacity:.35;cursor:default}
+.kmpx-ok:focus-visible,.kmpx-pr:focus-visible,.kmpx-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kmpx-av{position:relative;width:84px;height:84px;margin:0 auto}
+.kmpx-av .kmav{width:84px!important;height:84px!important;font-size:22px!important;box-shadow:0 0 0 3px var(--sf)}
+.kmpx-av .kmpu{position:absolute;top:-6px;right:-18px;margin:0}
+.kmpx-tl{position:absolute;right:-4px;bottom:-2px}.kmpx-tl .bd{width:24px!important;height:24px!important;line-height:24px!important;font-size:7px!important;box-shadow:0 0 0 2px var(--sf)}
+.kmpx-ad{margin:14px 0 16px;font:700 19px var(--f)!important;color:var(--ink)!important;opacity:1!important}.kmpx-ad small{font-weight:500;color:var(--mut);font-size:13px}
+.kmpx-uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:0 auto}
+.kmpx-uc div{display:flex;flex-direction:column;gap:4px;min-width:0}.kmpx-uc b{font:600 15px var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kmpx-uc small{color:var(--mut);font-size:13px}
+.kmpx-g{overflow:auto;padding:6px 28px 18px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-content:start}
+.kmpx-g section{padding-top:16px}.kmpx-g h4{margin:0 0 6px;font:700 17px var(--f)}
+.kmpx-s{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;margin:0 -10px;border-radius:10px;font-size:15px}
+.kmpx-s:hover{background:var(--sf2,rgba(127,127,127,.08))}.kmpx-s b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kmpx-g>.kmkay,.kmpx-g>.kmbos{grid-column:1/-1}
+.kmpx-a{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid var(--ln)}
+.kmpx-pr,.kmpx-x{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:600 15px var(--f);cursor:pointer;padding:6px 4px}
+.kmpx-pr svg{width:20px;height:20px}.kmpx-x{color:var(--acc)}
+@media (max-width:700px){.kmpx{padding:0;place-items:end stretch}.kmpx-k{width:100%;max-height:92vh;border-radius:24px 24px 0 0}.kmpx-u{padding:24px 60px 16px}.kmpx-ok{top:48px}.kmpx-ok.l{left:12px}.kmpx-ok.r{right:12px}.kmpx-g{grid-template-columns:1fr;padding:4px 20px 16px}.kmpx-a{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}}

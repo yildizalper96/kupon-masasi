@@ -225,9 +225,11 @@
     ev.sort((a, b) => (+a.m || 0) - (+b.m || 0) || (a.k === 'ht' ? -1 : b.k === 'ht' ? 1 : 0));
     const skorYaz = (sc, s) => { const p = String(sc || '').split('-').map(x => x.trim()); if (p.length !== 2) return ''; return ` (<i class="${s === 'h' ? 'on' : ''}">${E(p[0])}</i> - <i class="${s === 'a' ? 'on' : ''}">${E(p[1])}</i>)`; };
     const ic2 = e => e.k === 'g' ? icon.gol : e.k === 'y' ? '<i class="kmkrt s"></i>' : e.k === 'r' ? '<i class="kmkrt k"></i>' : e.k === 's' ? icon.deg : '';
-    const ic3 = e => e.k === 'g' ? `<b>${E(e.a || 'Golcü verisi yok')}${skorYaz(e.sc, e.s)}</b>${e.b ? `<small>asisti yapan: ${E(e.b)}</small>` : ''}`
-      : (e.k === 'y' || e.k === 'r') ? `<b>${E(e.a || '')}</b><small>${e.k === 'r' ? 'Kırmızı kart' : 'Sarı kart'}</small>`
-      : e.k === 's' ? `<b class="gir">${E(e.a || '')}</b><b class="cik">${E(e.b || '')}</b>` : '';
+    // oyuncu adi: tiklayinca bu mactaki istatistik penceresi (data-pxn = takim|ad; yoksa oyuncu sayfasi)
+    const pa = (e, ad) => { const t = e.s === 'a' ? m.a : m.h, a = String(ad || '').replace(/\s*\((penaltı|kendi kalesine)\)/g, '').trim(); return a ? ` data-pxn="${E(t + '|' + a)}"` : ''; };
+    const ic3 = e => e.k === 'g' ? `<b><span${/kendi kalesine/.test(e.a || '') ? '' : pa(e, e.a)}>${E(e.a || 'Golcü verisi yok')}</span>${skorYaz(e.sc, e.s)}</b>${e.b ? `<small>asisti yapan: <span${pa(e, e.b)}>${E(e.b)}</span></small>` : ''}`
+      : (e.k === 'y' || e.k === 'r') ? `<b${pa(e, e.a)}>${E(e.a || '')}</b><small>${e.k === 'r' ? 'Kırmızı kart' : 'Sarı kart'}</small>`
+      : e.k === 's' ? `<b class="gir"${pa(e, e.a)}>${E(e.a || '')}</b><b class="cik"${pa(e, e.b)}>${E(e.b || '')}</b>` : '';
     const sat = e => {
       if (e.k === 'ht') return `<div class="kmetay"><span>İY ${E(String(e.sc || '').replace(/\s/g, ''))}</span></div>`;
       if (!['g', 'y', 'r', 's'].includes(e.k)) return '';
@@ -235,8 +237,76 @@
       return `<div class="kmet ${e.s === 'a' ? 'a' : 'h'}"><div class="kmetl">${e.s === 'a' ? '' : yazi + ic}</div><span class="kmetm">${dakikaYaz(e.m)}</span><div class="kmetr">${e.s === 'a' ? ic + yazi : ''}</div></div>`;
     };
     const s = stt(m), son = s.k === 'ft' && s.sc ? `<div class="kmetay"><span>MS ${E(s.sc[0])} - ${E(s.sc[1])}</span></div>` : '';
-    return card('kmetk', `<h3 class="kmb orta">Etkinlikler</h3><div class="kmetw">${ev.map(sat).join('')}${son}</div>${v.src ? `<p class="kmkay">Kaynak: ${E(KY(v.src))}</p>` : ''}`);
+    // yeni olay ustte, eski altta (1 Ara 2026; FotMob gibi): artan siralamanin tersi, MS en ustte
+    ev.reverse();
+    return card('kmetk', `<h3 class="kmb orta">Etkinlikler</h3><div class="kmetw">${son}${ev.map(sat).join('')}</div>${v.src ? `<p class="kmkay">Kaynak: ${E(KY(v.src))}</p>` : ''}`);
   }
+  // ---- Oyuncu mac istatistigi penceresi (1 Ara 2026): olaylar ve kadrodaki isme tiklayinca acilir.
+  // Veri yalniz API-Football live.px (mac basi oyuncu istatistigi); gelmeyen alan gosterilmez. Oklar ayni takimdaki bir sonraki/onceki oyuncu (API sirasi: mevkiye gore).
+  let PXM = null;
+  const pxOf = m => { const X = window.KMX, e = X && X.byKey && X.byKey[key(m)]; return (e && e.live && e.live.px) || null; };
+  // sira: ilk 11 sahadaki dizilise gore (resmi 11 grid: kaleden ileri, soldan saga), sonra oyuna giren yedekler mevkiye gore (K, D, OS, F)
+  const PXSIR = { G: 0, D: 1, M: 2, F: 3 };
+  const pxListe = (m, s) => {
+    const px = pxOf(m); if (!px || !Array.isArray(px[s])) return [];
+    let xi = []; try { const raw = window.KMX && typeof KMX.luRaw === 'function' && KMX.luRaw(m); xi = (raw && raw[s] && raw[s].xi) || []; } catch (e) { }
+    const g = p => { const q = xi.find(x => x.n === p.n) || xi.find(x => ayniAd(x.n, p.n)); if (!q || !q.grid) return null; const [r, c] = String(q.grid).split(':').map(Number); return r * 100 + c; };
+    return px[s].filter(p => p.min > 0 || p.r).map((p, i) => { const k = g(p); return { p, k: k != null ? k : 10000 + (PXSIR[p.pos] ?? 4) * 100 + i }; }).sort((x, y) => x.k - y.k).map(x => x.p);
+  };
+  function pxBul(m, tm, ad) {
+    const ss = tm === m.h ? ['h'] : tm === m.a ? ['a'] : ['h', 'a'];
+    for (const s of ss) { const l = pxListe(m, s); let i = l.findIndex(p => p.n === ad); if (i < 0) i = l.findIndex(p => ayniAd(p.n, ad)); if (i >= 0) return { s, i }; }
+    return null;
+  }
+  const PXMEV = { G: 'Kaleci', D: 'Defans', M: 'Orta saha', F: 'Forvet' };
+  const pxOk = y => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${y < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+  function pxIcerik(m, s, i) {
+    const l = pxListe(m, s), p = l[i]; if (!p) return '';
+    const tm = s === 'a' ? m.a : m.h, [c1, c2] = renk(tm), v = x => x != null && x !== '';
+    // API kapsami: ayrintili alanlarin hepsi bossa lig kapsamasi yok demektir (sifir yazilmaz); varsa bos alan = 0
+    const kap = [p.sh, p.ps, p.tk, p.du, p.dra, p.fc].some(v), z = x => v(x) ? x : (kap && p.min > 0 ? 0 : null);
+    const yz = (a, b) => v(b) && +b > 0 ? `${+a || 0}/${b} (%${Math.round((+a || 0) / b * 100)})` : null, art = x => +x > 0 ? x : null;
+    const sat = (ad, d) => v(d) ? `<div class="kmpx-s"><span>${ad}</span><b>${E(String(d))}</b></div>` : '';
+    const blok = (bas, rows) => { const h = rows.map(r => sat(r[0], r[1])).join(''); return h ? `<section><h4>${bas}</h4>${h}</section>` : ''; };
+    const govde = [
+      blok('Önemli istatistik', [['Dakika', v(p.min) ? p.min + "'" : null], ['Goller', z(p.g)], ['Asistler', z(p.a)], ['Toplam şut', z(p.sh)], ['İsabetli şut', z(p.sot)], ['Tutarlı pas', yz(p.pa, p.ps)], ['Kilit pas', z(p.kp)]]),
+      p.pos === 'G' ? blok('Kaleci', [['Kurtarış', z(p.sv)], ['Yenilen gol', v(p.gc) ? p.gc : null], ['Kurtarılan penaltı', art(p.psv)]]) : '',
+      blok('Hücum', [['Başarılı çalım', yz(p.drs, p.dra)], ['Kendisine yapılan faul', z(p.fd)], ['Ofsayt', z(p.off)], ['Kazandırdığı penaltı', art(p.pw)], ['Penaltı golü', art(p.psc)], ['Kaçırılan penaltı', art(p.pm)]]),
+      blok('Savunma', [['Top kapma', z(p.tk)], ['Blok', z(p.bl)], ['Pas arası', z(p.int)], ['Çalım yeme', z(p.dp)], ['Sebep olduğu penaltı', art(p.pc)]]),
+      blok('Mücadele', [['Kazanılan ikili mücadele', yz(p.dw, p.du)], ['Faul', z(p.fc)], ['Sarı kart', art(p.y)], ['Kırmızı kart', art(p.rd)]])
+    ].join('');
+    const r = +p.r > 0 ? `<b class="kmpu ${puanSinif(+p.r)}">${(+p.r).toFixed(1).replace('.', ',')}</b>` : '';
+    return `<div class="kmpx-u" style="--tr:${c1}">
+        <button class="kmpx-ok l" type="button" data-pxo="-1" aria-label="Önceki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(-1)}</button>
+        <button class="kmpx-ok r" type="button" data-pxo="1" aria-label="Sonraki oyuncu"${l.length > 1 ? '' : ' disabled'}>${pxOk(1)}</button>
+        <div class="kmpx-av"><span class="kmav" style="--ka:${c1};--kb:${c2}"><i>${E(p.no || basH(p.n))}</i>${fotoImg(fotoUrl(tm, p))}</span>${r}<span class="kmpx-tl">${bd(tm)}</span></div>
+        <h3 class="kmpx-ad">${E(p.n)}${p.cap ? ' <small>(K)</small>' : ''}</h3>
+        <div class="kmpx-uc"><div><b>${E(PXMEV[p.pos] || '–')}</b><small>Pozisyon</small></div><div><b>${E(p.no || '–')}</b><small>Forma no</small></div><div><b>${E(tm)}</b><small>Takım</small></div></div>
+      </div>
+      <div class="kmpx-g">${govde || '<p class="kmbos">Bu oyuncu için maç istatistiği yok.</p>'}${kap ? '' : '<p class="kmkay">Bu maç için ayrıntılı oyuncu istatistiği yok.</p>'}<p class="kmkay kmpx-ky">Kaynak: API-Football</p></div>
+      <div class="kmpx-a"><button class="kmpx-pr" type="button" data-pn="${E(tm + '|' + p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg>Profil</button><button class="kmpx-x" type="button">Kapat</button></div>`;
+  }
+  function pxKapat() { const o = document.querySelector('.kmpx'); if (o) o.remove(); document.removeEventListener('keydown', pxTus); }
+  function pxTus(e) { if (e.key === 'Escape') pxKapat(); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = document.querySelector(`.kmpx [data-pxo="${e.key === 'ArrowLeft' ? -1 : 1}"]`); if (b) b.click(); } }
+  function pxAc(m, s, i) {
+    let o = document.querySelector('.kmpx');
+    if (!o) { o = document.createElement('div'); o.className = 'kmpx'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); document.addEventListener('keydown', pxTus);
+      o.addEventListener('click', e => {
+        if (e.target === o || e.target.closest('.kmpx-x')) { pxKapat(); return; }
+        const b = e.target.closest('[data-pxo]'); if (!b) return;
+        const l = pxListe(m, o.dataset.s), n = l.length; if (!n) return;
+        const j = ((+o.dataset.i + +b.dataset.pxo) % n + n) % n; o.dataset.i = j; o.querySelector('.kmpx-k').innerHTML = pxIcerik(m, o.dataset.s, j);
+      }); }
+    o.dataset.s = s; o.dataset.i = i; o.innerHTML = `<div class="kmpx-k">${pxIcerik(m, s, i)}</div>`;
+    const k = o.querySelector('.kmpx-ok.r:not([disabled])') || o.querySelector('.kmpx-x'); try { k && k.focus({ preventScroll: true }); } catch (e) { }
+  }
+  // tiklama: "takim|ad" bu macta istatistigi olan oyuncuysa pencere acilir (true), yoksa false (oyuncu sayfasi akisi devam eder)
+  window.kmPxTik = function (v) {
+    const m = PXM; if (!m || !v) return false;
+    const i = v.indexOf('|'), tm = v.slice(0, i), ad = v.slice(i + 1), b = pxBul(m, tm, ad); if (!b) return false;
+    pxAc(m, b.s, b.i); return true;
+  };
+  window.kmPxKapat = pxKapat;
   // 5) Sonraki mac (iki takimin siradaki maci)
   function sonrakiMac(m) {
     const kol = n => { const x = siradaki(n); if (!x) return '';
@@ -876,6 +946,7 @@
   const ANZ_UY = '<p class="kman-uy">İstatistiksel analiz; bahis tavsiyesi değildir. Hiçbir bahis risksiz değildir.</p>';
   const eskiDetail = detail;
   window.detail = function (m) {
+    PXM = m; try { if (typeof pxHazir === 'function') pxHazir(); } catch (e) { }
     const eski = eskiDetail(m);
     if (!MQ.matches) return eski;
     const p = eskiParcalar(m, eski), x = xm(m);
@@ -1572,7 +1643,11 @@
   }
   // oyuncu tiklamalari: hangi listeden gelirse gelsin ayni (birlesik) oyuncu sayfasi acilir
   window.addEventListener('click', ev => {
+    const pxn = ev.target.closest && ev.target.closest('[data-pxn]');
+    if (pxn) { if (window.kmPxTik && kmPxTik(pxn.dataset.pxn)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; } try { const e = oyuncuBul(pxn.dataset.pxn); if (e && e.key && typeof plOpen === 'function') { ev.preventDefault(); ev.stopImmediatePropagation(); plOpen(e.key, e.n); } } catch (x) { } return; }
     const pn = ev.target.closest && ev.target.closest('[data-pn]'); if (!pn || typeof plOpen !== 'function') return;
+    if (pn.closest('.kmpx')) { if (window.kmPxKapat) kmPxKapat(); }
+    else if (pn.closest('.kmkadro') && window.kmPxTik && kmPxTik(pn.dataset.pn)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
     try { const e = oyuncuBul(pn.dataset.pn); if (!e || !e.key) return; ev.preventDefault(); ev.stopImmediatePropagation(); plOpen(e.key, e.n); } catch (x) { }
   }, true);
   window.teamView = function () {
