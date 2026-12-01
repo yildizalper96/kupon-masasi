@@ -25,9 +25,12 @@ const OUT = 'data/fixtures/dis-form.json';
 const db = rd(OUT, { t: {} }); db.t = db.t || {};
 
 const now = Date.now(), son = now + HOURS * 36e5;
-const takim = new Set();
+let takim = new Set();
 // 26 Kas 2026: kullanici istegi, sitede gorunen TUM maclarin takimlari (kupa + lig; ligi sitede olsa da kaydi 5 macdan az olabiliyor: MLS/MX/ARG play-off). Istemci yalniz lig kaydi 5'ten azsa kullanir.
-for (const x of latest.m || []) { const t = Date.parse(x.t); if (t > now - 7 * 864e5 && t < son) { takim.add(x.h); takim.add(x.a); } }
+// 1 Ara 2026: ids.json'da olmayan (alt lig) takimlarin kimligi macin hi/ai alanindan; once onlar cekilir (kupada tahmin bunlara bagli)
+const macId = {};
+for (const x of latest.m || []) { const t = Date.parse(x.t); if (t > now - 7 * 864e5 && t < son) { takim.add(x.h); takim.add(x.a); if (x.hi) macId[x.h] = x.hi; if (x.ai) macId[x.a] = x.ai; } }
+for (const n of [...takim].filter(n => !ids[n])) { takim.delete(n); takim = new Set([n, ...takim]); }
 
 let remaining = null, used = 0;
 { const st = await fetch(HOST + '/status', { headers: { 'x-apisports-key': KEY } }).then(r => r.json()).catch(() => null);
@@ -36,7 +39,7 @@ if (remaining !== null && remaining <= RESERVE) { console.log(`dis-form: kota az
 
 let yeni = 0;
 for (const n of takim) {
-  const id = ids[n]; if (!id) { console.log('dis-form: kimlik yok:', n); continue; }
+  const id = ids[n] || macId[n]; if (!id) { console.log('dis-form: kimlik yok:', n); continue; }
   const e = db.t[n]; if (e && now - Date.parse(e.at) < 20 * 36e5) continue;
   if (used >= MAX || (remaining !== null && remaining - used <= RESERVE)) break;
   await pace(); used++;

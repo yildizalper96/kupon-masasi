@@ -14,6 +14,10 @@ const root = path.resolve(import.meta.dirname, '..');
 const API = path.join(root, 'data', 'api');
 const BITTI = new Set(['FT', 'AET', 'PEN']);
 const LIG = new Set(['SL', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
+// yerel kupalar: ust lig takimi alt lig takimiyla oynar, rotasyon sik (1 Ara 2026)
+const KUPA_YEREL = new Set(['TUK', 'FAC', 'EFL', 'CDR', 'CIT', 'DFB', 'CDF', 'KNV', 'TDP', 'BCP', 'SFA', 'CBR', 'CAR']);
+// alt lig takimi: sistemdeki liglerde son 400 gunde maci yok (gucu yalniz eski kupa maclarindan, amatorlere karsi -> olculemez)
+const altMi = (t, z) => !t || !t.ls || z - t.ls > 400 * 864e5;
 const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 
 // ---------- veri ----------
@@ -68,7 +72,7 @@ function gucModeli(L, o = {}, cb) {
     const eA = m.x - lh, eB = m.y - la, kA = P.eta * (1 + 2 / (1 + A.n / 5)), kB = P.eta * (1 + 2 / (1 + B.n / 5));
     A.at += kA * eA; B.df -= kB * eA; B.at += kB * eB; A.df -= kA * eB;
     mu[m.c] += P.etaMu * (eA + eB); h[m.c] += P.etaH * (eA - eB);
-    A.n++; B.n++; A.son = B.son = m.t;
+    A.n++; B.n++; A.son = B.son = m.t; if (m.lig) A.ls = B.ls = m.t;
   }
   return { T, mu, h, P };
 }
@@ -160,7 +164,30 @@ if (process.argv.includes('--piyasa')) {
 } else {
   // uygulama icin: mac kimligine gore beklenen goller [ev, dep]. Son 4 gunde bitenler mac ONCESI degerle, yaklasanlar (21 gun) guncel guclerle.
   const simdi = Date.now(), fx = {}, r3 = v => +v.toFixed(3);
-  const { T, mu, h, P } = gucModeli(L, {}, (m, lh, la) => { if (m.t > simdi - 4 * 864e5) fx[m.id] = [r3(lh), r3(la)]; });
+  // ust-alt yerel kupa maclari tabani (2021+): ust ev [ust gol, Σexp(ust.at), alt gol, Σexp(-ust.df)], ust dep [ayni 4]. Rotasyon etkisi bu maclarin sonuclarinda var.
+  const TB = [0, 0, 0, 0, 0, 0, 0, 0];
+  const { T, mu, h, P } = gucModeli(L, {}, (m, lh, la, A, B) => {
+    if (m.t > simdi - 4 * 864e5) fx[m.id] = [r3(lh), r3(la)];
+    if (!KUPA_YEREL.has(m.c) || m.s < 2021) return;
+    const aA = altMi(A, m.t), aB = altMi(B, m.t); if (aA === aB) return;
+    const U = aA ? B : A, i = aA ? 4 : 0;
+    TB[i] += aA ? m.y : m.x; TB[i + 1] += Math.exp(U.at); TB[i + 2] += aA ? m.x : m.y; TB[i + 3] += Math.exp(-U.df);
+  });
+  // alt takimin son 5 maci (tools/fetch-dis-form.mjs, kimlikle); form carpani tum alt takimlarin ortalamasina gore, 5 sanal macla buzulur
+  const DF = {}; for (const [ad, e] of Object.entries((rd(path.join(root, 'data', 'fixtures', 'dis-form.json')) || {}).t || {})) if (e && e.id && Array.isArray(e.m)) DF[e.id] = { ad, m: e.m.slice(0, 5) };
+  const form = id => { const e = DF[id]; if (!e || e.m.length < 3) return null; let gf = 0, ga = 0;
+    for (const q of e.m) { const ev = q.h === e.ad; gf += ev ? q.x : q.y; ga += ev ? q.y : q.x; } return { gf, ga, n: e.m.length }; };
+  const altTahmin = (U, altId, ustEv) => {
+    const i = ustEv ? 0 : 4; if (TB[i + 1] < 20) return null;
+    const f = form(altId); if (!f) return null; // son maclari yoksa tahmin yok (veri uydurulmaz)
+    let lu = TB[i] / TB[i + 1] * Math.exp(U.at), la = TB[i + 2] / TB[i + 3] * Math.exp(-U.df);
+    const ort = FORM_ORT || 1.4, k = 5;
+    la *= (f.gf + k * ort) / (f.n + k) / ort; lu *= (f.ga + k * ort) / (f.n + k) / ort;
+    return [lu, la];
+  };
+  let FORM_ORT = 0; { let s = 0, n = 0; for (const e of Object.values(DF)) for (const q of e.m) { s += q.x + q.y; n += 2; } if (n) FORM_ORT = s / n; }
+  // { macId: neden } resmi programla API eslesmesi tutmayan maclar (or. 1 Ara 2026 Gemlik Sumerbey-Rizespor, API'de Nilufer Belediye)
+  const HARIC = (rd(path.join(root, 'data', 'model', 'haric.json')) || {}).m || {};
   let yak = 0;
   for (const c of fs.readdirSync(API)) {
     const d = path.join(API, c); if (!fs.statSync(d).isDirectory() || c === 'takim') continue;
@@ -170,7 +197,12 @@ if (process.argv.includes('--piyasa')) {
       for (const x of j.m) {
         if (BITTI.has(x[6]) || fx[x[0]]) continue;
         const t = Date.parse(x[1]); if (!(t > simdi - 864e5 && t < simdi + 21 * 864e5)) continue;
-        const A = T.get(x[2]), B = T.get(x[3]); if (!A || !B || A.n < 5 || B.n < 5) continue; // az macli takim: tahmin yok
+        if (HARIC[x[0]]) continue; // API takimi yanlis eslestirmis (data/model/haric.json): tahmin yok
+        const A = T.get(x[2]), B = T.get(x[3]);
+        // 1 Ara 2026 (kullanici): alt lig takimi icin eski kupa maclarindan guc olcmek yanlis. Yerel kupada ust-alt maci -> altTahmin; iki taraf alt ya da kupa disi -> tahmin yok
+        const aA = altMi(A, t), aB = altMi(B, t);
+        if (aA || aB) { if ((aA && aB) || !KUPA_YEREL.has(c)) continue; const v = altTahmin(aA ? B : A, aA ? x[2] : x[3], !aA); if (v) { fx[x[0]] = aA ? [r3(v[1]), r3(v[0])] : [r3(v[0]), r3(v[1])]; yak++; } continue; }
+        if (!A || !B || A.n < 5 || B.n < 5) continue; // az macli takim: tahmin yok
         const g = v => (v.son && t - v.son > P.ara * 864e5 ? P.buz : 1);
         const m0 = mu[c] ?? Math.log(1.35), h0 = h[c] ?? P.ilk;
         fx[x[0]] = [r3(Math.exp(m0 + h0 + A.at * g(A) - B.df * g(B))), r3(Math.exp(m0 - h0 + B.at * g(B) - A.df * g(A)))]; yak++;
