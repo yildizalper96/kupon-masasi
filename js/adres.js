@@ -37,7 +37,7 @@
   const simdiki = () => { const h = location.hash || ''; return (h === '#' || h === '#/') ? '' : h; };
   const tur = h => (h.match(/^#\/([a-z]+)/) || [])[1] || '';
   const url = h => h || (location.pathname + location.search);
-  const baslik = b => { try { document.title = b ? b + ' · Simuleto' : 'Simuleto'; } catch (e) { } };
+  const baslik = b => { try { document.title = b ? (window.kmAdTr ? window.kmAdTr(b) : b) + ' · Simuleto' : 'Simuleto'; } catch (e) { } };
 
   function cozumle(h) {
     if (!h || h.indexOf('#/') !== 0) return null;

@@ -1444,6 +1444,7 @@ body #kpt,body #kpt.ok,body #kpt.info{background:var(--sf);color:var(--ink);bord
   .kmhm-lig{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;font:600 13px var(--f);color:var(--mut)}
   .kmhm-lig span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kmhm-lig .kmlo{width:20px!important;height:20px!important;flex:none}
+  .kmhm-lig .kmhm-lgb{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;padding:4px 6px;border-radius:8px}
   .kmhm-bos{width:44px;flex:none}
   .kmhm .kmh-skor{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:start!important;gap:6px!important;padding:16px 0 12px!important;border:0!important}
   .kmhm .kmtk,.kmhm .kmtk.ev{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;text-align:center!important;min-width:0!important}
@@ -3089,6 +3090,7 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmtablo-k td.tk{overflow:hidden}.kmtablo-k td.tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .kmc:has(.kmszd){overflow:visible!important;position:relative;z-index:8}
 .kmc:has(.kmszd) .kmth-u,.kmc:has(.kmszd) .kmth-b,.kmc:has(.kmszd) .kmlh-u{overflow:visible!important}
+.kmc:has(.kmszd-acik){z-index:40}
 /* lig tablosu (1 Ara 2026): tek parca (satir cizgisi yok), satir hover gri, takim adi hover alti cizili, form karesi ipucu */
 .kmtablo td,.kmtablo tbody tr{border-top:0!important}
 .kmtablo tbody tr>td{transition:background .12s}
@@ -3099,3 +3101,6 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmftip>div{display:flex;align-items:center;gap:7px}
 .kmftip b{font-weight:700;padding:0 2px}
 .kmftip .bd{width:16px!important;height:16px!important;line-height:16px!important;font-size:5px!important;flex:none}
+.kmftip{max-width:calc(100vw - 16px);box-sizing:border-box}.kmftip>div{min-width:0}.kmftip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kmftip b{flex:none}
+.kmftip.kmftip-dk{pointer-events:auto;cursor:pointer}.kmftip em{display:block;font:600 12px var(--f);font-style:normal;color:var(--acc);margin-top:6px}
+.kmftip[hidden]{display:none}
