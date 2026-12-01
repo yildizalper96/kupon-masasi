@@ -17,7 +17,9 @@
       else {
         db = await claude.use('db');
         if (!db) return false;
-        stP = db.doc('standings/BRA').get(); stP.catch(function () {}); // paralel: puan tablosu maclarla birlikte iner
+        // paralel: puan tablosu maclarla birlikte iner. 1 Ara 2026 hiz: yalniz acilista/tam yenilemede; dakikalik kontrolde
+        // mac dosyasi degismediyse hic istenmez (eskiden her dakika 85 KB iniyordu), degistiyse asagida istenir
+        if (force) { stP = db.doc('standings/BRA').get(); stP.catch(function () {}); }
         var sn = await db.doc('fixtures/latest').get();
         if (!sn.exists) return false;
         d = sn.data();
@@ -130,22 +132,59 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pc = function (x) { return '%' + Math.round(x * 100); };
 
+  // 1 Ara 2026 hiz: dakikada bir yapilan kontrolde dosya degismediyse (ETag ayni) megabaytlarca JSON yeniden ayristirilmaz
+  var DETTAG = '';
   async function loadDetails() {
     try {
-      var db = await claude.use('db');
-      if (!db) return false;
-      var sn = await db.doc('fixtures/details').get();
-      if (!sn.exists) return false;
-      var d = sn.data();
+      var r = await fetch('data/fixtures/details.json', { cache: 'no-cache' });
+      if (!r.ok) return false;
+      var tag = r.headers.get('etag') || r.headers.get('last-modified') || '';
+      if (tag && tag === DETTAG && DETAT) return false;
+      var d = await r.json();
+      DETTAG = tag;
       if (!d || d.at === DETAT) return false;
       DETAT = d.at;
       KMX.sq = d.sq || {};
       KMX.at = d.at;
       KMX.byKey = {};
       Object.keys(d.m || {}).forEach(function (id) { var e = d.m[id]; if (e && e.k) KMX.byKey[e.k] = e; });
+      if (EKD && EKD.at === d.at) ekUygula(); else if (EKIST) setTimeout(ekYukle, 0);
       return true;
     } catch (e) { if (window.console) console.warn('details:', e); return false; }
   }
+
+  /* Agir mac ayrintilari (1 Ara 2026 hiz): yayinda ham ilk 11 (luRaw), oyuncu puanlari (live.p), devre ve mac istatistigi
+   * (live.th, live.t) details.json'dan ayrilir -> data/fixtures/details-ek.json (tools/build-site.mjs). Ilk ekran bunlari
+   * kullanmaz; acilis kapisi bu ~2 MB'yi beklemez. Kapi acilinca arka planda bir kez iner, kayitlara eklenir, sayfa yeniden cizilir.
+   * Yerelde (bolunmemis details.json) dosya yoktur, alanlar zaten yerindedir. */
+  var EKD = null, EKIST = false, EKP = null;
+  function ekUygula() {
+    if (!EKD || !EKD.e) return 0;
+    var n = 0;
+    Object.keys(EKD.e).forEach(function (k) {
+      var e = KMX.byKey[k], x = EKD.e[k]; if (!e || !x) return;
+      if (x.r && !e.luRaw) { e.luRaw = x.r; n++; }
+      if (e.live) ['p', 'th', 't'].forEach(function (f) { if (x[f] !== undefined && e.live[f] === undefined) { e.live[f] = x[f]; n++; } });
+    });
+    if (n) KMX.ekv = (KMX.ekv || 0) + 1; // onbellekli dizinler (pages.js oyuncuIndeksi) yenilensin
+    return n;
+  }
+  function ekYukle() {
+    EKIST = true;
+    if (!KMX.at || (EKD && EKD.at === KMX.at)) return Promise.resolve(false);
+    if (EKP) return EKP;
+    // bolunmemis dosya (yerel gelistirme): alanlar zaten yerinde, istek atilmaz
+    var bk = KMX.byKey; for (var k0 in bk) { var e0 = bk[k0]; if (e0 && (e0.luRaw || (e0.live && e0.live.p))) { EKD = { at: KMX.at, e: {} }; return Promise.resolve(false); } }
+    EKP = fetch('data/fixtures/details-ek.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      EKP = null;
+      if (!j || !j.e) return false;
+      EKD = j;
+      if (ekUygula()) { mergeDetails(); try { var y = window.scrollY; render(); window.scrollTo(0, y); } catch (e) {} }
+      return true;
+    }).catch(function () { EKP = null; return false; });
+    return EKP;
+  }
+  KMX.ekYukle = ekYukle;
 
   var reasonTr = function (r) {
     r = String(r || '');
@@ -175,7 +214,7 @@
             LVD[k] = { m: lv.fin ? 'MS' : (lv.st === 'HT' ? 'İlk yarı' : (lv.min ? lv.min + "'" : 'Canlı')), at: hm, s: e.h + ' ' + lv.g[0] + '-' + lv.g[1] + ' ' + e.a, src: 'API-Football', ev: lv.ev, st: lv.sx };
             ch++;
           }
-          if (typeof STX !== 'undefined' && (lv.t.length || lv.p.h.length) && (!STX[k] || STX[k].src === 'API-Football')) {
+          if (typeof STX !== 'undefined' && ((lv.t && lv.t.length) || (lv.p && lv.p.h && lv.p.h.length)) && (!STX[k] || STX[k].src === 'API-Football')) {
             STX[k] = { p: lv.p, t: lv.t, src: 'API-Football', at: hm }; ch++;
           }
           if (typeof RES !== 'undefined') {
@@ -432,6 +471,7 @@
     }
   } catch (e) {}
   (window.kmBoot||function(p){return p})(boot()); // ilk acilis kapisi bu yuklemeyi bekler (index.html kmBoot)
+  (window.kmSonra || function (f) { setTimeout(f, 1500); })(ekYukle); // agir ayrintilar: ilk ekrandan sonra arka planda
 
   /* Otomatik tazeleme (29 Kas 2026): sekmeye/uygulamaya geri donunce, telefonda arka plandan gelince (bfcache dahil)
    * ve menuden/geri tusuyla sayfa degisince tum veri (maclar, canli skor, biten maclar, sonuclar) agdan tazelenir;

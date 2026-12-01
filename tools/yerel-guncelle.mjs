@@ -45,8 +45,10 @@ run(node, ['tools/player-matches.mjs']);
 // oyuncu istatistik listesi yalnizca API-Football'dan (data/players/api.json; kadro tablolari + oyuncu sayfasi; istek yok)
 run(node, ['tools/api-players.mjs']);
 if (mode === 'full') run(node, ['tools/keepalive.mjs']); // Supabase 1 hafta islemsizlikte durur
+// yeni takimlarin kucuk logo kopyalari (img/t, img/l + js/logo-yerel.js; API istegi degil, yalniz Windows). Eksik yoksa hic indirmez.
+if (mode === 'full' && process.platform === 'win32') run(node, ['tools/logo-kucult.mjs']);
 
-const DATA = ['data/history/all.json', 'data/fixtures','data/teams', 'data/players/season.json', 'data/players/api.json', 'data/lineups', 'data/results', 'data/standings', 'data/model', 'data/api', 'data/tm/api-teams.json', 'data/tm/clublogo.json'];
+const DATA = ['img', 'js/logo-yerel.js', 'data/history/all.json', 'data/fixtures','data/teams', 'data/players/season.json', 'data/players/api.json', 'data/lineups', 'data/results', 'data/standings', 'data/model', 'data/api', 'data/tm/api-teams.json', 'data/tm/clublogo.json'];
 run('git', ['add', '--', ...DATA]);
 if (!out('git', ['diff', '--cached', '--name-only'])) { console.log('Degisiklik yok.'); process.exit(0); }
 run('git', ['commit', '-q', '-m', `Veri guncelle (${process.env.GITHUB_ACTIONS ? 'bulut' : 'yerel'}, ${mode})`]);

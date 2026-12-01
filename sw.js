@@ -14,6 +14,8 @@ const IMG = 'km-img-v1';
 const IMG_HOST = 'media.api-sports.io';
 const IMG_MAX = 1500, IMG_TAZE = 7 * 864e5;
 const FONT = /^fonts\.(googleapis|gstatic)\.com$/;
+// Sitedeki kucuk logo kopyalari (img/t, img/l; tools/logo-kucult.mjs): onbellek oncelikli, kalici (surum degisince silinmez)
+const LOGO = 'km-logo-v1';
 
 // kurulum: kabuk listesi index.html icinden cikarilir (yeni dosya eklenince liste elle guncellenmez)
 self.addEventListener('install', e => {
@@ -29,7 +31,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG && k !== DATA).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG && k !== DATA && k !== LOGO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -63,7 +65,8 @@ function gorsel(req, url) {
 function agOncelikli(req, onb) {
   return (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' }))
     .then(res => {
-      if (res && res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(onb).then(c => c.put(req, copy)).catch(() => {}); }
+      // 1 Ara 2026 hiz: veri dosyasi degismediyse (ETag ayni) onbellege yeniden yazilmaz (dakikalik kontrolde MB'larca disk yazimi oluyordu)
+      if (res && res.ok && res.type === 'basic') { const copy = res.clone(), et = res.headers.get('etag'); caches.open(onb).then(c => (et ? c.match(req).then(h => !!h && h.headers.get('etag') === et && Date.now() - (Date.parse(h.headers.get('date') || '') || 0) < 3600e3) : Promise.resolve(false)).then(ayni => ayni ? null : c.put(req, copy))).catch(() => {}); }
       return res;
     })
     .catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html').then(h => h || caches.match('./')) : Response.error())));
@@ -83,6 +86,7 @@ self.addEventListener('fetch', e => {
   if (FONT.test(url.hostname)) { if (!YEREL) e.respondWith(onbellekOncelikli(req)); return; }
   if (url.origin !== self.location.origin) return;
   if (/\/data\/.*\.json$/.test(url.pathname)) { e.respondWith(agOncelikli(req, DATA)); return; }
+  if (!YEREL && /\/img\/[tl]\/\d+\.png$/.test(url.pathname)) { e.respondWith(caches.open(LOGO).then(c => c.match(req).then(h => h || fetch(req).then(res => { if (res && res.ok) c.put(req, res.clone()).catch(() => {}); return res; }))).catch(() => fetch(req))); return; }
   if (YEREL || url.pathname.endsWith('/sw.js')) { e.respondWith(agOncelikli(req, CACHE)); return; }
   // statik SEO sayfalari (tools/seo-pages.mjs): uygulama kabugu degil, dogrudan agdan
   if (/\/(mac\/|lig\/|gizlilik\/|kosullar\/|sitemap\.xml$|robots\.txt$)/.test(url.pathname)) return;

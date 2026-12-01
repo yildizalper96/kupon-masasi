@@ -1613,6 +1613,7 @@
       : fetch('data/fixtures/details-px.json').then(r => r.ok ? r.json() : null).then(j => {
         if (!j || !j.p) return null;
         Object.keys(j.p).forEach(k => { const e = X.byKey[k]; if (e && e.live && !e.live.px) e.live.px = j.p[k]; });
+        X.ekv = (X.ekv || 0) + 1; // oyuncuIndeksi yenilensin
         return true;
       }).catch(() => null));
   }
@@ -1631,7 +1632,7 @@
   function kulupLogo(ad, app) {
     if (app) return bd(app);
     const m = tmLogoMap(), id = m && m[ad];
-    return id ? `<span class="bd kmkr-yb">${E(basH(ad || '?'))}<img class="tlg" src="https://media.api-sports.io/football/teams/${+id}.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="(this.parentNode||this).classList.add('hl')" onerror="this.remove()"></span>` : `<span class="bd kmkr-yb">${E(basH(ad || '?'))}</span>`;
+    return id ? `<span class="bd kmkr-yb">${E(basH(ad || '?'))}<img class="tlg" src="${kmTakimLogo(id)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="(this.parentNode||this).classList.add('hl')" onerror="kmLogoYerelHata(this)||this.remove()"></span>` : `<span class="bd kmkr-yb">${E(basH(ad || '?'))}</span>`;
   }
   // Transfermarkt'in farkli yazdigi kulup adlari -> uygulamadaki ad (otomatik eslesmenin bulamadiklari)
   const TMALIAS = { 'Nottm Forest': 'N. Forest', 'Spurs': 'Tottenham', 'Sparta Prague': 'Sparta Praha', 'AC Sparta Prague': 'Sparta Praha', 'Fortuna Sittardia Combinatie': 'Fortuna Sittard', 'Oud-Heverlee Leuven': 'OH Leuven', 'H. Beer Sheva': 'Hapoel Beer-Sheva', 'Hapoel Beer Sheva': 'Hapoel Beer-Sheva', 'Union Saint-Gilloise': 'Union SG', 'Royale Union Saint-Gilloise': 'Union SG', 'Sint-Truiden': 'STVV', 'Sint-Truidense VV': 'STVV' };
@@ -1902,8 +1903,11 @@
   const nz = x => (typeof nzq === 'function' ? nzq(String(x || '')) : String(x || '').toLowerCase());
   // sitede biriken oyuncu toplamlari (veri oturumu): {at, done, p:{<id>|n:<takim>:<ad>: {n,tm,no,pos,ph,c:{<lig>:{m,min,rs,rn,g,a,...}}}}}
   let SEZ = null;
-  fetch('data/players/foot.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) window.KMFOOT = j; }).catch(() => { });
-  fetch('data/players/season.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.p) { SEZ = j; try { render(); } catch (e) { } } }).catch(() => { });
+  // 1 Ara 2026 hiz: ana sayfa kullanmaz; ilk ekran acildiktan sonra iner (acilista bant genisligi yarismasin)
+  (window.kmSonra || (f => setTimeout(f, 1500)))(() => {
+    fetch('data/players/foot.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) window.KMFOOT = j; }).catch(() => { });
+    fetch('data/players/season.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.p) { SEZ = j; try { render(); } catch (e) { } } }).catch(() => { });
+  });
   function sezonKaydi(e, team) {
     if (!SEZ || !SEZ.p) return null;
     if (e.id && SEZ.p[e.id]) return SEZ.p[e.id];
@@ -1919,7 +1923,7 @@
     const gecis = tmV('gecis', () => fetch('data/players/gecis.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null));
     const gz = new Set((gecis && gecis.gizle) || []);
     const gzL = [...gz].map(k => { const p = k.split('|'); return { t: p[1], n: p.slice(2).join('|') }; });
-    const sig = (gecis === undefined ? 'g0' : 'g1') + (X.at || '') + '|' + Object.keys(typeof PS !== 'undefined' ? PS : {}).length + '|' + Object.keys(sqs).length + '|' + Object.keys(bk).length + '|' + Object.keys(typeof LVD !== 'undefined' ? LVD : {}).length + '|' + (SEZ && SEZ.p ? Object.keys(SEZ.p).length : 0);
+    const sig = (gecis === undefined ? 'g0' : 'g1') + (X.at || '') + '|' + (X.ekv || 0) + '|' + Object.keys(typeof PS !== 'undefined' ? PS : {}).length + '|' + Object.keys(sqs).length + '|' + Object.keys(bk).length + '|' + Object.keys(typeof LVD !== 'undefined' ? LVD : {}).length + '|' + (SEZ && SEZ.p ? Object.keys(SEZ.p).length : 0);
     if (OYI && OYI.sig === sig) return OYI;
     const L = [], grup = new Map(), kupa = c => ['CL', 'EL', 'ECL', 'UNL'].includes(c);
     (typeof plAll === 'function' ? plAll() : []).forEach(x => {

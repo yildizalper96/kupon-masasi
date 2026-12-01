@@ -29,7 +29,7 @@ const copy = rel => {
 };
 
 for (const rel of [
-  'index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'css', 'js',
+  'index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'img', 'css', 'js',
   'data/results', 'data/lineups', 'data/players', 'data/tm',
   'data/history/all.json', 'data/fixtures/latest.json', 'data/fixtures/details.json', 'data/fixtures/finished.json', 'data/fixtures/dis-form.json','data/teams/ids.json','data/teams/coaches.json','data/standings', 'data/api', 'data/model', 'data/extra',
 ]) copy(rel);
@@ -44,8 +44,19 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
     const d = JSON.parse(fs.readFileSync(df, 'utf8')), p = {};
     for (const e of Object.values(d.m || {})) if (e && e.k && e.live && e.live.px) { p[e.k] = e.live.px; delete e.live.px; }
     fs.writeFileSync(path.join(out, 'data', 'fixtures', 'details-px.json'), JSON.stringify({ at: d.at, p }));
+    // 1 Ara 2026 hiz: ilk ekranin kullanmadigi agir alanlar da ayri dosyaya (acilis kapisi beklemesin):
+    // ham ilk 11 (luRaw -> r), oyuncu puanlari (live.p), devre/mac istatistigi (live.th, live.t). Istemci: fixtures-api.js ekYukle
+    const ek = {};
+    for (const e of Object.values(d.m || {})) {
+      if (!e || !e.k) continue;
+      const x = {};
+      if (e.luRaw) { x.r = e.luRaw; delete e.luRaw; }
+      if (e.live) for (const f of ['p', 'th', 't']) if (e.live[f] !== undefined) { x[f] = e.live[f]; delete e.live[f]; }
+      if (Object.keys(x).length) ek[e.k] = x;
+    }
+    fs.writeFileSync(path.join(out, 'data', 'fixtures', 'details-ek.json'), JSON.stringify({ at: d.at, e: ek }));
     fs.writeFileSync(df, JSON.stringify(d));
-    console.log('details: px ayrildi,', Object.keys(p).length, 'mac');
+    console.log('details: px ve ek ayrildi,', Object.keys(p).length, '/', Object.keys(ek).length, 'mac');
   } catch (e) { console.warn('details px ayrilamadi:', e.message); }
 }
 

@@ -349,25 +349,32 @@
   }
   // gorsel on yukleme: bosta iken yakin gunlerin takim logolari, lig logolari ve bugunun resmi 11 fotograflari indirilir;
   // service worker kalici onbellege alir, sayfa acilinca gorseller aninda gelir
+  // 1 Ara 2026 hiz: eskiden ilk acilista ~210 gorsel (tum takimlarin logolari, ~9 MB; lig logolari tanesi 150-230 KB) ayni anda
+  // iniyordu; telefonda bant genisligini doldurup acilisi ve sayfa gecislerini yavaslatiyordu. Simdi: ilk ekran acildiktan sonra,
+  // yalniz yakin gunlerin logolari (telefonda bugun ±1 gun, bilgisayarda ±3 gun), kucuk partiler halinde. Tum takimlar listesi kaldirildi.
   const ONY = new Set();
+  let onyHazir = false;
   function onYukle() {
-    const bag = navigator.connection || {}, kisit = bag.saveData || /(^|-)2g/.test(bag.effectiveType || '');
+    if (!onyHazir) return;
+    const bag = navigator.connection || {}, kisit = bag.saveData || /(^|-)[23]g/.test(bag.effectiveType || '');
+    let dar = false; try { dar = DAR.matches; } catch (e) { }
     const l = [];
     const ekle = u => { if (u && !ONY.has(u)) { ONY.add(u); l.push(u); } };
     try {
-      const simdi = Date.now(), tid = window.kmTeamId || (() => null);
-      R.filter(m => Math.abs(m.t - simdi) < 3 * 864e5).forEach(m => [m.h, m.a].forEach(n => { const id = tid(n); if (id) ekle(`https://media.api-sports.io/football/teams/${id}.png`); }));
-      if (!kisit) { try { Object.keys(TM).forEach(n => { const id = tid(n); if (id) ekle(`https://media.api-sports.io/football/teams/${id}.png`); }); } catch (e) { } R.filter(m => Math.abs(m.t - simdi) < 10 * 864e5).forEach(m => [m.h, m.a].forEach(n => { const id = tid(n); if (id) ekle(`https://media.api-sports.io/football/teams/${id}.png`); })); }
-      Object.keys(LN).forEach(c => { const id = window.kmLigId && window.kmLigId(c); if (id) ekle(`https://media.api-sports.io/football/leagues/${id}.png`); });
-      if (!kisit && window.KMX && typeof KMX.luRaw === 'function') R.filter(m => Math.abs(m.t - simdi) < 864e5).forEach(m => { let r = null; try { r = KMX.luRaw(m); } catch (e) { } if (!r) return; ['h', 'a'].forEach(s => [...((r[s] || {}).xi || []), ...((r[s] || {}).bn || [])].forEach(p => { if (p && +p.id > 0) ekle(`https://media.api-sports.io/football/players/${+p.id}.png`); })); });
+      const simdi = Date.now(), tid = window.kmTeamId || (() => null), gun = (kisit || dar ? 1 : 3) * 864e5;
+      R.filter(m => Math.abs(m.t - simdi) < gun).forEach(m => [m.h, m.a].forEach(n => { const id = tid(n); if (id) ekle(kmTakimLogo(id)); }));
+      if (!kisit) Object.keys(LN).forEach(c => { const id = window.kmLigId && window.kmLigId(c); if (id) ekle(kmLigLogoUrl(id)); });
+      if (!kisit && !dar && window.KMX && typeof KMX.luRaw === 'function') R.filter(m => Math.abs(m.t - simdi) < 864e5).forEach(m => { let r = null; try { r = KMX.luRaw(m); } catch (e) { } if (!r) return; ['h', 'a'].forEach(s => [...((r[s] || {}).xi || []), ...((r[s] || {}).bn || [])].forEach(p => { if (p && +p.id > 0) ekle(`https://media.api-sports.io/football/players/${+p.id}.png`); })); });
     } catch (e) { }
     if (!l.length) return;
     let i = 0;
-    const parti = () => { const s = l.slice(i, i += 12); s.forEach(u => { const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = u; }); if (i < l.length) setTimeout(parti, 120); };
-    (window.requestIdleCallback || (f => setTimeout(f, 600)))(parti);
+    const bos = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 2000 })) : (f => setTimeout(f, 300));
+    const parti = () => { const s = l.slice(i, i += 6); s.forEach(u => { const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = u; }); if (i < l.length) setTimeout(() => bos(parti), 300); };
+    bos(parti);
   }
   let onyZ = 0;
   const onYukleZamanla = () => { clearTimeout(onyZ); onyZ = setTimeout(onYukle, 900); };
+  (window.kmSonra || (f => setTimeout(f, 2000)))(() => setTimeout(() => { onyHazir = true; onYukleZamanla(); }, 1500));
   const durumEsle = () => {
     try { if (canliB) canliB.classList.toggle('on', !!LV); if (filB) filB.classList.toggle('on', !!FS); } catch (e) { }
   };

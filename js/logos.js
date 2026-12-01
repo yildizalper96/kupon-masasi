@@ -2,6 +2,16 @@
 // Sozluk: data/teams/ids.json (tools/fetch-fixtures.mjs biriktirir). Kimligi olmayan takimda ya da logo
 // yuklenemezse uygulamanin bas harf rozeti gorunur (img onerror ile kaldirilir).
 // Not: logolar ilgili kuluplerin markasidir; yayin hakki API sartlarina gore kullanicinin sorumlulugundadir.
+// 1 Ara 2026 hiz: kucuk kopyasi olan logo (js/logo-yerel.js, tools/logo-kucult.mjs; tanesi ~2-10 KB) siteden gelir;
+// orijinali 40-230 KB. Kopyasi olmayan (yeni takim) ya da yuklenemeyen logo eskisi gibi media.api-sports.io'dan.
+(function () {
+  const Y = window.KMLY || {}, kume = s => new Set(String(s || '').split(',').filter(Boolean).map(Number)), YT = kume(Y.t), YL = kume(Y.l);
+  const A = 'https://media.api-sports.io/football/';
+  window.kmTakimLogo = id => (id = +id, YT.has(id) ? 'img/t/' + id + '.png' : A + 'teams/' + id + '.png');
+  window.kmLigLogoUrl = id => (id = +id, YL.has(id) ? 'img/l/' + id + '.png' : A + 'leagues/' + id + '.png');
+  // yerel kopya yuklenemezse orijinal adrese gec; true donerse hata islendi
+  window.kmLogoYerelHata = el => { try { const m = /img\/(t|l)\/(\d+)\.png/.exec(el.getAttribute('src') || ''); if (!m) return false; el.src = A + (m[1] === 't' ? 'teams/' : 'leagues/') + m[2] + '.png'; return true; } catch (e) { return false; } };
+})();
 (function () {
   // kimlik sozlugu cihazda saklanir: ilk cizimde logolar hazir olur (ag cevabi beklenmez), sonra arka planda guncellenir
   const ANAH = 'kmTeamIds';
@@ -14,7 +24,7 @@
   try { (window.kmEkQ || []).forEach(q => window.kmTeamIdEk(q[0], q[1])); window.kmEkQ = null; } catch (e) { }
   const LL = {};
   window.kmLogoOk = (el, id) => { LL[id] = 1; try { el.classList.add('ok'); (el.parentNode || el).classList.add('hl'); } catch (e) { } };
-  window.kmLogoErr = el => { try { if (!el.dataset.r) { el.dataset.r = '1'; const s = el.src; setTimeout(() => { el.src = s + (s.indexOf('?') < 0 ? '?r=1' : ''); }, 800); } else el.remove(); } catch (e) { el.remove(); } };
+  window.kmLogoErr = el => { try { if (kmLogoYerelHata(el)) return; if (!el.dataset.r) { el.dataset.r = '1'; const s = el.src; setTimeout(() => { el.src = s + (s.indexOf('?') < 0 ? '?r=1' : ''); }, 800); } else el.remove(); } catch (e) { el.remove(); } };
   // milli takim (Uluslar Ligi) logolari bayraktir: telefonda yuvarlak kesilir (class mf)
   let MS = null, MN = -1;
   const milli = n => { try { if (MN !== R.length) { MS = new Set(); R.forEach(m => { if (m.c === 'UNL') { MS.add(m.h); MS.add(m.a); } }); MN = R.length; } return MS.has(n); } catch (e) { return false; } };
@@ -23,7 +33,7 @@
     if (!id) return '';
     // bir kez yuklenen logo (LL) yeniden cizimde dogrudan gorunur (ok): bas harf/bos daire an bile gorunmez.
     // yukleme hatasinda bir kez yeniden denenir; ancak o da olmazsa bas harf rozeti kalir.
-    return `<img class='tlg${milli(n) ? ' mf' : ''}${LL[id] ? ' ok' : ''}' src='https://media.api-sports.io/football/teams/${id}.png' alt='' decoding='async' referrerpolicy='no-referrer' onload='kmLogoOk(this,${id})' onerror='kmLogoErr(this)'>`;
+    return `<img class='tlg${milli(n) ? ' mf' : ''}${LL[id] ? ' ok' : ''}' src='${kmTakimLogo(id)}' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' onload='kmLogoOk(this,${id})' onerror='kmLogoErr(this)'>`;
   };
   const idYukle = () => fetch('data/teams/ids.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !j.t) return;
@@ -43,7 +53,7 @@
   window.kmLigLogo = function (c, yedek, cls) {
     const id = window.kmLigId(c);
     if (!id) return yedek || '';
-    return `<span class="kmlo ${cls || ''}">${yedek || ''}<img src="https://media.api-sports.io/football/leagues/${id}.png" alt="" decoding="async" referrerpolicy="no-referrer" onload="(this.parentNode||this).classList.add('ok')" onerror="this.remove()"></span>`;
+    return `<span class="kmlo ${cls || ''}">${yedek || ''}<img src="${kmLigLogoUrl(id)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="(this.parentNode||this).classList.add('ok')" onerror="kmLogoYerelHata(this)||this.remove()"></span>`;
   };
 })();
 // Lig sayfasini acmak icin arama metni: yalnizca bu lige eslesen ad (or. "Serie A" Brezilya Serie A ile de eslesir)
