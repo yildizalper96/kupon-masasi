@@ -28,9 +28,9 @@ const now = Date.now(), son = now + HOURS * 36e5;
 let takim = new Set();
 // 26 Kas 2026: kullanici istegi, sitede gorunen TUM maclarin takimlari (kupa + lig; ligi sitede olsa da kaydi 5 macdan az olabiliyor: MLS/MX/ARG play-off). Istemci yalniz lig kaydi 5'ten azsa kullanir.
 // 1 Ara 2026: ids.json'da olmayan (alt lig) takimlarin kimligi macin hi/ai alanindan; once onlar cekilir (kupada tahmin bunlara bagli)
-const macId = {};
-for (const x of latest.m || []) { const t = Date.parse(x.t); if (t > now - 7 * 864e5 && t < son) { takim.add(x.h); takim.add(x.a); if (x.hi) macId[x.h] = x.hi; if (x.ai) macId[x.a] = x.ai; } }
-for (const n of [...takim].filter(n => !ids[n])) { takim.delete(n); takim = new Set([n, ...takim]); }
+const macId = {}, kupaT = new Set();
+for (const x of latest.m || []) { const t = Date.parse(x.t); if (t > now - 7 * 864e5 && t < son) { takim.add(x.h); takim.add(x.a); if (x.hi) macId[x.h] = x.hi; if (x.ai) macId[x.a] = x.ai; if (KUPA.has(x.c)) { kupaT.add(x.h); kupaT.add(x.a); } } }
+for (const n of [...takim].filter(n => !ids[n] || kupaT.has(n))) { takim.delete(n); takim = new Set([n, ...takim]); }
 
 let remaining = null, used = 0;
 { const st = await fetch(HOST + '/status', { headers: { 'x-apisports-key': KEY } }).then(r => r.json()).catch(() => null);
