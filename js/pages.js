@@ -1227,8 +1227,22 @@
     </div>`;
   }
   function formKutusu(n) {
-    let f = son5(n); if (!f.length) { const v = milliV(n); if (v) f = milliSon5(n, v); }
-    return card('kmtform', `<h3 class="kmb">Takım formu</h3>${f.length ? `<div class="kmtf">${f.map(r => `<div><i class="kmhap ${sonuc(r.r)}">${r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`}</i>${bd(r.o, 1)}<small data-tm="${E(r.o)}">${E(r.o)}</small></div>`).join('')}</div>` : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}`);
+    let f = son5(n), lig = f.length ? takimLig(n) : ''; if (!f.length) { const v = milliV(n); if (v) f = milliSon5(n, v); }
+    // form maci tiklaninca mac sayfasi (1 Ara 2026): R'de ayni ev/deplasman eslesmesinin en son oynanmis kaydi;
+    // R'de yoksa (eski hafta) takim dosyasindaki oynanmis satirdan saat alinir, YOKM'a yazilir; tiklaninca R'ye eklenir
+    const now = Date.now(), macA = r => {
+      const h = r.H ? n : r.o, a = r.H ? r.o : n, x = R.filter(x => x.h === h && x.a === a && x.t && x.t.getTime() < now).sort((p, q) => q.t - p.t)[0];
+      if (x) return kmmA(x);
+      if (!lig) return '';
+      try {
+        const j = takimIdx(n), hi = takimId(h), ai = takimId(a); if (!j || !Array.isArray(j.m) || !hi || !ai) return '';
+        const row = j.m.filter(z => +z[3] === hi && +z[4] === ai && Date.parse(z[0]) < now).sort((p, q) => Date.parse(q[0]) - Date.parse(p[0]))[0]; if (!row) return '';
+        const k = lig + '|' + h + '|' + a, sk = r.H ? r.f + '-' + r.c : r.c + '-' + r.f;
+        YOKM[k] = { c: lig, h, a, t: new Date(Date.parse(row[0])), s: sk };
+        return ` data-kmm="${E(k)}"`;
+      } catch (e) { return ''; }
+    };
+    return card('kmtform', `<h3 class="kmb">Takım formu</h3>${f.length ? `<div class="kmtf">${f.map(r => `<div${macA(r)}><i class="kmhap ${sonuc(r.r)}">${r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`}</i>${bd(r.o, 1)}<small>${E(r.o)}</small></div>`).join('')}</div>` : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}`);
   }
   // devam eden mac (1 Ara 2026): takimin o an canli maci varsa Sonraki mac yerine gosterilir; bitince siradaki (wait) mac doner
   function devamEden(n, cls) {
@@ -3006,7 +3020,7 @@
       e.preventDefault();
       const k = mm.dataset.kmm, git = () => { try { push(); det = k; dt = dtFor(det); PMV = null; render(); scrollTo(0, 0); } catch (x) { } };
       // mac R'de yoksa (takim dosyasindan bulunan siradaki mac) once lig fiksturunu yukle
-      const ekle = () => { const y = YOKM[k]; if (!y || R.some(x => key(x) === k)) return; R.push({ c: y.c, t: y.t, h: y.h, a: y.a, p: [1 / 3, 1 / 3, 1 / 3], np: true }); };
+      const ekle = () => { const y = YOKM[k]; if (!y || R.some(x => key(x) === k)) return; R.push({ c: y.c, t: y.t, h: y.h, a: y.a, p: [1 / 3, 1 / 3, 1 / 3], np: true }); if (y.s && !RES[k]) RES[k] = y.s; };
       if (R.some(x => key(x) === k)) git();
       else if (window.kmApiMac) window.kmApiMac(k).then(ok => { if (!ok) ekle(); if (R.some(x => key(x) === k)) git(); });
       else { ekle(); git(); }

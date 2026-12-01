@@ -644,6 +644,9 @@ input,button,select,textarea{font-family:var(--f)}
   .kmtf>div{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;width:20%}
   .kmtf .bd{width:30px!important;height:30px!important;line-height:30px!important;font-size:9px!important}
   .kmtf small{font-size:11.5px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .kmtf>[data-kmm]{cursor:pointer}
+  .kmtf>[data-kmm] .bd,.kmtf>[data-kmm] small{transition:opacity .15s}
+  @media(hover:hover){.kmtf>[data-kmm]:hover .bd,.kmtf>[data-kmm]:hover small{opacity:.55}}
   .kmb2{display:flex;justify-content:space-between;align-items:baseline;padding-right:24px}
   .kmb2 small{color:var(--mut);font-size:13px}
   .kmsm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 20px 22px;cursor:pointer}
