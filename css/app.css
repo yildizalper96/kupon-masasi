@@ -3089,3 +3089,13 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmtablo-k td.tk{overflow:hidden}.kmtablo-k td.tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .kmc:has(.kmszd){overflow:visible!important;position:relative;z-index:8}
 .kmc:has(.kmszd) .kmth-u,.kmc:has(.kmszd) .kmth-b,.kmc:has(.kmszd) .kmlh-u{overflow:visible!important}
+/* lig tablosu (1 Ara 2026): tek parca (satir cizgisi yok), satir hover gri, takim adi hover alti cizili, form karesi ipucu */
+.kmtablo td,.kmtablo tbody tr{border-top:0!important}
+.kmtablo tbody tr>td{transition:background .12s}
+@media(hover:hover){.kmtablo tbody tr:hover>td{background:color-mix(in srgb,var(--ink) 7%,transparent)}.kmtablo td.tk:hover span{text-decoration:underline;text-underline-offset:3px}}
+.kmtablo .fm .kmkare[data-kmm]{cursor:pointer}
+.kmftip{position:fixed;z-index:9999;pointer-events:none;background:color-mix(in srgb,var(--ink) 16%,var(--sf));color:var(--ink);border-radius:10px;padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center;white-space:nowrap;font:600 13px var(--f)}
+.kmftip small{display:block;color:var(--mut);font:500 12px var(--f);margin-bottom:5px}
+.kmftip>div{display:flex;align-items:center;gap:7px}
+.kmftip b{font-weight:700;padding:0 2px}
+.kmftip .bd{width:16px!important;height:16px!important;line-height:16px!important;font-size:5px!important;flex:none}

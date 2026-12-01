@@ -1233,14 +1233,8 @@
     const now = Date.now(), macA = r => {
       const h = r.H ? n : r.o, a = r.H ? r.o : n, x = R.filter(x => x.h === h && x.a === a && x.t && x.t.getTime() < now).sort((p, q) => q.t - p.t)[0];
       if (x) return kmmA(x);
-      if (!lig) return '';
-      try {
-        const j = takimIdx(n), hi = takimId(h), ai = takimId(a); if (!j || !Array.isArray(j.m) || !hi || !ai) return '';
-        const row = j.m.filter(z => +z[3] === hi && +z[4] === ai && Date.parse(z[0]) < now).sort((p, q) => Date.parse(q[0]) - Date.parse(p[0]))[0]; if (!row) return '';
-        const k = lig + '|' + h + '|' + a, sk = r.H ? r.f + '-' + r.c : r.c + '-' + r.f;
-        YOKM[k] = { c: lig, h, a, t: new Date(Date.parse(row[0])), s: sk };
-        return ` data-kmm="${E(k)}"`;
-      } catch (e) { return ''; }
+      const y = lig && eskiMac(lig, h, a, r.H ? r.f + '-' + r.c : r.c + '-' + r.f);
+      return y ? ` data-kmm="${E(y.k)}"` : '';
     };
     return card('kmtform', `<h3 class="kmb">Takım formu</h3>${f.length ? `<div class="kmtf">${f.map(r => `<div${macA(r)}><i class="kmhap ${sonuc(r.r)}">${r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`}</i>${bd(r.o, 1)}<small>${E(r.o)}</small></div>`).join('')}</div>` : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}`);
   }
@@ -1351,11 +1345,11 @@
     const ren = (gf, ga) => gf > ga ? 'G' : gf < ga ? 'M' : 'B';
     try {
       if (TM[n] && TM[n].l === c && !son5(n).length && TM[n].fm) return TM[n].fm.split('').map(x => ({ r: x, t: 'Son 5 maç (dış kaynak: ge.globo)' }));
-      if (TM[n] && TM[n].l === c) return son5(n).map(r => ({ r: r.r, t: (r.H ? n + ' ' + r.f + '-' + r.c + ' ' + r.o : r.o + ' ' + r.c + '-' + r.f + ' ' + n) }));
+      if (TM[n] && TM[n].l === c) return son5(n).map(r => ({ r: r.r, t: (r.H ? n + ' ' + r.f + '-' + r.c + ' ' + r.o : r.o + ' ' + r.c + '-' + r.f + ' ' + n), h: r.H ? n : r.o, a: r.H ? r.o : n, x: r.H ? r.f : r.c, y: r.H ? r.c : r.f }));
       let l = [];
       if (c === 'CL' && typeof CLR !== 'undefined') l = CLR.filter(r => r.h === n || r.a === n).map(r => ({ h: r.h, a: r.a, x: +r.x, y: +r.y }));
       else if (typeof EUR !== 'undefined' && EUR[c]) l = String(EUR[c]).split('\n').map(z => { const [h, a, x, y] = z.split('|'); return { h, a, x: +x, y: +y }; }).filter(r => r.h === n || r.a === n);
-      return l.slice(-5).map(r => ({ r: r.h === n ? ren(r.x, r.y) : ren(r.y, r.x), t: r.h + ' ' + r.x + '-' + r.y + ' ' + r.a }));
+      return l.slice(-5).map(r => ({ r: r.h === n ? ren(r.x, r.y) : ren(r.y, r.x), t: r.h + ' ' + r.x + '-' + r.y + ' ' + r.a, h: r.h, a: r.a, x: r.x, y: r.y }));
     } catch (e) { return []; }
   }
   // Lig fiksturu (data/api/<C>/<S>/fixtures.json, istek yok): R'de henuz olmayan gelecek lig maclari np (olasilik yok) olarak eklenir;
@@ -1414,6 +1408,40 @@
     const w1 = c === 'BRA' || c === 'MLS';
     return l.sort((x, y) => y.p - x.p || (w1 ? y.w - x.w : 0) || y.gd - x.gd || y.gf - x.gf || x.v.r - y.v.r).map((o, i) => ({ ...o.v, r: i + 1 }));
   }
+  // R'de olmayan oynanmis lig maci (eski hafta): takim dosyasindan saat alinir, YOKM'a yazilir; tiklaninca R'ye eklenir
+  function eskiMac(c, h, a, sk) {
+    try {
+      const now = Date.now(), hi = takimId(h), ai = takimId(a); if (!hi || !ai) return null;
+      const j = takimIdx(h) || takimIdx(a); if (!j || !Array.isArray(j.m)) return null;
+      const row = j.m.filter(z => +z[3] === hi && +z[4] === ai && Date.parse(z[0]) < now).sort((p, q) => Date.parse(q[0]) - Date.parse(p[0]))[0]; if (!row) return null;
+      const k = c + '|' + h + '|' + a, t = new Date(Date.parse(row[0]));
+      YOKM[k] = { c, h, a, t, s: sk };
+      return { k, t };
+    } catch (e) { return null; }
+  }
+  // form karesi (1 Ara 2026): uzerine gelince tarih + ev logo skor logo deplasman ipucu (kmFormIpucu), tiklaninca mac sayfasi
+  function formKare(c, r) {
+    if (!r.h || !r.a) return `<i class="kmkare ${sonuc(r.r)}" title="${E(r.t)}">${r.r}</i>`;
+    const now = Date.now(), m = R.filter(x => x.c === c && x.h === r.h && x.a === r.a && x.t && x.t.getTime() < now).sort((p, q) => q.t - p.t)[0] || eskiMac(c, r.h, r.a, r.x + '-' + r.y);
+    const gun = m ? (gunEtiket(m.t) || m.t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })) : '';
+    return `<i class="kmkare ${sonuc(r.r)}"${m ? (m.k ? ` data-kmm="${E(m.k)}"` : kmmA(m)) : ''} data-kmfh="${E(r.h)}" data-kmfa="${E(r.a)}" data-kmfs="${E(r.x + ' - ' + r.y)}" data-kmfd="${E(gun)}" aria-label="${E(r.t)}">${r.r}</i>`;
+  }
+  (() => {
+    let tip = null;
+    const kapat = () => { if (tip) tip.hidden = true; };
+    document.addEventListener('mouseover', e => {
+      const k = e.target.closest && e.target.closest('.kmkare[data-kmfh]');
+      if (!k) { kapat(); return; }
+      if (!tip) { tip = document.createElement('div'); tip.className = 'kmftip'; document.body.appendChild(tip); }
+      const d = k.dataset;
+      tip.innerHTML = `${d.kmfd ? `<small>${E(d.kmfd)}</small>` : ''}<div><span>${E(d.kmfh)}</span>${bd(d.kmfh)}<b>${E(d.kmfs)}</b>${bd(d.kmfa)}<span>${E(d.kmfa)}</span></div>`;
+      tip.hidden = false;
+      const b = k.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px';
+      tip.style.top = Math.max(8, b.top - h - 8) + 'px';
+    });
+    addEventListener('scroll', kapat, true);
+  })();
   function tabloLig(c, vurgu) {
     let rows = tabloSatir(c); const hl = new Set(vurgu || []);
     if (!rows.length) return '';
@@ -1424,7 +1452,7 @@
       if (nx && nx.yok) YOKM[key(nx)] = nx;
       const nxh = nx ? `<td class="nx" data-kmm="${E(key(nx))}" title="${E(nx.h + ' – ' + nx.a)} · ${E(uzunTarih(nx.t))}, ${hm(nx.t)} · ${E(ligAd(nx.c))}">${bd(op)}</td>` : '<td class="nx"></td>';
       return `<tr class="${hl.has(k) ? 'hl' : ''}"><td>${v.r}</td><td class="tk" data-tm="${E(k)}">${bd(k)}<span>${E(k)}</span></td><td>${v.w + v.d + v.l}</td><td>${v.w}</td><td>${v.d}</td><td>${v.l}</td><td>${v.f}-${v.a}</td><td>${v.f - v.a > 0 ? '+' : ''}${v.f - v.a}</td><td>${canliPuan(c, k, v.p)}</td>
-        <td class="fm">${f.map(r => `<i class="kmkare ${sonuc(r.r)}" title="${E(r.t)}">${r.r}</i>`).join('')}</td>${nxh}</tr>`;
+        <td class="fm">${f.map(r => formKare(c, r)).join('')}</td>${nxh}</tr>`;
     };
     const tv = DAR.matches ? `<div class="kmtv"><button data-kmtv="k" class="on">Kısa</button><button data-kmtv="t">Tam</button><button data-kmtv="f">Form</button></div>` : '';
     return card('kmtablo', `${tv}<h3 class="kmb">${DAR.matches ? ligLg(c, 'orta') : ''}${E(ligAd(c))}</h3><table><thead><tr><th>#</th><th class="tk">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>+/-</th><th>AV</th><th>PUAN</th><th>Form</th><th>Sonraki</th></tr></thead><tbody>${rows.map(satir).join('')}</tbody></table>`);
