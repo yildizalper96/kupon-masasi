@@ -72,6 +72,8 @@
 
   /* Lig sayfası (Genel bakış): o ligin önümüzdeki 7 gündeki maçlarından aynı kutu, "Haftanın kuponu", ilk kartın üstünde */
   if (typeof window.leagueView === 'function') {
+    var LIGAC = false;
+    document.addEventListener('toggle', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('gk-lig')) LIGAC = t.open; }, true);
     var _lv = window.leagueView;
     window.leagueView = function (c) {
       var h = _lv.apply(this, arguments);
@@ -82,7 +84,7 @@
         BASLIK = 'Haftanın tahmini';
         var k; try { k = window.coupon(ms); } finally { BASLIK = null; }
         if (!k || k.indexOf('gk-t') < 0) return h;
-        k = k.replace("<details class='box cpn' id='cpd'", "<details class='box cpn gk-lig' id='cpd' open");
+        k = k.replace(/<details class='box cpn' id='cpd'\s*(open)?/, "<details class='box cpn gk-lig' id='cpd'" + (LIGAC ? ' open' : '')); // 1 Ara 2026: lig sayfasinda varsayilan kapali, kullanici acarsa acik kalir
         var i = h.indexOf('<section'); return i >= 0 ? h.slice(0, i) + k + h.slice(i) : h + k;
       } catch (e) { if (window.console) console.warn('gunun-kuponu (lig):', e); return h; }
     };

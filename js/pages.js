@@ -97,7 +97,7 @@
     const sek = [['a', 'Analiz'], ['p', 'Bilgiler'], ['k', 'Kadro'], ['z', 'Tablo'], ['i', 'İstatistik'], ['m', 'Maçlar'], ['s', 'Seriler']];
     const tur = x.round || m.rd;
     return `<div class="kmc kmh kmhm">
-      <div class="kmhm-ust"><button class="kmgeri" data-bk="1" aria-label="Geri">${ic.geri}</button><div class="kmhm-lig">${ligLg(m.c, 'orta')}<span>${E(ligAd(m.c))}${tur ? ' · ' + E(tur) : ''}</span></div><span class="kmhm-bos"></span></div>
+      <div class="kmhm-ust"><button class="kmgeri" data-bk="1" aria-label="Geri">${ic.geri}</button><div class="kmhm-lig"><span class="kmhm-lgb" data-kmgolig="${E(m.c)}" role="link" tabindex="0">${ligLg(m.c, 'orta')}<span>${E(ligAd(m.c))}${tur ? ' · ' + E(tur) : ''}</span></span></div><span class="kmhm-bos"></span></div>
       <div class="kmh-skor">${tk(m.h, 'ev')}<div class="kmorta">${orta}</div>${tk(m.a, 'dep')}</div>
       ${typeof dgl === 'function' ? dgl(m) : ''}
     </div>
@@ -1426,20 +1426,35 @@
     const gun = m ? (gunEtiket(m.t) || m.t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })) : '';
     return `<i class="kmkare ${sonuc(r.r)}"${m ? (m.k ? ` data-kmm="${E(m.k)}"` : kmmA(m)) : ''} data-kmfh="${E(r.h)}" data-kmfa="${E(r.a)}" data-kmfs="${E(r.x + ' - ' + r.y)}" data-kmfd="${E(gun)}" aria-label="${E(r.t)}">${r.r}</i>`;
   }
+  // dokunmatik (1 Ara 2026): ilk dokunus yalnizca ipucunu acar; ipucuna (ya da ayni kareye tekrar) dokununca mac sayfasi
   (() => {
-    let tip = null;
-    const kapat = () => { if (tip) tip.hidden = true; };
-    document.addEventListener('mouseover', e => {
-      const k = e.target.closest && e.target.closest('.kmkare[data-kmfh]');
-      if (!k) { kapat(); return; }
+    let tip = null, acik = null;
+    const dokun = matchMedia('(hover: none)');
+    const kapat = () => { if (tip) tip.hidden = true; acik = null; };
+    const goster = k => {
       if (!tip) { tip = document.createElement('div'); tip.className = 'kmftip'; document.body.appendChild(tip); }
-      const d = k.dataset;
-      tip.innerHTML = `${d.kmfd ? `<small>${E(d.kmfd)}</small>` : ''}<div><span>${E(d.kmfh)}</span>${bd(d.kmfh)}<b>${E(d.kmfs)}</b>${bd(d.kmfa)}<span>${E(d.kmfa)}</span></div>`;
+      const d = k.dataset, dk = dokun.matches && d.kmm;
+      tip.innerHTML = `${d.kmfd ? `<small>${E(d.kmfd)}</small>` : ''}<div><span>${E(d.kmfh)}</span>${bd(d.kmfh)}<b>${E(d.kmfs)}</b>${bd(d.kmfa)}<span>${E(d.kmfa)}</span></div>${dk ? '<em>Maça git ›</em>' : ''}`;
+      if (dk) tip.dataset.kmm = d.kmm; else delete tip.dataset.kmm;
+      tip.classList.toggle('kmftip-dk', !!dokun.matches);
       tip.hidden = false;
       const b = k.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
       tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px';
-      tip.style.top = Math.max(8, b.top - h - 8) + 'px';
+      tip.style.top = (b.top - h - 8 >= 8 ? b.top - h - 8 : b.bottom + 8) + 'px';
+    };
+    document.addEventListener('mouseover', e => {
+      if (dokun.matches) return;
+      const k = e.target.closest && e.target.closest('.kmkare[data-kmfh]');
+      if (!k) { kapat(); return; }
+      goster(k);
     });
+    document.addEventListener('click', e => {
+      if (!dokun.matches) { kapat(); return; }
+      if (tip && !tip.hidden && tip.contains(e.target)) { setTimeout(kapat, 0); return; } // data-kmm: ortak dinleyici mac sayfasini acar
+      const k = e.target.closest && e.target.closest('.kmkare[data-kmfh]');
+      if (k && acik !== k) { e.preventDefault(); e.stopImmediatePropagation(); goster(k); acik = k; return; }
+      kapat();
+    }, true);
     addEventListener('scroll', kapat, true);
   })();
   function tabloLig(c, vurgu) {
