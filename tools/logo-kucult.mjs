@@ -78,6 +78,9 @@ foreach($s in Get-Content -LiteralPath '${path.join(tmp, 'liste.txt')}' -Encodin
   }
 }
 
+// beyaz kare arka planli takim logolari saydamlastirilir (tools/logo-arkaplan.mjs; islenmis olani atlar)
+try { console.log(execFileSync(process.execPath, [path.join(root, 'tools', 'logo-arkaplan.mjs')], { encoding: 'utf8' }).trim()); } catch (e) { }
+
 // listede olmayan (artik kullanilmayan) ve kucultulemeyen dosyalar silinir
 const boyut = f => { const b = fs.readFileSync(f); return b.length > 24 && b.toString('latin1', 12, 16) === 'IHDR' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : [0, 0]; };
 for (const [d, S] of [[dT, T], [dL, L]]) for (const f of fs.readdirSync(d)) { const id = +f.replace('.png', ''), p = path.join(d, f), [w, h] = boyut(p); if (!S.has(id) || !w || w > BOY || h > BOY) fs.rmSync(p); }
