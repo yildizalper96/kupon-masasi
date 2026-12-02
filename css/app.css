@@ -561,6 +561,9 @@ input,button,select,textarea{font-family:var(--f)}
   .kmtk b{display:block;font:500 24px/1.15 var(--f);cursor:pointer}
   .kmtk small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
   .kmtk .bd{width:46px!important;height:46px!important;line-height:46px!important;font-size:13px!important;flex:none}
+  .kmtl{display:contents}.kmtl .bd{cursor:pointer}
+  .kmh-skor .kmtk b,.kmh-skor .kmtk .bd{transition:opacity .18s ease}
+  @media (hover:hover){.kmh-skor .kmtk b:hover,.kmh-skor .kmtk .bd:hover{opacity:.7}}
   .kmorta{text-align:center}
   .kmorta .kmskor{display:block;font:600 34px/1 var(--f);letter-spacing:-.02em}
   .kmorta span{display:block;color:var(--mut);font-size:14px;margin-top:8px}

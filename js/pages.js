@@ -77,9 +77,9 @@
         <div class="kmh-lig" data-kmgolig="${E(m.c)}">${ligLg(m.c, 'orta')}${E(ligAd(m.c))}${x.round || m.rd ? ' · ' + E(x.round || m.rd) : ''}</div><span></span></div>
       <div class="kmh-bilgi">${bilgi.join('')}</div>
       <div class="kmh-skor">
-        <div class="kmtk ev"><div><b data-tm="${E(m.h)}">${E(m.h)}</b><small>${alt(m.h)}</small></div>${bd(m.h, 1)}</div>
+        <div class="kmtk ev"><div><b data-tm="${E(m.h)}">${E(m.h)}</b><small>${alt(m.h)}</small></div><span class="kmtl" data-tm="${E(m.h)}">${bd(m.h, 1)}</span></div>
         <div class="kmorta">${orta}</div>
-        <div class="kmtk dep">${bd(m.a, 1)}<div><b data-tm="${E(m.a)}">${E(m.a)}</b><small>${alt(m.a)}</small></div></div>
+        <div class="kmtk dep"><span class="kmtl" data-tm="${E(m.a)}">${bd(m.a, 1)}</span><div><b data-tm="${E(m.a)}">${E(m.a)}</b><small>${alt(m.a)}</small></div></div>
       </div>
       ${typeof dgl === 'function' ? dgl(m) : ''}
       <div class="kmsek">${sek.map(([k, l]) => `<button data-dt="${k}" class="${dt === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -93,7 +93,7 @@
     const dk = canli && !s.old, durum = s.k === 'ft' ? 'Maç sonu' : dk ? (typeof lmin === 'function' ? lmin(m) : 'Canlı') : 'Son skor';
     const orta = s.sc ? `<b class="kmskor">${s.sc[0]} - ${s.sc[1]}</b><span class="${dk ? 'cn kmdk' : ''}">${durum}</span>`
       : `<b class="kmskor saat">${hm(m.t)}</b><span>${E(gun || kisaTarih(m.t))}</span>`;
-    const tk = (n, c) => { const a = alt(n); return `<div class="kmtk ${c}">${bd(n, 1)}<b data-tm="${E(n)}">${E(n)}</b>${a ? `<small>${a}</small>` : ''}</div>`; };
+    const tk = (n, c) => { const a = alt(n); return `<div class="kmtk ${c}"><span class="kmtl" data-tm="${E(n)}">${bd(n, 1)}</span><b data-tm="${E(n)}">${E(n)}</b>${a ? `<small>${a}</small>` : ''}</div>`; };
     const sek = [['a', 'Analiz'], ['p', 'Bilgiler'], ['k', 'Kadro'], ['z', 'Tablo'], ['i', 'İstatistik'], ['m', 'Maçlar'], ['s', 'Seriler']];
     const tur = x.round || m.rd;
     return `<div class="kmc kmh kmhm">
