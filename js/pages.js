@@ -870,15 +870,16 @@
         const a = takimId(m.h), b = takimId(m.a), l = ix.l;
         const kaz = id => l.filter(x => (+x[3] === id && +x[5] > +x[6]) || (+x[4] === id && +x[6] > +x[5])).length, ber = l.filter(x => +x[5] === +x[6]).length;
         const ka = kaz(a), kb = kaz(b), hep = H2HA === key(m), SAY = 10;
-        const yar = [...new Set(l.map(x => x[1]))];
-        const ozet = yar.length > 1 ? '<div class="kmtm-yz">' + yar.map(k => '<span>' + ligLg(k, 'kucuk') + E(yarAd(k)) + ' <b>' + l.filter(x => x[1] === k).length + '</b></span>').join('') + '</div>' : '';
+        const yar = [...new Set(l.map(x => x[1]))], yctx = 'h2h:' + key(m), ysec = yzSec(yctx, yar);
+        const ozet = yzCip(yctx, yar, k => l.filter(x => x[1] === k).length, l.length, ysec);
         const ilk = l[l.length - 1];
+        const lg = ysec ? l.filter(x => x[1] === ysec) : l;
         return card('kmh2h kmh2h-ix', '<h3 class="kmb orta">Karşılaşmalar <small>' + l.length + ' maç · ' + new Date(Date.parse(ilk[0])).getFullYear() + '’den beri</small></h3>'
           + (DAR.matches ? '<div class="kmy-hz"><span>' + bd(m.h, 1) + '</span><div class="kmy-hn"><div><b>' + ka + '</b><small>Galibiyet</small></div><div><b>' + ber + '</b><small>Beraberlik</small></div><div><b>' + kb + '</b><small>Galibiyet</small></div></div><span>' + bd(m.a, 1) + '</span></div>'
           : '<div class="kmh2o"><div>' + bd(m.h, 1) + '<b>' + ka + '</b><small>Galibiyet</small></div><div><b>' + ber + '</b><small>Beraberlik</small></div><div>' + bd(m.a, 1) + '<b>' + kb + '</b><small>Galibiyet</small></div></div>'
           + '<div class="kmh2bar"><i class="h" style="flex:' + ka + '"></i><i class="b" style="flex:' + ber + '"></i><i class="a" style="flex:' + kb + '"></i></div>')
-          + ozet + l.slice(0, hep ? l.length : SAY).map(x => idxSatir(x, ix.t, null)).join('')
-          + (l.length > SAY ? '<button type="button" class="kmh2t" data-kmh2t="' + E(key(m)) + '">' + (hep ? 'Daha az göster' : 'Tümünü göster (' + l.length + ')') + '</button>' : '') + APIKAY);
+          + ozet + lg.slice(0, hep ? lg.length : SAY).map(x => idxSatir(x, ix.t, null)).join('')
+          + (lg.length > SAY ? '<button type="button" class="kmh2t" data-kmh2t="' + E(key(m)) + '">' + (hep ? 'Daha az göster' : 'Tümünü göster (' + lg.length + ')') + '</button>' : '') + APIKAY);
       }
     } catch (e) { }
     let l = null, tmK = false; try { l = HH[[m.h, m.a].sort().join('|')]; } catch (e) { }
