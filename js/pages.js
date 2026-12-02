@@ -3021,6 +3021,25 @@
     if (!h) { k.hidden = true; return; }
     k.innerHTML = h; k.hidden = false;
   }
+  // Enter / #/ara linki: yazilan seyin kendi sayfasi varsa (takim, lig, oyuncu) dogrudan oraya git; ozet arama sayfasi gosterilmez
+  function aramaHedef(q) {
+    const v = aramaVeri(q); if (!v) return null;
+    const qn = adN(q).join(' '), n = s => adN(s || '').join(' ');
+    const T = v.tl.map(x => ({ t: 'tm', k: x.n, a: [x.n] })), L = v.ll.map(c => ({ t: 'lg', k: c, a: [ligAd(c), LN[c] || '', c].concat((typeof LGAN !== 'undefined' && LGAN[c]) || []) })), P = v.ol.filter(e => e.key).map(e => ({ t: 'pl', k: e.key, ad: e.n, a: [e.n].concat(e.adlar || [e.ad]) }));
+    const hep = T.concat(L, P);
+    return hep.find(x => x.a.some(a => n(a) === qn)) || hep.find(x => x.a.some(a => n(a).startsWith(qn))) || hep[0] || null;
+  }
+  window.kmAramaGit = function (q, gecmis) {
+    const h = aramaHedef(String(q || '').trim()); if (!h) return false;
+    if (gecmis !== false) push();
+    det = null; PMV = null; tab = 'k';
+    if (h.t === 'tm') { Q = QX = h.k; }
+    else if (h.t === 'lg') { Q = (window.kmLigQ ? window.kmLigQ(h.k) : LGNM[h.k]) || LGNM[h.k] || ''; QX = ''; LGT = 'p'; }
+    else { Q = h.ad; QX = '@p:' + h.k; }
+    const e = document.getElementById('q'); if (e) e.value = h.t === 'lg' ? (LGNM[h.k] || Q) : Q;
+    render(); try { window.scrollTo(0, 0); } catch (x) { }
+    return true;
+  };
   const aramaKapat = () => { const k = document.getElementById('kmar'); if (k) k.hidden = true; };
   window.addEventListener('input', e => {
     if (!MQ.matches || !e.target || e.target.id !== 'q') return;
@@ -3031,7 +3050,7 @@
   window.addEventListener('keydown', e => {
     if (!MQ.matches || !e.target || e.target.id !== 'q') return;
     if (e.key === 'Escape') { aramaKapat(); return; }
-    if (e.key === 'Enter') { aramaKapat(); try { push(); det = null; PMV = null; tab = 'k'; Q = e.target.value; QX = ''; render(); } catch (x) { } }
+    if (e.key === 'Enter') { aramaKapat(); try { if (window.kmAramaGit(e.target.value)) return; push(); det = null; PMV = null; tab = 'k'; Q = e.target.value; QX = ''; render(); } catch (x) { } }
   }, true);
   window.addEventListener('focusin', e => { if (MQ.matches && e.target && e.target.id === 'q' && e.target.value.trim()) aramaGoster(); });
   // lig adina dokunma: lig sayfasina git (Maclar listesi lig basligi, mac sayfasi ust satiri)

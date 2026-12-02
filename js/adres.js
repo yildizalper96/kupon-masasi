@@ -71,6 +71,7 @@
         else if (r.ara) { Q = r.ara; }
       }
     }
+    if (r && r.ara && window.kmAramaGit) { try { if (window.kmAramaGit(r.ara, false)) return; } catch (e) { } }
     try { const e = document.getElementById('q'); if (e) e.value = (r && r.lig && typeof LGNM !== 'undefined' && LGNM[r.lig]) || Q; } catch (e) { }
     render();
     try { window.scrollTo(0, 0); } catch (e) { }
