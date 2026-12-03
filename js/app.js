@@ -117,7 +117,7 @@ SA|Inter:2:22:7:1:0,Roma:3:18:5:3:0,Milan:4:18:5:3:0,Como:5:17:5:2:1,Frosinone:6
 BL|Bayern:1:17:5:2:0,Dortmund:2:17:5:2:0,Freiburg:3:13:4:1:2,Leverkusen:4:13:4:1:2,Leipzig:5:12:4:0:3,Werder Bremen:6:12:3:3:1,Mainz:7:10:3:1:3,Elversberg:8:10:3:1:3,Augsburg:9:9:2:3:2,Hoffenheim:10:9:3:0:4,Hamburg:11:9:3:0:4,Köln:12:8:2:2:3,Paderborn:13:8:2:2:3,Frankfurt:14:8:2:2:3,Stuttgart:15:6:2:0:5,Schalke:16:6:1:3:3,Union Berlin:17:6:1:3:3,M’gladbach:18:3:1:0:6
 SL|Galatasaray:1:22:7:1:1:19:12,Amedspor:2:20:6:2:1:20:10,Trabzonspor:3:19:6:1:2:22:8,Beşiktaş:4:18:6:0:3:18:10,Fenerbahçe:5:16:5:1:3:23:8,Kasımpaşa:6:16:4:4:1:13:9,Kocaelispor:7:15:5:0:4:11:9,Erzurumspor:8:14:4:2:3:8:12,Çorum:9:13:4:1:4:18:15,Göztepe:10:12:3:3:3:19:16,Alanyaspor:11:12:3:3:3:9:11,Başakşehir:12:11:3:2:4:12:14,Rizespor:13:10:3:1:5:11:15,Konyaspor:14:8:2:2:5:6:9,Gaziantep:15:8:2:2:5:9:15,Gençlerbirliği:16:8:2:2:5:7:18,Samsunspor:17:4:1:1:7:8:21,Eyüpspor:18:3:1:0:8:2:23`.split("\n").forEach(l=>{const[g,s]=l.split("|");s.split(",").forEach(t=>{const a=t.split(":");TM[a[0]]={l:g,r:+a[1],p:+a[2],w:+a[3],d:+a[4],o:+a[5],f:a[6]?+a[6]:null,a:a[7]?+a[7]:null}})});
 // 29 Kas 2026 hiz: ayni aritmetik (sonuc birebir), dizi/kapanis uretmeden
-const PMF=[1,1,2,6,24,120,720,5040,40320];const pm=l=>{const r=new Array(9);for(let k=0;k<9;k++)r[k]=Math.exp(-l)*l**k/PMF[k];return r};
+const pm=l=>{const r=new Array(9);let v=r[0]=Math.exp(-l);for(let k=1;k<9;k++)r[k]=v=v*l/k;return r};
 `SL|10-30T17:00|Konyaspor|Galatasaray
 SL|10-31T10:30|Erzurumspor|Çorum
 SL|10-31T13:00|Kocaelispor|Rizespor
@@ -273,8 +273,8 @@ const g=n=>SLG[n]&&SLG[n].length?`${n} maç başı ${(sm(SLG[n]).f/SLG[n].length
 const GB={o15:.80,o25:.569,kg:.55,h1:.78,a1:.722,h2:.473};
 // Gol beklentisi (22 Kas 2026): toplam gol once piyasanin 2,5 gol olasiligindan, yoksa guc modelinden (m.gl, data/model/guc.json),
 // o da yoksa eski formulden (2.682+.85*|p1-p2|). Ev/deplasman payi 1X2 olasiligindan. Sonuc maca onbellege alinir (m._gk).
-const gmS=(T,d)=>{let lo=.02,hi=.98,s=.5;for(let it=0;it<40;it++){s=(lo+hi)/2;const A=pm(T*s),B=pm(T*(1-s));let w=0,l=0;for(let i=0;i<9;i++){const x=A[i];for(let j=0;j<9;j++){if(i>j)w+=x*B[j];else if(i<j)l+=x*B[j]}}if(w-l<d)lo=s;else hi=s}return s};
-const gmO=(T,s)=>{const A=pm(T*s),B=pm(T*(1-s));let t=0,o=0;for(let i=0;i<9;i++){const x=A[i];for(let j=0;j<9;j++){t+=x*B[j];if(i+j>2)o+=x*B[j]}}return o/t};
+const gmS=(T,d)=>{let lo=.02,hi=.98,s=.5;for(let it=0;it<32;it++){s=(lo+hi)/2;const A=pm(T*s),B=pm(T*(1-s));let w=0,l=0,a=0,b=0;for(let i=0;i<9;i++){w+=A[i]*b;l+=B[i]*a;a+=A[i];b+=B[i]}if(w-l<d)lo=s;else hi=s}return s};
+const gmO=(T,s)=>{const A=pm(T*s),B=pm(T*(1-s));let a=0,b=0;for(let i=0;i<9;i++){a+=A[i];b+=B[i]}const u=A[0]*(B[0]+B[1]+B[2])+A[1]*(B[0]+B[1])+A[2]*B[0];return 1-u/(a*b)};
 // gmT sonucu yalnizca (p, gl, ou) degerlerine bagli: maclar her yuklemede yeniden olusturuldugu icin m._gk kayboluyordu; genel onbellek
 const GMTC=new Map();
 const gmT=m=>{const d=m.p[0]-m.p[2];let ou=0;try{const o=window.KMX&&KMX.byKey&&KMX.byKey[[m.c,m.h,m.a].join('|')];ou=(o&&o.odds&&o.odds.ou&&+o.odds.ou[0])||0}catch(e){}

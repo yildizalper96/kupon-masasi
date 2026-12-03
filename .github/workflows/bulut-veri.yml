@@ -91,6 +91,7 @@ jobs:
         run: |
           # yarim kalmis rebase / cakisma isareti varsa YAYINLAMA (27 Kas 2026)
           if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] || grep -lq '^<<<<<<< ' data/fixtures/*.json; then echo "Cakisma var, yayin yok"; exit 1; fi
+          npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts esbuild@0.28.2 || echo "esbuild kurulamadi, kucultmesiz yayin"
           node tools/build-site.mjs _site
 
       - uses: actions/upload-pages-artifact@v3

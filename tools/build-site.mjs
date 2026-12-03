@@ -56,12 +56,38 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
     }
     fs.writeFileSync(path.join(out, 'data', 'fixtures', 'details-ek.json'), JSON.stringify({ at: d.at, e: ek }));
     fs.writeFileSync(df, JSON.stringify(d));
+    // 3 Ara 2026 hiz: acilis kapisi yalnizca yakin tarihli maclari bekler (dun .. +2,5 gun); tam details.json ekran acildiktan
+    // sonra iner. Kayitlar details.json ile birebir ayni. Istemci: fixtures-api.js loadDetails
+    const now = Date.now(), ilk = {};
+    for (const [id, e] of Object.entries(d.m || {})) { const t = Date.parse(e && e.t); if (t > now - 36 * 36e5 && t < now + 60 * 36e5) ilk[id] = e;
+      else if (e && e.k && e.odds) ilk[id] = { k: e.k, t: e.t, odds: e.odds }; /* tutma orani butun gecmisin oranlarini kullanir: ilk ekranda sayi degismesin */ }
+    fs.writeFileSync(path.join(out, 'data', 'fixtures', 'details-ilk.json'), JSON.stringify({ at: d.at, sq: {}, m: ilk }));
+    console.log('details-ilk:', Object.keys(ilk).length, 'mac');
     console.log('details: px ve ek ayrildi,', Object.keys(p).length, '/', Object.keys(ek).length, 'mac');
   } catch (e) { console.warn('details px ayrilamadi:', e.message); }
 }
 
 // SEO mac sayfalari + sitemap.xml + robots.txt (tools/seo-pages.mjs)
 { const { build } = await import('./seo-pages.mjs'); try { build(out); } catch (e) { console.warn('seo sayfalari uretilemedi:', e.message); } }
+
+// 3 Ara 2026 hiz: yayindaki js ve css kucultulur (kaynak dosyalar degismez). Betikler ortak genel kapsami paylasir; dosya
+// dosya cevirmede esbuild ust duzey adlari degistirmez. esbuild yoksa ya da bir dosyada hata verirse o dosya oldugu gibi yayinlanir.
+{
+  let es = null;
+  try { const m = await import(process.env.ESBUILD_YOL || 'esbuild'); es = m.transformSync ? m : m.default; } catch { console.warn('uyari: esbuild yok, js/css kucultulmedi'); }
+  if (es) {
+    let once = 0, sonra = 0;
+    for (const [dir, loader] of [['js', 'js'], ['css', 'css']]) for (const ad of fs.readdirSync(path.join(out, dir))) {
+      if (!ad.endsWith('.' + loader)) continue;
+      const f = path.join(out, dir, ad), kod = fs.readFileSync(f, 'utf8');
+      try {
+        const r = es.transformSync(kod, { loader, minify: true, charset: 'utf8', legalComments: 'none', ...(loader === 'js' ? { target: 'es2020' } : {}) });
+        fs.writeFileSync(f, r.code); once += Buffer.byteLength(kod); sonra += Buffer.byteLength(r.code);
+      } catch (e) { console.warn('uyari: kucultulemedi', dir + '/' + ad, e.message.split(String.fromCharCode(10))[0]); }
+    }
+    console.log('kucultme:', Math.round(once / 1024), '->', Math.round(sonra / 1024), 'KB');
+  }
+}
 
 // service worker surumu: kabuk dosyalarinin (index.html, css, js, ikonlar, manifest) ozeti. Kod degisince sw.js degisir,
 // tarayicilar yeni surumu kurar ve kabugu agdan bastan indirir; degismezse onbellek korunur (anlik acilis).
@@ -77,6 +103,9 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
   fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = '${sv}'`));
   console.log('sw surumu:', sv);
 }
+
+// 4 Ara 2026 hiz: bugunun listesi index.html'e hazir gomulur (tools/on-liste.mjs). SW surumunden SONRA calisir.
+try { const { gom } = await import('./on-liste.mjs'); let kc = null; try { const m = await import(process.env.ESBUILD_YOL || 'esbuild'); const es = m.transformSync ? m : m.default; kc = c => es.transformSync(c, { loader: 'css', minify: true, charset: 'utf8' }).code; } catch {} const r = await gom(out, kc); console.log('hazir liste:', r.mac, 'mac,', r.kb, 'KB'); } catch (e) { console.warn('uyari: hazir liste gomulmedi:', e.message); }
 
 const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : files.push(p); } })(out);

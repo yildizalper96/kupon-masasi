@@ -142,7 +142,7 @@
   // teknik direktor fotografi (2 Ara 2026): data/teams/coaches.json (tools/fetch-coaches.mjs, API-Football /coachs). Ad tutmazsa (antrenor degismis) gosterilmez.
   let KMCO = null;
   const coYukle = () => fetch('data/teams/coaches.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { const ilk = !KMCO; KMCO = j.t; if (ilk) { try { render(); } catch (e) { } } } }).catch(() => { });
-  coYukle(); (window.kmReloaders = window.kmReloaders || []).push(coYukle);
+  ((window.kmBootCache || !window.kmSonra) ? f => f() : window.kmSonra)(coYukle); (window.kmReloaders = window.kmReloaders || []).push(coYukle);
   function hocaFoto(n, ad) {
     try { const id = takimId(n), c = KMCO && id && KMCO[id]; if (!c || !c.id) return ''; const x = faN(ad), y = faN(c.n); if (x && y && !(x === y || x.split(' ').pop() === y.split(' ').pop())) return ''; return `https://media.api-sports.io/football/coachs/${c.id}.png`; } catch (e) { return ''; }
   }
@@ -744,7 +744,9 @@
   // sitede ligi olmayan takimlarin son 5 maci (tools/fetch-dis-form.mjs, kupa maclarindaki takimlar): {t:{ad:{id,m:[{t,c,h,a,x,y}]}}}
   let DISF = {};
   const disfYukle = () => fetch('data/fixtures/dis-form.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { DISF = j.t; try { render(); } catch (e) { } } }).catch(() => { });
-  disfYukle(); (window.kmReloaders = window.kmReloaders || []).push(disfYukle);
+  // 3 Ara 2026 hiz: ilk acilista (cihazda kopya yokken) ilk ekranin kullanmadigi dosyalar kapidan sonra iner
+  const acilisSonrasi = f => (window.kmBootCache || !window.kmSonra) ? f() : window.kmSonra(f);
+  acilisSonrasi(disfYukle); (window.kmReloaders = window.kmReloaders || []).push(disfYukle);
   // ad farki toleransi: uygulama "Shakhtar Donetsk", veri "Shakhtar"
   const disfBul = n => { if (DISF[n]) return [n, DISF[n]]; const k = nrm(n); for (const a in DISF) { const b = nrm(a); if (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return [a, DISF[a]]; } return null; };
   // Takim formu: once lig kaydi (SLG); yoksa uygulamadaki biten maclar + karsilasma gecmisi (tum yarismalar), acilan mac haric
