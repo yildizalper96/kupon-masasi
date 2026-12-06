@@ -748,6 +748,13 @@
   const acilisSonrasi = f => (window.kmBootCache || !window.kmSonra) ? f() : window.kmSonra(f);
   acilisSonrasi(disfYukle); (window.kmReloaders = window.kmReloaders || []).push(disfYukle);
   // ad farki toleransi: uygulama "Shakhtar Donetsk", veri "Shakhtar"
+  // ek lig takimlarinin son lig maclari (7 Ara 2026, tools/ek-form.mjs; ligi sitede yok): {t:{ad:{id,lig,m:[{t,w,h,a,x,y}]}}, id:{ad:id}}
+  let EKF = {};
+  const ekfYukle = () => fetch('data/fixtures/ek-form.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { EKF = j.t; try { Object.entries(j.id || {}).forEach(([n, id]) => window.kmTeamIdEk && kmTeamIdEk(n, id)); } catch (e) { } try { render(); } catch (e) { } } }).catch(() => { });
+  acilisSonrasi(ekfYukle); (window.kmReloaders = window.kmReloaders || []).push(ekfYukle);
+  const ekfBul = n => { if (EKF[n]) return [n, EKF[n]]; const k = nrm(n); for (const a in EKF) { const b = nrm(a); if (b === k || (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' ')))) return [a, EKF[a]]; } return null; };
+  // SLG satir bicimine cevir (yeniden eskiye): {w,H,o,f,c,r}
+  const ekSlg = n => { const e = ekfBul(n); if (!e) return []; return e[1].m.map(x => { const H = x.h === e[0], f = H ? x.x : x.y, c = H ? x.y : x.x; return { w: x.w, H: H ? 1 : 0, o: H ? x.a : x.h, f, c, r: f > c ? 'G' : f < c ? 'M' : 'B' }; }); };
   const disfBul = n => { if (DISF[n]) return [n, DISF[n]]; const k = nrm(n); for (const a in DISF) { const b = nrm(a); if (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return [a, DISF[a]]; } return null; };
   // Takim formu: once lig kaydi (SLG); yoksa uygulamadaki biten maclar + karsilasma gecmisi (tum yarismalar), acilan mac haric
   function formListesi(n, m) {
@@ -897,14 +904,15 @@
   let SMF = 'tum';
   function sonMaclarKarti(m) {
     const kol = (n, H) => {
-      let l = son5(n).length ? (SLG[n] || []).slice().reverse() : [];
+      const ekL = son5(n).length ? null : ekfBul(n);
+      let l = son5(n).length ? (SLG[n] || []).slice().reverse() : ekSlg(n);
       if (SMF === 'yer') l = l.filter(r => r.H === H);
       l = l.slice(0, 10);
       const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`;
         // sistemde kayitli (R) bitmis ayni mac varsa skor mac sayfasini acar
         let mk = null; try { const lc = (TM[n] || {}).l, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f; mk = R.find(x => (!lc || x.c === lc) && ayniId(x.h, ev) && ayniId(x.a, dep) && (s => s.k === 'ft' && s.sc && +s.sc[0] === gh && +s.sc[1] === ga)(stt(x))); } catch (e) { }
         return `<div class="kmsm2"><small>${r.w ? E(r.w) + '. hafta' : ''}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(key(mk))}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
-      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${SMF === 'yer' ? (H ? 'evinde' : 'deplasmanda') : 'son lig maçları'}</span></div>${l.length ? l.map(sat).join('') : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}</div>`;
+      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${SMF === 'yer' ? (H ? 'evinde' : 'deplasmanda') : ekL ? E(ekL[1].lig) : 'son lig maçları'}</span></div>${l.length ? l.map(sat).join('') : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}</div>`;
     };
     return card('kmsonm', `<div class="kmb2"><h3 class="kmb">Son maçlar</h3><div class="kmsuz"><button data-kmsmf="tum" class="${SMF === 'tum' ? 'on' : ''}">Tümü</button><button data-kmsmf="yer" class="${SMF === 'yer' ? 'on' : ''}">${DAR.matches ? 'Ev · Deplasman' : `${E(m.h)} evinde · ${E(m.a)} deplasmanda`}</button></div></div><div class="kmiki">${kol(m.h, 1)}${kol(m.a, 0)}</div>`);
   }
@@ -1234,6 +1242,7 @@
   }
   function formKutusu(n) {
     let f = son5(n), lig = f.length ? takimLig(n) : ''; if (!f.length) { const v = milliV(n); if (v) f = milliSon5(n, v); }
+    if (!f.length) f = ekSlg(n).slice(0, 5).reverse(); // ek lig takimi (ligi sitede yok)
     // form maci tiklaninca mac sayfasi (1 Ara 2026): R'de ayni ev/deplasman eslesmesinin en son oynanmis kaydi;
     // R'de yoksa (eski hafta) takim dosyasindaki oynanmis satirdan saat alinir, YOKM'a yazilir; tiklaninca R'ye eklenir
     const now = Date.now(), macA = r => {

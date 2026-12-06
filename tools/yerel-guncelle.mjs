@@ -38,6 +38,8 @@ run(node, ['tools/sonuc-ekle.mjs']);
 run(node, ['tools/top-from-events.mjs']);
 // guc modeli: tum sonuclardan takim gucu -> yaklasan maclarin gol beklentisi (data/model/guc.json; istek yok)
 run(node, ['tools/model-guc.mjs']);
+// ek lig takimlarinin son lig maclari (data/fixtures/ek-form.json; mac sayfasi Maclar sekmesi; istek yok)
+run(node, ['tools/ek-form.mjs']);
 // takim basina tum maclar dizini (takim sayfasi gecmis sezonlar + karsilasmalar; istek yok)
 if (mode === 'full') run(node, ['tools/team-index.mjs']);
 // oyuncu mac mac kaydi (data/api/oyuncu/<takimId>.json; oyuncu sayfasi tablo + sezon kartlari; istek yok). Her calismada: son maclar details.json'dan girer

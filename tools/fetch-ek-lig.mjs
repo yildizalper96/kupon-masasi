@@ -2,7 +2,7 @@
 // yapabilmesi kadar lig fiksturu cekilir. Sitede GOSTERILMEZ: data/ek-lig/ yayina girmez (build-site kopyalamaz), yalniz
 // tools/model-guc.mjs okur. Istek: takim basina 1 (/leagues) + lig-sezon basina 1 (/fixtures).
 // Kullanim: node tools/fetch-ek-lig.mjs [--gun=21] [--reserve=2000]
-// Cikti: data/ek-lig/<L<ligId>>/<S>/fixtures.json { at, lig, ad, m:[[id, tarihISO, evId, depId, evGol, depGol, durum, hafta]] }
+// Cikti: data/ek-lig/<L<ligId>>/<S>/fixtures.json { at, lig, ad, ulke, lad, tn:{takimId:ad}, m:[[id, tarihISO, evId, depId, evGol, depGol, durum, hafta]] }
 //        data/ek-lig/takim.json { takimId: { lig, at } }  (takimin lig kaydi; tekrar sorulmaz)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,11 +64,12 @@ try {
   for (const [lid, v] of ligler) for (const s of [v.s, v.s - 1]) {
     if (!s) continue;
     const f = path.join(EK, 'L' + lid, String(s), 'fixtures.json'), o = rd(f);
-    if (o?.at && (s < v.s ? true : simdi - Date.parse(o.at) < 6 * 3600e3)) continue;
+    if (o?.at && o.tn && (s < v.s ? true : simdi - Date.parse(o.at) < 6 * 3600e3)) continue;
     const j = await api(`/fixtures?league=${lid}&season=${s}`);
     const m = (j.response || []).map(x => [x.fixture.id, x.fixture.date, x.teams.home.id, x.teams.away.id, x.goals.home, x.goals.away, x.fixture.status.short,
       String(x.league.round || '').replace('Regular Season - ', '')]).sort((a, b) => a[1].localeCompare(b[1]));
-    wr(f, { at: new Date().toISOString(), lig: lid, ad: `${v.ulke} ${v.ad}`, m });
+    const tn = {}; (j.response || []).forEach(x => { tn[x.teams.home.id] = x.teams.home.name; tn[x.teams.away.id] = x.teams.away.name; });
+    wr(f, { at: new Date().toISOString(), lig: lid, ad: `${v.ulke} ${v.ad}`, ulke: v.ulke, lad: v.ad, tn, m });
     console.log(`  L${lid} ${s} ${v.ulke} ${v.ad}: ${m.length} mac`);
   }
 } catch (e) { wr(path.join(EK, 'takim.json'), TK); console.error(e.message); }
