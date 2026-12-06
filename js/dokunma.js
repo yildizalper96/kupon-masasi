@@ -36,7 +36,7 @@
   function direnc(dx) { var W = window.innerWidth || 375, a = Math.abs(dx), h = W * 0.6; return (dx < 0 ? -1 : 1) * (a <= h ? a : h + (a - h) * 0.4); }
   document.addEventListener('touchstart', function (e) {
     var t = e.touches[0]; sx = lx = t.clientX; sy = t.clientY; lt = Date.now(); vx = 0; yatay = null; hedef = 0; if (!gecisVar) hedefler = [];
-    uygun = !gecisVar && e.touches.length === 1 && !ayaripKaydirilir(e.target) && !(e.target.closest && e.target.closest('nav,input,textarea,select,#kmarae,#kpq,#kmara,[data-kmdeg],.kmpx'));
+    uygun = !gecisVar && e.touches.length === 1 && !ayaripKaydirilir(e.target) && !(e.target.closest && e.target.closest('nav,input,textarea,select,#kmarae,#kpq,#kmara,[data-kmdeg],.kmpx,[data-kasag],#ltq0,[role=dialog]'));
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!uygun || e.touches.length !== 1) return;
