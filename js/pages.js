@@ -901,7 +901,7 @@
       <div class="kmh2bar"><i class="h" style="flex:${kaz(m.h)}"></i><i class="b" style="flex:${ber}"></i><i class="a" style="flex:${kaz(m.a)}"></i></div>
       ${l.slice(0, 6).map(sat).join('')}${tmK ? TMKAY : ''}`);
   }
-  // Maclar sekmesi: iki takimin son lig maclari (FotMob form listesi gibi), ev/deplasman suzgeci
+  // Maclar sekmesi: iki takimin son maclari, tum yarismalar (FotMob form listesi gibi), ev/deplasman suzgeci
   let SMF = 'tum';
   function sonMaclarKarti(m) {
     // 7 Ara 2026: kupa/Avrupa macinda o turnuvadaki son maclar (data/api/<C>/<S>/fixtures.json, istek yok)
@@ -911,20 +911,47 @@
       const j = apiJ(`${yrs}/${APIS}/fixtures.json`), ids = apiIds(); if (!j || !Array.isArray(j.m)) return [];
       const id = +(takimId(n) || (window.kmTeamId && kmTeamId(n)) || 0); if (!id) return [];
       const rev = {}; if (ids) Object.entries(ids).forEach(([a, b]) => { if (!rev[b]) rev[b] = a; });
-      const ad = k => (+k === id ? n : rev[k] || (j.tn || {})[k] || String(k));
+      const ad = k => (+k === id ? n : rev[k] || tkKanon((j.tn || {})[k] || String(k)));
       return j.m.filter(x => (+x[2] === id || +x[3] === id) && BITTI.has(x[6]) && x[4] != null && x[5] != null && Date.parse(x[1]) < +m.t)
-        .sort((p, q) => q[1].localeCompare(p[1])).map(x => { const H = +x[2] === id, f = +(H ? x[4] : x[5]), c = +(H ? x[5] : x[4]); return { wt: turAd(x[7]), H: H ? 1 : 0, o: ad(H ? x[3] : x[2]), f, c, r: f > c ? 'G' : f < c ? 'M' : 'B' }; });
+        .sort((p, q) => q[1].localeCompare(p[1])).map(x => { const H = +x[2] === id, f = +(H ? x[4] : x[5]), c = +(H ? x[5] : x[4]); return { lc: yrs, t: x[1], wt: turAd(x[7]), H: H ? 1 : 0, o: ad(H ? x[3] : x[2]), f, c, r: f > c ? 'G' : f < c ? 'M' : 'B' }; });
+    };
+    // 7 Ara 2026: Tumu = tum yarismalar (lig + kupa + Avrupa). Kaynak: takim dizini (data/api/takim/<id>.json) ya da
+    // ek lig takimi icin ek-form.json k listesi; ikisi de yoksa lig kaydi (SLG). Satir: {lc yarisma, t, wt tur, H, o rakip, f, c, r}
+    const tumL = n => {
+      const ren = (f, c) => f > c ? 'G' : f < c ? 'M' : 'B', once = x => Date.parse(x) < +m.t;
+      const e = ekfBul(n);
+      if (e && Array.isArray(e[1].k)) return e[1].k.filter(x => once(x.t)).map(x => { const H = x.h === e[0] || x.h === n, f = H ? x.x : x.y, c = H ? x.y : x.x; return { lc: x.c, ln: /^L\d+$/.test(x.c) ? e[1].lig : '', t: x.t, wt: turAd(x.r), H: H ? 1 : 0, o: tkKanon(H ? x.a : x.h), f, c, r: ren(f, c) }; });
+      const id = +(takimId(n) || 0), j = id ? takimIdx(n) : null, ids = apiIds();
+      if (j && Array.isArray(j.m)) {
+        const rev = {}; if (ids) Object.entries(ids).forEach(([a, b]) => { if (!rev[b]) rev[b] = a; });
+        const ad = k => (+k === id ? n : rev[k] || (j.t || {})[k] || String(k));
+        return j.m.filter(z => BITTI.has(z[7]) && z[5] != null && z[6] != null && once(z[0])).sort((p, q) => Date.parse(q[0]) - Date.parse(p[0]))
+          .map(z => { const H = +z[3] === id, f = +(H ? z[5] : z[6]), c = +(H ? z[6] : z[5]); return { lc: z[1], t: z[0], wt: turAd(z[8]), H: H ? 1 : 0, o: ad(H ? z[4] : z[3]), f, c, r: ren(f, c) }; });
+      }
+      return son5(n).length ? (SLG[n] || []).slice().reverse() : ekSlg(n);
+    };
+    // mac sayfasi baglantisi: R'de ayni (yarisma, ev, dep, skor) bitmis mac; yoksa ve R'de o anahtar hic yoksa YOKM (tiklaninca R'ye eklenir)
+    const macK = (lc, ev, dep, gh, ga, t) => {
+      try {
+        if (!lc || /^L\d+$/.test(lc)) return '';
+        const mk = R.find(x => x.c === lc && ayniId(x.h, ev) && ayniId(x.a, dep) && (s => s.k === 'ft' && s.sc && +s.sc[0] === gh && +s.sc[1] === ga)(stt(x)));
+        if (mk) return key(mk);
+        if (!t) return '';
+        const k = lc + '|' + ev + '|' + dep; if (R.some(x => key(x) === k)) return '';
+        YOKM[k] = { c: lc, h: ev, a: dep, t: new Date(Date.parse(t)), s: gh + '-' + ga }; return k;
+      } catch (e) { return ''; }
     };
     const kol = (n, H) => {
-      const ekL = son5(n).length ? null : ekfBul(n);
-      let l = SMF === 'yrs' ? yrsL(n) : son5(n).length ? (SLG[n] || []).slice().reverse() : ekSlg(n);
+      let l = SMF === 'yrs' ? yrsL(n) : tumL(n);
       if (SMF === 'yer') l = l.filter(r => r.H === H);
       l = l.slice(0, 10);
-      const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`;
-        // sistemde kayitli (R) bitmis ayni mac varsa skor mac sayfasini acar
-        let mk = null; try { const lc = (TM[n] || {}).l, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f; mk = R.find(x => (!lc || x.c === lc) && ayniId(x.h, ev) && ayniId(x.a, dep) && (s => s.k === 'ft' && s.sc && +s.sc[0] === gh && +s.sc[1] === ga)(stt(x))); } catch (e) { }
-        return `<div class="kmsm2"><small>${r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : ''}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(key(mk))}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
-      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${SMF === 'yrs' ? E(ligAd(yrs)) : SMF === 'yer' ? (H ? 'evinde' : 'deplasmanda') : ekL ? E(ekL[1].lig) : 'son lig maçları'}</span></div>${l.length ? l.map(sat).join('') : `<p class="kmbos">${SMF === 'yrs' ? 'Bu turnuvada kayıtlı maçı yok.' : 'Kayıtlı lig maçı yok.'}</p>`}</div>`;
+      const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f;
+        const lc = r.lc || (SMF === 'yrs' ? yrs : (TM[n] || {}).l), mk = macK(lc, ev, dep, gh, ga, r.t);
+        const lid = !r.lc ? null : /^L\d+$/.test(r.lc) ? +r.lc.slice(1) : window.kmLigId ? kmLigId(r.lc) : null, lad = r.ln || (r.lc ? ligAd(r.lc) : '');
+        const tur = r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : '';
+        return `<div class="kmsm2"><small${lad ? ` title="${E(lad)}"` : ''}>${lid ? `<img class="kmsm2l" src="${kmLigLogoUrl(lid)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="kmLogoYerelHata(this)||this.remove()">` : ''}${tur}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(mk)}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
+      const alt = SMF === 'yrs' ? E(ligAd(yrs)) : SMF === 'yer' ? (H ? 'evinde · tüm maçlar' : 'deplasmanda · tüm maçlar') : 'tüm maçlar';
+      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${alt}</span></div>${l.length ? l.map(sat).join('') : `<p class="kmbos">${SMF === 'yrs' ? 'Bu turnuvada kayıtlı maçı yok.' : 'Kayıtlı maç yok.'}</p>`}</div>`;
     };
     return card('kmsonm', `<div class="kmb2"><h3 class="kmb">Son maçlar</h3><div class="kmsuz"><button data-kmsmf="tum" class="${SMF === 'tum' ? 'on' : ''}">Tümü</button>${yrs ? `<button data-kmsmf="yrs" class="${SMF === 'yrs' ? 'on' : ''}">${E(ligAd(yrs))}</button>` : ''}<button data-kmsmf="yer" class="${SMF === 'yer' ? 'on' : ''}">${DAR.matches ? 'Ev · Deplasman' : `${E(m.h)} evinde · ${E(m.a)} deplasmanda`}</button></div></div><div class="kmiki">${kol(m.h, 1)}${kol(m.a, 0)}</div>`);
   }
