@@ -936,10 +936,7 @@
       try {
         if (!lc || /^L\d+$/.test(lc)) return '';
         const mk = R.find(x => x.c === lc && ayniId(x.h, ev) && ayniId(x.a, dep) && (s => s.k === 'ft' && s.sc && +s.sc[0] === gh && +s.sc[1] === ga)(stt(x)));
-        if (mk) return key(mk);
-        if (!t) return '';
-        const k = lc + '|' + ev + '|' + dep; if (R.some(x => key(x) === k)) return '';
-        YOKM[k] = { c: lc, h: ev, a: dep, t: new Date(Date.parse(t)), s: gh + '-' + ga }; return k;
+        return mk ? key(mk) : ''; // 7 Ara 2026: yalniz sistemde (R) olan mac acilir; sahte (YOKM) mac sayfasi yok
       } catch (e) { return ''; }
     };
     const kol = (n, H) => {
@@ -961,9 +958,11 @@
       const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f;
         const lc = r.lc || (SMF === 'yrs' ? yrs : (TM[n] || {}).l), mk = macK(lc, ev, dep, gh, ga, r.t);
         const lid = !r.lc ? null : /^L\d+$/.test(r.lc) ? +r.lc.slice(1) : window.kmLigId ? kmLigId(r.lc) : null, lad = r.ln || (r.lc ? ligAd(r.lc) : '');
-        const tkt = r.ky && r.t ? new Date(Date.parse(r.t)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '';
-        const tur = tkt ? E(tkt) : r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : '';
-        const ttl = [lad, tkt ? r.wt + ' (tarihi değişti)' : ''].filter(Boolean).join(' · ');
+        // 7 Ara 2026: haftalar yarismalar arasi karisik gorunuyordu; her satirda tarih, yarisma + tur title'da
+        const td = (r.t || r.d) ? new Date(Date.parse(r.t || r.d)) : null, tkt = td && !isNaN(td) ? td.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', ...(td.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : '';
+        const trd = r.wt || (r.w ? r.w + '. hafta' : '');
+        const tur = tkt ? E(tkt) : E(trd);
+        const ttl = [lad, tkt && trd ? trd + (r.ky ? ' (tarihi değişti)' : '') : ''].filter(Boolean).join(' · ');
         return `<div class="kmsm2"><small${ttl ? ` title="${E(ttl)}"` : ''}>${lid ? `<img class="kmsm2l" src="${kmLigLogoUrl(lid)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="kmLogoYerelHata(this)||this.remove()">` : ''}${tur}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(mk)}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
       const alt = SMF === 'yrs' ? E(ligAd(yrs)) : SMF === 'yer' ? (H ? 'evinde · tüm maçlar' : 'deplasmanda · tüm maçlar') : 'tüm maçlar';
       return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${alt}</span></div>${l.length ? l.map(sat).join('') : `<p class="kmbos">${SMF === 'yrs' ? 'Bu turnuvada kayıtlı maçı yok.' : 'Kayıtlı maç yok.'}</p>`}</div>`;
