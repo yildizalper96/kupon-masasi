@@ -907,6 +907,7 @@
     // 7 Ara 2026: kupa/Avrupa macinda o turnuvadaki son maclar (data/api/<C>/<S>/fixtures.json, istek yok)
     const yrs = m && m.c && !APIL.has(m.c) ? m.c : null;
     if (!yrs && SMF === 'yrs') SMF = 'tum';
+    if (yrs) try { apiJ(`${yrs}/${APIS}/fixtures.json`); } catch (e) { } // onden yukle: sekmeye gecince bos->dolu gidip gelmesin
     const yrsL = n => {
       const j = apiJ(`${yrs}/${APIS}/fixtures.json`), ids = apiIds(); if (!j || !Array.isArray(j.m)) return [];
       const id = +(takimId(n) || (window.kmTeamId && kmTeamId(n)) || 0); if (!id) return [];
@@ -943,13 +944,27 @@
     };
     const kol = (n, H) => {
       let l = SMF === 'yrs' ? yrsL(n) : tumL(n);
+      // 7 Ara 2026: tarihi degismis (one alinan/ertelenen) lig macinin haftasi siradan kopuk gorunur ("23. Hafta" 14'ten sonra):
+      // ayni yarismadaki en yakin 4 macin hafta medyanindan 2'den fazla sapan satir tarihle gosterilir, hafta title'da
+      try {
+        const hn = r => { const q = /^(\d+)\. Hafta$/.exec(r.wt || ''); return q ? +q[1] : null; }, gr = {};
+        // sezon arasi (45 gunden uzun bosluk) grubu boler: gecen sezonun 37. haftasi bu sezonun 1-2'siyle karsilastirilmaz
+        const son = {};
+        l.forEach(r => { if (hn(r) == null) return; const k = r.lc || '', t = Date.parse(r.t); if (!son[k] || Math.abs(son[k].t - t) > 45 * 864e5) { son[k] = { t, g: [] }; gr[k + '#' + t] = son[k].g; } son[k].t = t; son[k].g.push(r); });
+        Object.values(gr).forEach(g => g.forEach((r, i) => {
+          const v = g.slice(Math.max(0, i - 2), i).concat(g.slice(i + 1, i + 3)).map(hn).sort((a, b) => a - b); if (v.length < 2) return;
+          const md = (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; if (Math.abs(hn(r) - md) > 2) r.ky = 1;
+        }));
+      } catch (er) { }
       if (SMF === 'yer') l = l.filter(r => r.H === H);
       l = l.slice(0, 10);
       const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f;
         const lc = r.lc || (SMF === 'yrs' ? yrs : (TM[n] || {}).l), mk = macK(lc, ev, dep, gh, ga, r.t);
         const lid = !r.lc ? null : /^L\d+$/.test(r.lc) ? +r.lc.slice(1) : window.kmLigId ? kmLigId(r.lc) : null, lad = r.ln || (r.lc ? ligAd(r.lc) : '');
-        const tur = r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : '';
-        return `<div class="kmsm2"><small${lad ? ` title="${E(lad)}"` : ''}>${lid ? `<img class="kmsm2l" src="${kmLigLogoUrl(lid)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="kmLogoYerelHata(this)||this.remove()">` : ''}${tur}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(mk)}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
+        const tkt = r.ky && r.t ? new Date(Date.parse(r.t)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '';
+        const tur = tkt ? E(tkt) : r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : '';
+        const ttl = [lad, tkt ? r.wt + ' (tarihi değişti)' : ''].filter(Boolean).join(' · ');
+        return `<div class="kmsm2"><small${ttl ? ` title="${E(ttl)}"` : ''}>${lid ? `<img class="kmsm2l" src="${kmLigLogoUrl(lid)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="kmLogoYerelHata(this)||this.remove()">` : ''}${tur}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(mk)}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
       const alt = SMF === 'yrs' ? E(ligAd(yrs)) : SMF === 'yer' ? (H ? 'evinde · tüm maçlar' : 'deplasmanda · tüm maçlar') : 'tüm maçlar';
       return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${alt}</span></div>${l.length ? l.map(sat).join('') : `<p class="kmbos">${SMF === 'yrs' ? 'Bu turnuvada kayıtlı maçı yok.' : 'Kayıtlı maç yok.'}</p>`}</div>`;
     };
@@ -3164,7 +3179,12 @@
     const tt = e.target.closest && e.target.closest('[data-kmtt]');
     if (tt) { TT = tt.dataset.kmtt; render(); return; }
     const sf = e.target.closest && e.target.closest('[data-kmsmf]');
-    if (sf) { SMF = sf.dataset.kmsmf; render(); return; }
+    if (sf) {
+      // 7 Ara 2026: yalniz bu karti yerinde yenile (tum sayfa render'i satirlari/logolari gidip getiriyordu)
+      SMF = sf.dataset.kmsmf; const el = sf.closest('.kmsonm');
+      if (el && PXM) { try { const t = document.createElement('div'); t.innerHTML = sonMaclarKarti(PXM); const y = t.firstElementChild; if (y) { el.replaceWith(y); return; } } catch (er) { } }
+      render(); return;
+    }
     const ms = e.target.closest && e.target.closest('[data-kmms]');
     if (ms) { if (!ms.disabled) { MKS = ms.dataset.kmms; render(); } return; }
     const fv = e.target.closest && e.target.closest('[data-kmfav]');
