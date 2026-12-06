@@ -37,6 +37,19 @@ function maclar() {
       }
     }
   }
+  // ek ligler (7 Ara 2026, tools/fetch-ek-lig.mjs): Avrupa kupasindaki izsiz takimlarin ligleri; yalniz model icin, sitede yok
+  const EK = path.join(root, 'data', 'ek-lig');
+  if (fs.existsSync(EK)) for (const c of fs.readdirSync(EK)) {
+    const d = path.join(EK, c); if (!fs.statSync(d).isDirectory()) continue;
+    for (const s of fs.readdirSync(d)) {
+      const j = rd(path.join(d, s, 'fixtures.json')); if (!j || !j.m) continue;
+      for (const x of j.m) {
+        if (!BITTI.has(x[6]) || x[4] == null || x[5] == null || gor.has(x[0])) continue;
+        gor.add(x[0]); const uz = x[6] !== 'FT';
+        out.push({ id: x[0], t: Date.parse(x[1]), c, s: +s, h: x[2], a: x[3], x: uz ? Math.min(x[4], x[5]) : +x[4], y: uz ? Math.min(x[4], x[5]) : +x[5], lig: true, ek: true });
+      }
+    }
+  }
   return out.sort((a, b) => a.t - b.t || a.id - b.id);
 }
 
@@ -57,7 +70,8 @@ function matris(lh, la, rho) {
 }
 
 // ---------- guc modeli ----------
-const VARS = { eta: 0.016, etaMu: 0.001, etaH: 0.0006, buz: 0.9, ara: 45, yeni: -0.18, rho: -0.09, ilk: 0.18 };
+// ekK: ek lig maclarinin guncelleme agirligi (7 Ara 2026 testi: Avrupa maclarinda 1X2 logloss 0 -> 0.9713, 0.3 -> 0.9692, 1 -> 0.9754)
+const VARS = { ekK: 0.3, eta: 0.016, etaMu: 0.001, etaH: 0.0006, buz: 0.9, ara: 45, yeni: -0.18, rho: -0.09, ilk: 0.18 };
 function gucModeli(L, o = {}, cb) {
   const P = { ...VARS, ...o };
   const T = new Map(), mu = {}, h = {};
@@ -69,7 +83,7 @@ function gucModeli(L, o = {}, cb) {
     const lh = Math.exp(mu[m.c] + h[m.c] + A.at - B.df), la = Math.exp(mu[m.c] - h[m.c] + B.at - A.df);
     if (cb) cb(m, lh, la, A, B, P);
     // guncelleme (az maci olan takim daha hizli ogrenir)
-    const eA = m.x - lh, eB = m.y - la, kA = P.eta * (1 + 2 / (1 + A.n / 5)), kB = P.eta * (1 + 2 / (1 + B.n / 5));
+    const ek = m.ek ? P.ekK : 1, eA = m.x - lh, eB = m.y - la, kA = ek * P.eta * (1 + 2 / (1 + A.n / 5)), kB = ek * P.eta * (1 + 2 / (1 + B.n / 5));
     A.at += kA * eA; B.df -= kB * eA; B.at += kB * eB; A.df -= kA * eB;
     mu[m.c] += P.etaMu * (eA + eB); h[m.c] += P.etaH * (eA - eB);
     A.n++; B.n++; A.son = B.son = m.t; if (m.lig) A.ls = B.ls = m.t;

@@ -23,7 +23,7 @@ fs.mkdirSync(path.dirname(LOCK), { recursive: true }); fs.writeFileSync(LOCK, St
 process.on('exit', () => { try { fs.unlinkSync(LOCK); } catch {} });
 const steps = {
   // Pro plan (21 Kas 2026): gunde 7500 istek. Yedek (reserve) yuksek tutulur ki kota bir hata dongusunde erimesin.
-  full: [['tools/fetch-fixtures.mjs', '--max-pred=4'], ['tools/fetch-details.mjs', '--max=300', '--hours=36', '--reserve=1500', '--squads=40'], ['tools/fetch-dis-form.mjs', '--max=250', '--reserve=1500'], ['tools/fetch-milli.mjs', '--max=400', '--reserve=1500']],
+  full: [['tools/fetch-fixtures.mjs', '--max-pred=4'], ['tools/fetch-details.mjs', '--max=300', '--hours=36', '--reserve=1500', '--squads=40'], ['tools/fetch-dis-form.mjs', '--max=250', '--reserve=1500'], ['tools/fetch-milli.mjs', '--max=400', '--reserve=1500'], ['tools/fetch-ek-lig.mjs', '--reserve=2000']],
   live: [['tools/fetch-fixtures.mjs', '--live'], ['tools/fetch-details.mjs', '--max=150', '--hours=36', '--reserve=1500']],
   tetik: [['tools/fetch-fixtures.mjs', '--live'], ['tools/fetch-details.mjs', '--phases-only', '--max=80', '--hours=3', '--reserve=500']],
   due: [['tools/fetch-details.mjs', '--phases-only', '--max=80', '--hours=3', '--reserve=500']],
@@ -48,7 +48,7 @@ if (mode === 'full') run(node, ['tools/keepalive.mjs']); // Supabase 1 hafta isl
 // yeni takimlarin kucuk logo kopyalari (img/t, img/l + js/logo-yerel.js; API istegi degil, yalniz Windows). Eksik yoksa hic indirmez.
 if (mode === 'full' && process.platform === 'win32') run(node, ['tools/logo-kucult.mjs']);
 
-const DATA = ['img', 'js/logo-yerel.js', 'data/history/all.json', 'data/fixtures','data/teams', 'data/players/season.json', 'data/players/api.json', 'data/lineups', 'data/results', 'data/standings', 'data/model', 'data/api', 'data/tm/api-teams.json', 'data/tm/clublogo.json'];
+const DATA = ['img', 'js/logo-yerel.js', 'data/history/all.json', 'data/fixtures','data/teams', 'data/players/season.json', 'data/players/api.json', 'data/lineups', 'data/results', 'data/standings', 'data/model', 'data/ek-lig', 'data/api', 'data/tm/api-teams.json', 'data/tm/clublogo.json'];
 run('git', ['add', '--', ...DATA]);
 if (!out('git', ['diff', '--cached', '--name-only'])) { console.log('Degisiklik yok.'); process.exit(0); }
 run('git', ['commit', '-q', '-m', `Veri guncelle (${process.env.GITHUB_ACTIONS ? 'bulut' : 'yerel'}, ${mode})`]);

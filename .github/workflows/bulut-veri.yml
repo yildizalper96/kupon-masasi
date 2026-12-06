@@ -76,6 +76,8 @@ jobs:
             node tools/fetch-history.mjs --only=standings,top,fixtures,matches --budget=3000 --reserve=2500 || true
             # takim/oyuncu sezon verisi yalnizca guncel sezon (eski sezon dosyalari git'e girmez)
             node tools/fetch-history.mjs --only=teamstats,players,clubs,ekstra --seasons=2026 --budget=1000 --reserve=2500 || true
+            # Avrupa kupasindaki izsiz takimlarin ligleri (yalniz guc modeli icin, sitede yok; data/ek-lig)
+            node tools/fetch-ek-lig.mjs --reserve=2500 || true
             node tools/yerel-guncelle.mjs veri || true
           else
             node tools/yerel-tetik.mjs || true
