@@ -755,6 +755,7 @@
   const ekfBul = n => { if (EKF[n]) return [n, EKF[n]]; const k = nrm(n); for (const a in EKF) { const b = nrm(a); if (b === k || (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' ')))) return [a, EKF[a]]; } return null; };
   // SLG satir bicimine cevir (yeniden eskiye): {w,H,o,f,c,r}
   const ekSlg = n => { const e = ekfBul(n); if (!e) return []; return e[1].m.map(x => { const H = x.h === e[0], f = H ? x.x : x.y, c = H ? x.y : x.x; return { w: x.w, H: H ? 1 : 0, o: H ? x.a : x.h, f, c, r: f > c ? 'G' : f < c ? 'M' : 'B' }; }); };
+  window.kmEkSlg = ekSlg;
   const disfBul = n => { if (DISF[n]) return [n, DISF[n]]; const k = nrm(n); for (const a in DISF) { const b = nrm(a); if (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return [a, DISF[a]]; } return null; };
   // Takim formu: once lig kaydi (SLG); yoksa uygulamadaki biten maclar + karsilasma gecmisi (tum yarismalar), acilan mac haric
   function formListesi(n, m) {
@@ -903,18 +904,29 @@
   // Maclar sekmesi: iki takimin son lig maclari (FotMob form listesi gibi), ev/deplasman suzgeci
   let SMF = 'tum';
   function sonMaclarKarti(m) {
+    // 7 Ara 2026: kupa/Avrupa macinda o turnuvadaki son maclar (data/api/<C>/<S>/fixtures.json, istek yok)
+    const yrs = m && m.c && !APIL.has(m.c) ? m.c : null;
+    if (!yrs && SMF === 'yrs') SMF = 'tum';
+    const yrsL = n => {
+      const j = apiJ(`${yrs}/${APIS}/fixtures.json`), ids = apiIds(); if (!j || !Array.isArray(j.m)) return [];
+      const id = +(takimId(n) || (window.kmTeamId && kmTeamId(n)) || 0); if (!id) return [];
+      const rev = {}; if (ids) Object.entries(ids).forEach(([a, b]) => { if (!rev[b]) rev[b] = a; });
+      const ad = k => (+k === id ? n : rev[k] || (j.tn || {})[k] || String(k));
+      return j.m.filter(x => (+x[2] === id || +x[3] === id) && BITTI.has(x[6]) && x[4] != null && x[5] != null && Date.parse(x[1]) < +m.t)
+        .sort((p, q) => q[1].localeCompare(p[1])).map(x => { const H = +x[2] === id, f = +(H ? x[4] : x[5]), c = +(H ? x[5] : x[4]); return { wt: turAd(x[7]), H: H ? 1 : 0, o: ad(H ? x[3] : x[2]), f, c, r: f > c ? 'G' : f < c ? 'M' : 'B' }; });
+    };
     const kol = (n, H) => {
       const ekL = son5(n).length ? null : ekfBul(n);
-      let l = son5(n).length ? (SLG[n] || []).slice().reverse() : ekSlg(n);
+      let l = SMF === 'yrs' ? yrsL(n) : son5(n).length ? (SLG[n] || []).slice().reverse() : ekSlg(n);
       if (SMF === 'yer') l = l.filter(r => r.H === H);
       l = l.slice(0, 10);
       const sat = r => { const ev = r.H ? n : r.o, dep = r.H ? r.o : n, sk = r.H ? `${r.f} - ${r.c}` : `${r.c} - ${r.f}`;
         // sistemde kayitli (R) bitmis ayni mac varsa skor mac sayfasini acar
         let mk = null; try { const lc = (TM[n] || {}).l, gh = r.H ? +r.f : +r.c, ga = r.H ? +r.c : +r.f; mk = R.find(x => (!lc || x.c === lc) && ayniId(x.h, ev) && ayniId(x.a, dep) && (s => s.k === 'ft' && s.sc && +s.sc[0] === gh && +s.sc[1] === ga)(stt(x))); } catch (e) { }
-        return `<div class="kmsm2"><small>${r.w ? E(r.w) + '. hafta' : ''}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(key(mk))}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
-      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${SMF === 'yer' ? (H ? 'evinde' : 'deplasmanda') : ekL ? E(ekL[1].lig) : 'son lig maçları'}</span></div>${l.length ? l.map(sat).join('') : '<p class="kmbos">Kayıtlı lig maçı yok.</p>'}</div>`;
+        return `<div class="kmsm2"><small>${r.wt ? E(r.wt) : r.w ? E(r.w) + '. hafta' : ''}</small><span class="${ev === n ? 'b' : ''}" data-tm="${E(ev)}"><em>${E(ev)}</em>${bd(ev)}</span><i class="kmhap ${sonuc(r.r)}"${mk ? ` data-kmm="${E(key(mk))}" title="Maç sayfası"` : ''}>${sk}</i><span class="${dep === n ? 'b' : ''}" data-tm="${E(dep)}">${bd(dep)}<em>${E(dep)}</em></span></div>`; };
+      return `<div><div class="kmdl-b">${bd(n)}<b>${E(n)}</b><span>${SMF === 'yrs' ? E(ligAd(yrs)) : SMF === 'yer' ? (H ? 'evinde' : 'deplasmanda') : ekL ? E(ekL[1].lig) : 'son lig maçları'}</span></div>${l.length ? l.map(sat).join('') : `<p class="kmbos">${SMF === 'yrs' ? 'Bu turnuvada kayıtlı maçı yok.' : 'Kayıtlı lig maçı yok.'}</p>`}</div>`;
     };
-    return card('kmsonm', `<div class="kmb2"><h3 class="kmb">Son maçlar</h3><div class="kmsuz"><button data-kmsmf="tum" class="${SMF === 'tum' ? 'on' : ''}">Tümü</button><button data-kmsmf="yer" class="${SMF === 'yer' ? 'on' : ''}">${DAR.matches ? 'Ev · Deplasman' : `${E(m.h)} evinde · ${E(m.a)} deplasmanda`}</button></div></div><div class="kmiki">${kol(m.h, 1)}${kol(m.a, 0)}</div>`);
+    return card('kmsonm', `<div class="kmb2"><h3 class="kmb">Son maçlar</h3><div class="kmsuz"><button data-kmsmf="tum" class="${SMF === 'tum' ? 'on' : ''}">Tümü</button>${yrs ? `<button data-kmsmf="yrs" class="${SMF === 'yrs' ? 'on' : ''}">${E(ligAd(yrs))}</button>` : ''}<button data-kmsmf="yer" class="${SMF === 'yer' ? 'on' : ''}">${DAR.matches ? 'Ev · Deplasman' : `${E(m.h)} evinde · ${E(m.a)} deplasmanda`}</button></div></div><div class="kmiki">${kol(m.h, 1)}${kol(m.a, 0)}</div>`);
   }
   function olaylarKarti(m) {
     const v = LVD[key(m)];
