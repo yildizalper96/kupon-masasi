@@ -105,7 +105,10 @@
     } else { x.fillText('o', bx, Y); }
     x.restore();
   }
-  var para = function (v) { return (+v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  // 8 Ara 2026: Ingilizce secildiyse tuval (paylasim gorseli) metinleri de Ingilizce
+  var EN = function () { return typeof LANG !== 'undefined' && LANG === 'en'; }, LOC = function () { return EN() ? ((typeof LOCALE !== 'undefined' && LOCALE) || 'en-GB') : 'tr-TR'; };
+  var T = function (s) { try { return EN() && typeof I18N !== 'undefined' ? I18N.tx(String(s)) : s; } catch (e) { return s; } }, Z = function (tr, en) { return EN() ? en : tr; };
+  var para = function (v) { return (+v).toLocaleString(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   function rr(x, X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); x.fill(); }
   function gorsel(baslik, risk, legs, mik) {
     // 29 Kas 2026: "Bilet" tasarımı (kullanıcı seçimi): kâğıt bilet, marka mavisi başlık, kesik çizgili koçan, barkod.
@@ -132,14 +135,14 @@
     x.restore();
     x.textBaseline = 'alphabetic'; logo(x, F, TX + IP, M + 92, 54, '#ffffff', '#cfdcff');
     x.textAlign = 'right'; x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
-    x.fillText('TAHMİN KARTI · ' + new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
-    x.fillText(((risk ? risk.toLocaleUpperCase('tr-TR') + ' · ' : '') + n + ' MAÇ'), TX + IP + (risk ? 28 : 0), M + 236);
+    x.fillText(Z('TAHMİN KARTI · ', 'PREDICTION SLIP · ') + new Date().toLocaleDateString(LOC(), { day: '2-digit', month: '2-digit', year: 'numeric' }), TX + TW - IP, M + 86); x.textAlign = 'left';
+    x.fillText(((risk ? T(risk).toLocaleUpperCase(LOC()) + ' · ' : '') + n + Z(' MAÇ', n === 1 ? ' MATCH' : ' MATCHES')), TX + IP + (risk ? 28 : 0), M + 236);
     try { x.letterSpacing = '0px'; } catch (e) { }
     var sw = 0;
-    { var st = SON === 'hit' ? '✓ TAHMİN KARTI TUTTU' : SON === 'miss' ? '✗ TAHMİN KARTI TUTMADI' : 'BEKLİYOR'; x.font = '800 26px ' + F; try { x.letterSpacing = '1.5px'; } catch (e) { }
+    { var st = SON === 'hit' ? Z('✓ TAHMİN KARTI TUTTU', '✓ SLIP HIT') : SON === 'miss' ? Z('✗ TAHMİN KARTI TUTMADI', '✗ SLIP MISSED') : Z('BEKLİYOR', 'PENDING'); x.font = '800 26px ' + F; try { x.letterSpacing = '1.5px'; } catch (e) { }
       sw = x.measureText(st).width + 44; x.fillStyle = SON === 'hit' ? OK : SON === 'miss' ? NO : 'rgba(255,255,255,.16)'; rr(x, TX + TW - IP - sw, M + 200, sw, 52, 26);
       x.fillStyle = '#ffffff'; x.textAlign = 'right'; x.fillText(st, TX + TW - IP - 22, M + 235); x.textAlign = 'left'; try { x.letterSpacing = '0px'; } catch (e) { } }
-    x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, baslik, TW - 2 * IP), TX + IP, M + 186);
+    x.fillStyle = '#ffffff'; x.font = '800 64px ' + F; x.fillText(kirp(x, T(baslik), TW - 2 * IP), TX + IP, M + 186);
     if (risk) { var RC = { 'Düşük risk': '#22a565', 'Orta risk': '#e0a030', 'Yüksek risk': '#e05248' }[risk] || '#7f8ea0'; x.font = '600 24px ' + F; try { x.letterSpacing = '3px'; } catch (e) { }
       try { x.letterSpacing = '0px'; } catch (e) { }
       x.fillStyle = RC; x.beginPath(); x.arc(TX + IP + 9, M + 228, 9, 0, 7); x.fill(); }
@@ -152,8 +155,8 @@
       x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; ty += 30; x.fillText(k.b, TX + IP, ty);
       var my = y + k.h / 2; x.textAlign = 'right';
       x.fillStyle = INK; x.font = '800 46px ' + F; x.fillText(l.od.toFixed(2), TX + TW - IP, my + 8);
-      if (l.res === 'hit' || l.res === 'miss') { x.fillStyle = l.res === 'hit' ? OK : NO; x.font = '700 24px ' + F; x.fillText(l.res === 'hit' ? '✓ Tuttu' : '✗ Tutmadı', TX + TW - IP, my + 42); }
-      else { x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; x.fillText('%' + Math.round(l.p * 100), TX + TW - IP, my + 42); }
+      if (l.res === 'hit' || l.res === 'miss') { x.fillStyle = l.res === 'hit' ? OK : NO; x.font = '700 24px ' + F; x.fillText(l.res === 'hit' ? Z('✓ Tuttu', '✓ Hit') : Z('✗ Tutmadı', '✗ Missed'), TX + TW - IP, my + 42); }
+      else { x.fillStyle = '#7a8090'; x.font = '500 24px ' + F; x.fillText(Z('%' + Math.round(l.p * 100), Math.round(l.p * 100) + '%'), TX + TW - IP, my + 42); }
       x.textAlign = 'left';
       y += k.h;
       if (i < n - 1) { x.strokeStyle = DASH; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(TX + IP, y); x.lineTo(TX + TW - IP, y); x.stroke(); x.setLineDash([]); }
@@ -164,20 +167,20 @@
     x.fillStyle = BG; [TX, TX + TW].forEach(function (cx) { x.beginPath(); x.arc(cx, py, 30, 0, 7); x.fill(); });
     var od = legs.reduce(function (a, l) { return a * l.od; }, 1), pr = legs.reduce(function (a, l) { return a * l.p; }, 1), sy = py + 40;
     if (mik > 0) {
-      x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText('Miktar', TX + IP, sy + 32); var mw = x.measureText('Miktar').width;
+      x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText(Z('Miktar', 'Stake'), TX + IP, sy + 32); var mw = x.measureText(Z('Miktar', 'Stake')).width;
       x.fillStyle = INK; x.font = '700 32px ' + F; x.fillText(para(mik), TX + IP + mw + 14, sy + 33);
       x.textAlign = 'right'; x.fillStyle = '#3d63c9'; x.font = '800 34px ' + F; var kz = para(mik * od); x.fillText(kz, TX + TW - IP, sy + 34);
-      var kw = x.measureText(kz).width; x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText('Olası kazanç', TX + TW - IP - kw - 14, sy + 32); x.textAlign = 'left';
+      var kw = x.measureText(kz).width; x.fillStyle = SUB; x.font = '500 28px ' + F; x.fillText(Z('Olası kazanç', 'Potential return'), TX + TW - IP - kw - 14, sy + 32); x.textAlign = 'left';
       sy += 70;
     }
     x.fillStyle = INK; x.font = '800 96px ' + F; x.fillText(od.toFixed(2), TX + IP, sy + 92);
     x.fillStyle = SUB; x.font = '600 22px ' + F; try { x.letterSpacing = '2px'; } catch (e) { }
-    x.fillText('TOPLAM TAHMİNİ ORAN · %' + Math.round(pr * 100) + ' İHTİMAL', TX + IP, sy + 134); try { x.letterSpacing = '0px'; } catch (e) { }
+    x.fillText(Z('TOPLAM TAHMİNİ ORAN · %' + Math.round(pr * 100) + ' İHTİMAL', 'TOTAL ESTIMATED ODDS · ' + Math.round(pr * 100) + '% CHANCE'), TX + IP, sy + 134); try { x.letterSpacing = '0px'; } catch (e) { }
     // barkod (süs)
     var bx = TX + TW - IP - 230, by = sy + 30, bxi = 0, ws = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 1, 3, 2];
     x.fillStyle = INK; ws.forEach(function (w, i) { if (i % 2 === 0) x.fillRect(bx + bxi, by, w * 2.4, 72); bxi += w * 2.4 + 2; });
     x.fillStyle = '#7f8b96'; x.font = '500 22px ' + F; x.textAlign = 'center';
-    x.fillText('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', W / 2, H - 48); x.textAlign = 'left';
+    x.fillText(Z('simuleto.com · Simülasyondur, bahis tavsiyesi değildir · Hiçbir bahis risksiz değildir · 18+', 'simuleto.com · Simulation, not betting advice · No bet is risk-free · 18+'), W / 2, H - 48); x.textAlign = 'left';
     return cv;
   }
   // Simülatör kuponu (taslak KPD ya da kayıtlı KPS) -> görsel; seçimlerin kayıtlı ihtimal/oranı kullanılır
@@ -187,10 +190,10 @@
       var m = (R || []).find(function (r) { return [r.c, r.h, r.a].join('|') === q.mk; }); if (!m) return null;
       var p = +q.p || null, od = +q.od || null; try { if (!p) p = kprob(m, q.k); if (!od) od = kodd(m, q.k); } catch (e) { }
       if (!p) return null;
-      var lig = (typeof LGNM !== 'undefined' && LGNM[m.c]) || m.c, saat = ''; try { saat = new Date(m.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + new Date(m.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { }
+      var lig = (typeof LGNM !== 'undefined' && LGNM[m.c]) || m.c, saat = ''; try { saat = new Date(m.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) + ' ' + new Date(m.t).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); } catch (e) { }
       var sec = q.k; try { sec = String(labx(q.k, m)).replace(/\s*\([^)]*\)\s*$/, ''); } catch (e) { }
       var res = null; try { res = pso(m, { k: q.k }); } catch (e) { }
-      return { mac: m.h + ' – ' + m.a, alt: lig + ' · ' + saat, sec: sec, p: p, od: od || 1 / p, res: res };
+      return { mac: T(m.h + ' – ' + m.a), alt: T(lig) + ' · ' + saat, sec: T(sec), p: p, od: od || 1 / p, res: res };
     }).filter(Boolean);
     if (!legs.length) { try { kToast('Paylaşılacak tahmin yok', 2); } catch (e) { } return; }
     var risk = null; try { var r = window.KMA && KMA.analyze(L).risk; risk = r === 'low' ? 'Düşük risk' : r === 'mid' ? 'Orta risk' : r === 'high' ? 'Yüksek risk' : null; } catch (e) { }

@@ -995,7 +995,7 @@
   function stadKarti(v) {
     if (!v || !v.name) return '';
     const s = [];
-    if (v.cap) s.push(`<div class="kmsr"><span>Kapasite</span><b>${E(Number(v.cap).toLocaleString('tr-TR'))}</b></div>`);
+    if (v.cap) s.push(`<div class="kmsr"><span>Kapasite</span><b>${E(Number(v.cap).toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?LOCALE:'tr-TR'))}</b></div>`);
     if (v.surface) s.push(`<div class="kmsr"><span>Zemin</span><b>${E(v.surface)}</b></div>`);
     if (v.weather) s.push(`<div class="kmsr"><span>Hava</span><b>${E(v.weather)}</b></div>`);
     return card('kmstad', `<div class="kmstad-b">${ic.konum}<div><b>${E(v.name)}</b><small>${E(v.city || '')}</small></div></div>${s.join('')}`);
@@ -1213,7 +1213,7 @@
       const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Simuleto//TR', 'BEGIN:VEVENT', 'UID:' + encodeURIComponent(key(m)) + '@simuleto.com', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(t0), 'DTEND:' + z(t0 + 105 * 60000), 'SUMMARY:' + m.h + ' - ' + m.a, 'DESCRIPTION:' + ligAd(m.c) + ' · simuleto.com', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       ics = `<a class="kmy-lnk" href="data:text/calendar;charset=utf-8,${encodeURIComponent(txt)}" download="mac.ics">Takvime ekle ›</a>`; }
     r.push(sat(ic.tarih, E(gunEtiket(m.t) || uzunTarih(m.t)) + ' · ' + hm(m.t), '', ics));
-    if (v.name) r.push(sat(ic.stad || ic.konum, E(v.name), E([v.city, v.cap ? Number(v.cap).toLocaleString('tr-TR') + ' kişi' : ''].filter(Boolean).join(' · '))));
+    if (v.name) r.push(sat(ic.stad || ic.konum, E(v.name), E([v.city, v.cap ? Number(v.cap).toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?LOCALE:'tr-TR') + ' kişi' : ''].filter(Boolean).join(' · '))));
     if (hk) r.push(sat(ic.hakem || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg>', E(hk), 'Hakem'));
     if (x.tv) r.push(sat(ic.tv, E(x.tv), 'Yayın'));
     return card('kmy-mb', `<h3 class="kmb">Maç bilgisi</h3><ul class="kmy-bl">${r.join('')}</ul>`);
@@ -1319,6 +1319,7 @@
     const x = siradaki(n);
     if (!x) {
       // gelecek mac yoksa son oynanan mac (gercek skor)
+      { const ms = milliSonraki(n); if (ms) return ms; }
       const son = R.filter(m => (m.h === n || m.a === n) && stt(m).k === 'ft').sort((p, q) => q.t - p.t)[0];
       if (!son) return card('kmsonraki', `<h3 class="kmb">Sonraki maç</h3><p class="kmbos">Takvimde sıradaki maç yok.</p>`);
       const sc = stt(son).sc || ['-', '-'];
@@ -1543,7 +1544,8 @@
   function tabloKutusu(n, vurgu) {
     const t = TM[n];
     const h = t && t.l ? tabloLig(t.l, vurgu || [n]) : '';
-    return h || milliTablo(n, milliV(n)) || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">Bu takım için lig puan durumu verisi yok.</p>`);
+    if (!h) { const v = milliV(n), mt = v ? milliE28(n, v) + milliTablo(n, v) : ''; if (mt) return mt; }
+    return h || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">Bu takım için lig puan durumu verisi yok.</p>`);
   }
   function oyuncuKutusu(n) {
     const t = TM[n] || {}, ps = (typeof PS !== 'undefined') && (PS[(t.l || '') + '|' + n]);
@@ -1923,11 +1925,16 @@
     return r && (r.st || r.co) ? { st: r.st, se: r.cap, co: r.co, dis: 1 } : null;
   }
   function takimBilgiKarti(n) {
-    const c = tmKulup(n) || disKulup(n), t = c ? null : tmMilli(n); const s = [];
+    const c = tmKulup(n) || disKulup(n), t = c ? null : tmMilli(n), mv = c ? null : milliV(n); const s = [];
     const sr = (a, b) => b == null || b === '' ? '' : `<div class="kmsr"><span>${a}</span><b>${b}</b></div>`;
-    if (c) s.push(sr('Stadyum', c.st ? E(c.st) + (c.se ? ` <small>${Number(c.se).toLocaleString('tr-TR')} kişi</small>` : '') : ''), sr('Yaş ortalaması', c.ag ? String(c.ag).replace('.', ',') : ''), sr('Yabancı oyuncu', c.fo != null ? '%' + String(c.fo).replace('.', ',') : ''), sr('Teknik direktör', (c.dis || c.cw) && c.co ? E(c.co) : ''), sr('Milli oyuncu', c.nt), sr('En sık diziliş', c.dz ? E(String(c.dz).replace(/\s*flat|\s*diamond/i, '')) : ''));
-    else if (t) s.push(sr('FIFA sırası', t.rk ? t.rk + '.' : ''), sr('Yaş ortalaması', t.ag ? String(t.ag).replace('.', ',') : ''), sr('Kadro', t.sz ? t.sz + ' oyuncu' : ''));
-    const h = s.join(''); return h ? card('kmtbil', `<h3 class="kmb">${c ? 'Kulüp bilgileri' : 'Milli takım bilgileri'}</h3>${h}${c && c.dis ? '' : TMKAY}`) : '';
+    if (c) s.push(sr('Stadyum', c.st ? E(c.st) + (c.se ? ` <small>${Number(c.se).toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?LOCALE:'tr-TR')} kişi</small>` : '') : ''), sr('Yaş ortalaması', c.ag ? String(c.ag).replace('.', ',') : ''), sr('Yabancı oyuncu', c.fo != null ? '%' + String(c.fo).replace('.', ',') : ''), sr('Teknik direktör', (c.dis || c.cw) && c.co ? E(c.co) : ''), sr('Milli oyuncu', c.nt), sr('En sık diziliş', c.dz ? E(String(c.dz).replace(/\s*flat|\s*diamond/i, '')) : ''));
+    else if (t || mv) {
+      const T = t || {}, sq = (mv && mv.sq) || [], yl = sq.map(p => +p[2]).filter(x => x > 0), g = mv && milliG(mv);
+      const ag = T.ag || (yl.length ? Math.round(yl.reduce((a, b) => a + b, 0) / yl.length * 10) / 10 : null);
+      s.push(sr('FIFA sırası', T.rk ? T.rk + '.' : ''), sr('Kadro değeri', milliDeger(n, mv)), sr('Yaş ortalaması', ag ? String(ag).replace('.', ',') : ''), sr('Kadro', sq.length ? sq.length + ' oyuncu' : T.sz ? T.sz + ' oyuncu' : ''),
+        sr('Teknik direktör', mv && mv.co && mv.co.n ? E(mv.co.n) : ''), sr('En sık diziliş', g && g.diz && g.diz[0] ? `${E(g.diz[0][0])} <small>(son 2 yıl, ${g.diz[0][1]} maç)</small>` : ''));
+    }
+    const h = s.join(''); return h ? card('kmtbil', `<h3 class="kmb">${c ? 'Kulüp bilgileri' : 'Milli takım bilgileri'}</h3>${h}${c && c.dis ? '' : c ? TMKAY : '<p class="kmkay">Kaynak: Transfermarkt (değer, FIFA sırası), API-Football (kadro, diziliş)</p>'}`) : '';
   }
   // karsilikli maclar (Transfermarkt): API'nin HH verisi yoksa
   const TMYAR = { GB1: 'Premier League', ES1: 'LaLiga', IT1: 'Serie A', L1: 'Bundesliga', FR1: 'Ligue 1', TR1: 'Süper Lig', NL1: 'Eredivisie', PO1: 'Liga Portugal', BE1: 'Jupiler Pro League', SC1: 'Scottish Premiership', SA1: 'Saudi Pro League', CL: 'Şampiyonlar Ligi', EL: 'Avrupa Ligi', UCOL: 'Konferans Ligi', ECLQ: 'Konferans Ligi eleme', CLQ: 'Şampiyonlar Ligi eleme', ELQ: 'Avrupa Ligi eleme', USC: 'Süper Kupa', TRP: 'Türkiye Kupası', FAC: 'FA Cup', CDR: 'Copa del Rey', CIT: 'Coppa Italia', DFB: 'DFB-Pokal', FRCH: 'Coupe de France' };
@@ -2783,11 +2790,89 @@
     let w = 0, d = 0, f = 0, c = 0; l.forEach(r => { const H = r[3] === n || +takimId(r[3]) === v.id, x = H ? r[5] : r[6], y = H ? r[6] : r[5]; f += x; c += y; if (x > y) w++; else if (x === y) d++; });
     const sr = (a, b) => `<div class="kmsr"><span>${a}</span><b>${b}</b></div>`;
     const tb = (v.tb || [])[0], sira = tb && (tb.rows.find(r => r[2] === v.id) || [])[0];
-    return card('kmsezkart', `<h3 class="kmb">Sezon özeti <small class="kmmut">${E(v.s)}</small></h3>${sira ? sr(E(milliYarAd(tb.c)) + ' sırası', sira + '.') : ''}${sr('Maç', l.length)}${sr('G / B / M', `${w} / ${d} / ${l.length - w - d}`)}${sr('Atılan / Yenilen', `${f} / ${c}`)}${v.diz ? sr('Son diziliş', E(v.diz)) : ''}${v.co && v.co.n ? sr('Teknik direktör', E(v.co.n)) : ''}`);
+    return card('kmsezkart', `<h3 class="kmb">Sezon özeti <small class="kmmut">${E(v.s)}</small></h3>${sira ? sr(E(milliYarAd(tb.c)) + ' sırası', sira + '.') : ''}${sr('Maç', l.length)}${sr('G / B / M', `${w} / ${d} / ${l.length - w - d}`)}${sr('Atılan / Yenilen', `${f} / ${c}`)}${(v.diz || ((milliG(v) || {}).lu || {}).diz) ? sr('Son diziliş', E(v.diz || milliG(v).lu.diz)) : ''}${v.co && v.co.n ? sr('Teknik direktör', E(v.co.n)) : ''}`);
+  }
+  // ---- Euro 2028 elemeleri kurasi, turnuva gecmisi, son 2 yil istatistigi (8 Ara 2026) ----
+  // data/api/milli/g/<id>.json + euro2028.json (tools/milli-gecmis.mjs; yerel API turnuva verisinden, istek harcamaz)
+  const milliG = v => (v && v.id ? apiJ('milli/g/' + v.id + '.json') : null);
+  const milliAdI = id => { const ix = apiJ('milli/index.json'); return (ix && ix.t && ix.t[id]) || String(id); };
+  function milliE28(n, v) {
+    if (!v || (v.tb || []).some(t => t.c === 'EUROQ')) return ''; // API grubu yayinladiysa milliTablo gosterir
+    const k = apiJ('milli/euro2028.json'); if (!k || !k.gr) return '';
+    const qf = k.qf && k.qf[v.id], gr = qf || Object.keys(k.gr).filter(g => k.gr[g].includes(v.id));
+    if (!gr.length) return '';
+    const tablo = g => {
+      const rows = k.gr[g].map((x, i) => {
+        const num = typeof x === 'number', ad = num ? milliAdI(x) : x, ben = num ? x === v.id : !!qf;
+        return `<tr class="${ben ? 'hl' : ''}"><td>${i + 1}</td>${num ? `<td class="tk" data-tm="${E(ad)}">${bd(ad)}<span>${E(ad)}</span></td>` : `<td class="tk"><span class="kmmut">${E(ad)}</span></td>`}<td>0</td><td>0</td><td>0</td><td>0</td><td>0-0</td><td>0</td><td><b>0</b></td></tr>`;
+      }).join('');
+      const yol = qf ? `<p class="kmkay">${E(n)}, Uluslar Ligi çeyrek finali sonucuna göre bu gruba ${/galibi/.test(k.gr[g][0]) ? 'kazanırsa' : 'kaybederse'} girer.</p>` : '';
+      return card('kmtablo', `<h3 class="kmb">${ligLg('EUROQ', 'orta')}Euro 2028 Elemeleri <small class="kmmut">${E(g)} Grubu</small></h3><table><thead><tr><th>#</th><th class="tk">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>+/-</th><th>AV</th><th>PUAN</th></tr></thead><tbody>${rows}</tbody></table>${yol}<p class="kmkay">Kura: UEFA, 6 Aralık 2026. Grup maçları 26 Mart 2027'de başlar, Kasım 2027'de biter; play-off Mart 2028. Fikstür ve puan durumu açıklanınca otomatik eklenir.</p>`);
+    };
+    return gr.map(tablo).join('');
+  }
+  // turnuva adi + yili (EUROQ 2023 -> Euro 2024 Elemeleri)
+  const milliTurnuva = h => {
+    const s = +h.s;
+    return ({ EUROQ: `Euro ${s + 1} Elemeleri`, EURO: `Euro ${s === 2021 ? 2020 : s}`, WCQE: `Dünya Kupası ${s >= 2024 ? 2026 : 2022} Elemeleri`, WC: `Dünya Kupası ${s}`,
+      UNL: `Uluslar Ligi ${s}-${String((s + 1) % 100).padStart(2, '0')}`, COPA: `Copa América ${s}`, WCQSA: `Dünya Kupası ${s} G. Amerika Elemeleri`, FRI: `Hazırlık maçları ${s}` })[h.c] || `${milliYarAd(h.c)} ${s}`;
+  };
+  const milliSonuc = h => {
+    const ko = /^(Final|Semi-finals?|Quarter-finals?|Round of \d+|3rd Place Final|Play-offs?.*)$/i.test(h.son || '');
+    const el = h.c === 'EUROQ' || h.c === 'WCQE' || h.c === 'WCQSA';
+    if (ko) { const t = turAd(h.son) || h.son; return el ? (/^Play/i.test(h.son) ? 'Play-off' : 'Play-off · ' + t) : t; }
+    if (h.r) return `${h.r}.${h.gr ? ` <small>${E(grupAd(h.gr))}</small>` : ''}`;
+    return h.c === 'FRI' ? `${h.pl} maç` : '–';
+  };
+  function milliGecmis(n, v) {
+    const g = milliG(v); if (!g || !Array.isArray(g.ht) || !g.ht.length) return '';
+    const DUR = { PST: 'Ertelendi', CANC: 'İptal', ABD: 'Yarıda kaldı', AWD: 'Hükmen', WO: 'Hükmen', NS: '–', TBD: '–' };
+    const mac = x => { const sk = x[4] != null && x[5] != null; return `<div class="kmlf kmtg-l"><span class="b">${E(x[2])}${bd(x[2])}</span><em>${sk ? `${x[4]} - ${x[5]}` : E(DUR[x[6]] || x[6] || '–')}<small>${E(new Date(x[1]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }))}${turAd(x[7]) ? ' · ' + E(turAd(x[7])) : ''}</small></em><span>${bd(x[3])}${E(x[3])}</span></div>`; };
+    const sat = h => `<details class="kmtg"><summary><span class="kmtg-a">${h.c !== 'FRI' ? ligLg(h.c, 'kucuk') : ''}${E(milliTurnuva(h))}</span><span class="kmtg-s">${milliSonuc(h)}</span><span>${h.w}-${h.d}-${h.l}</span><span>${h.f}:${h.a}</span>${h.p != null ? `<b>${h.p} P</b>` : '<b></b>'}</summary><div class="kmtg-m">${h.m.slice().reverse().map(mac).join('')}</div></details>`;
+    const L = g.ht.filter(h => h.c !== 'FRI'), F = g.ht.filter(h => h.c === 'FRI');
+    return card('kmgecmis kmtgk', `<h3 class="kmb">Turnuva geçmişi <small>Euro, Dünya Kupası, elemeler, Uluslar Ligi</small></h3>
+      <div class="kmtg-h"><span>Turnuva</span><span>Sonuç</span><span>G-B-M</span><span>Gol</span><span></span></div>${L.map(sat).join('')}
+      ${F.length ? `<h4 class="kmdkh">Hazırlık maçları</h4>${F.map(sat).join('')}` : ''}<p class="kmkay">Satıra dokununca maçlar açılır. Kaynak: API-Football</p>`);
+  }
+  function milliApiSezon(n, v) {
+    const g = milliG(v); if (!g || !g.oz || !g.oz.n) return '';
+    const o = g.oz, d = g.gd || { n: 0 }, DL = ['0–15', '16–30', '31–45', '46–60', '61–75', '76–90'];
+    const mx = Math.max(1, ...(d.a || []), ...(d.y || []));
+    const bar = d.n ? `<div class="kmdkg">${DL.map((k, i) => `<div><span class="a" style="height:${Math.round(d.a[i] / mx * 100)}%" title="Attığı: ${d.a[i]}"></span><span class="y" style="height:${Math.round(d.y[i] / mx * 100)}%" title="Yediği: ${d.y[i]}"></span><small>${k}</small></div>`).join('')}</div><p class="kmdkl"><i class="a"></i>Attığı gol <i class="y"></i>Yediği gol</p>` : '';
+    const f2 = x => x.toFixed(2).replace('.', ',');
+    return card('kmsezapi', `<h3 class="kmb">Son 2 yıl istatistikleri <small>resmi + hazırlık</small></h3>
+      ${sr2('Maç', o.n)}${sr2('G / B / M', `${o.w} / ${o.d} / ${o.l}`)}${sr2('Atılan / Yenilen', `${o.f} / ${o.a}`)}${sr2('Maç başı gol / yenilen', `${f2(o.f / o.n)} / ${f2(o.a / o.n)}`)}
+      ${sr2('Gol yemeden biten', o.cs + ' maç')}${sr2('Gol atamadığı', o.fts + ' maç')}
+      ${sr2('Dizilişler', (g.diz || []).slice(0, 3).map(x => `${E(x[0])} <small>(${x[1]})</small>`).join(', '))}
+      ${bar ? `<h4 class="kmdkh">Gol dakikaları <small class="kmmut">${d.n} maç</small></h4>${bar}` : ''}${APIKAY}`);
+  }
+  // sonraki milli mac (uygulama takviminde yoksa API listesinden)
+  function milliSonraki(n) {
+    const v = milliV(n); if (!v) return '';
+    const x = (v.m || []).filter(r => (r[7] === 'NS' || r[7] === 'TBD') && Date.parse(r[1]) > Date.now()).sort((a, b) => Date.parse(a[1]) - Date.parse(b[1]))[0];
+    if (!x) return '';
+    const t = Date.parse(x[1]), tur = turAd(x[8]);
+    return card('kmsonraki', `<div class="kmb2"><h3 class="kmb">Sonraki maç</h3><small class="kmb2-lig">${ligLg(x[2], 'kucuk')}${E(milliYarAd(x[2]))}${tur ? ' · ' + E(tur) : ''}</small></div>
+      <div class="kmsm"><div>${bd(x[3], 1)}<b>${E(x[3])}</b></div><div class="kmsm-o"><b>${hm(t)}</b><small>${E(kisaTarih(t))}</small></div><div>${bd(x[4], 1)}<b>${E(x[4])}</b></div></div>`);
+  }
+  // kadro degeri: Transfermarkt milli takim toplami; yoksa kadrodaki bilinen oyuncu degerleri (kac oyuncudan oldugu yazilir)
+  function milliDeger(n, v) {
+    const t = tmMilli(n); if (t && t.mv) return E(degerYaz(t.mv));
+    if (!v || !window.KMFOOT) return '';
+    let s = 0, k = 0; (v.sq || []).forEach(p => { const f = window.KMFOOT[p[0]]; if (f && +f.v > 0) { s += +f.v; k++; } });
+    return k ? `${E(degerYaz(s))} <small>${k}/${(v.sq || []).length} oyuncu</small>` : '';
   }
   // oyuncu: API kaydi + (varsa) birlesik dizindeki kulup kaydi (tam ad, kulup istatistik sayfasi)
+  // API /players eksik donerse (Macaristan 2026: 2 oyuncu) sezon istatistigi mac basi oyuncu verisinden (milli/g st) tamamlanir
+  function milliSt(v) {
+    const g = milliG(v), gs = (g && String(g.sz) === String(v.s) && g.st) || {}, vs = v.st || {};
+    const nV = Object.keys(vs).length, nG = Object.keys(gs).length;
+    if (!nG) return vs;
+    if (nV < nG * 0.5) { const o = {}; for (const [k, x] of Object.entries(gs)) o[k] = x.slice(0, 9).concat([(vs[k] && vs[k][9]) || x[9] || '']); return o; }
+    const o = Object.assign({}, vs); for (const k in gs) if (!o[k]) o[k] = gs[k]; return o;
+  }
   function milliOyuncular(n, v) {
-    const L = oyuncuIndeksi().L, sq = v.sq || [], st = v.st || {}, out = [], gor = new Set();
+    const L = oyuncuIndeksi().L, sq = v.sq || [], st = milliSt(v), out = [], gor = new Set();
     const bag = (id, ad) => L.find(e => e.id && +e.id === +id) || null;
     const yap = (id, ad, yas, no, mv) => { const e = bag(id, ad), s = st[id]; gor.add(String(id)); return { id, api: ad, n: (e && e.n) || ad, e, yas, no, mv: mv || (s && s[9]) || '', s }; };
     sq.forEach(p => out.push(yap(p[0], p[1], p[2], p[3], p[4])));
@@ -2894,7 +2979,9 @@
   }
   // takim: sezon istatistigi (gol dakikalari, gol yemeden, gol atamadan, seri, dizilisler)
   function takimApiSezon(n) {
-    const c = takimLig(n), id = takimId(n); if (!c || !id) return '';
+    const c = takimLig(n), id = takimId(n);
+    if (!c) { const v = milliV(n); return v ? milliApiSezon(n, v) : ''; }
+    if (!id) return '';
     const t = apiJ(`${c}/${APIS}/teamstats.json`), s = t && t.t && t.t[id]; if (!s) return '';
     const top = a => (a || []).reduce((x, y) => x + (+y || 0), 0);
     const uz = k => /^(91|106)-/.test(k); // uzatma dilimleri lig icin anlamsiz
@@ -2912,7 +2999,9 @@
   }
   // takim: gecmis sezonlarda lig sirasi
   function takimGecmis(n) {
-    const c = takimLig(n), id = takimId(n); if (!c || !id) return '';
+    const c = takimLig(n), id = takimId(n);
+    if (!c) { const v = milliV(n); return v ? milliGecmis(n, v) : ''; }
+    if (!id) return '';
     const sat = [];
     for (let s = APIS - 1; s >= APIS - 5; s--) {
       const st = apiJ(`${c}/${s}/standings.json`); if (st === undefined) return '';
@@ -2928,7 +3017,7 @@
     const out = [];
     const v = t.v || {};
     const s = [sr2('Teknik direktör', t.co ? E(t.co.n) + (t.co.uy ? ` <small>${E(t.co.uy)}${t.co.yas ? ', ' + t.co.yas + ' yaş' : ''}</small>` : '') : ''),
-      sr2('Kuruluş', t.kur || ''), stadVar ? '' : sr2('Stadyum', v.n ? E(v.n) + (v.kap ? ` <small>${Number(v.kap).toLocaleString('tr-TR')} kişi</small>` : '') : ''), stadVar ? '' : sr2('Şehir', v.sh ? E(v.sh) : '')].join('');
+      sr2('Kuruluş', t.kur || ''), stadVar ? '' : sr2('Stadyum', v.n ? E(v.n) + (v.kap ? ` <small>${Number(v.kap).toLocaleString(typeof LANG!=='undefined'&&LANG==='en'?LOCALE:'tr-TR')} kişi</small>` : '') : ''), stadVar ? '' : sr2('Şehir', v.sh ? E(v.sh) : '')].join('');
     if (s) out.push(card('kmtbil', `<h3 class="kmb">Kulüp</h3>${s}${APIKAY}`));
     const tr = (t.tr || []).filter(r => r[2] >= '2026-06-01');
     if (tr.length) {

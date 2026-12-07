@@ -167,7 +167,7 @@
     if (GISP) return GISP;
     GISP = new Promise(function (ok, no) {
       if (window.google && google.accounts && google.accounts.id) return ok();
-      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client' + (document.documentElement.lang === 'en' ? '?hl=en' : '?hl=tr'); sc.async = true;
       sc.onload = function () { ok(); }; sc.onerror = function () { GISP = null; no(); };
       document.head.appendChild(sc);
       setTimeout(function () { no(); }, 6000);
