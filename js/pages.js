@@ -2804,7 +2804,7 @@
     const tablo = g => {
       const rows = k.gr[g].map((x, i) => {
         const num = typeof x === 'number', ad = num ? milliAdI(x) : x, ben = num ? x === v.id : !!qf;
-        return `<tr class="${ben ? 'hl' : ''}"><td>${i + 1}</td>${num ? `<td class="tk" data-tm="${E(ad)}">${bd(ad)}<span>${E(ad)}</span></td>` : `<td class="tk"><span class="kmmut">${E(ad)}</span></td>`}<td>0</td><td>0</td><td>0</td><td>0</td><td>0-0</td><td>0</td><td><b>0</b></td></tr>`;
+        return `<tr class="${ben ? 'hl' : ''}"><td>${i + 1}</td>${num ? `<td class="tk" data-tm="${E(ad)}">${bd(ad)}<span>${E(ad)}</span></td>` : `<td class="tk"><span class="kmtg-yer">${E(ad)}</span></td>`}<td>0</td><td>0</td><td>0</td><td>0</td><td>0-0</td><td>0</td><td><b>0</b></td></tr>`;
       }).join('');
       const yol = qf ? `<p class="kmkay">${E(n)}, Uluslar Ligi çeyrek finali sonucuna göre bu gruba ${/galibi/.test(k.gr[g][0]) ? 'kazanırsa' : 'kaybederse'} girer.</p>` : '';
       return card('kmtablo', `<h3 class="kmb">${ligLg('EUROQ', 'orta')}Euro 2028 Elemeleri <small class="kmmut">${E(g)} Grubu</small></h3><table><thead><tr><th>#</th><th class="tk">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>+/-</th><th>AV</th><th>PUAN</th></tr></thead><tbody>${rows}</tbody></table>${yol}<p class="kmkay">Kura: UEFA, 6 Aralık 2026. Grup maçları 26 Mart 2027'de başlar, Kasım 2027'de biter; play-off Mart 2028. Fikstür ve puan durumu açıklanınca otomatik eklenir.</p>`);
@@ -2827,7 +2827,8 @@
   function milliGecmis(n, v) {
     const g = milliG(v); if (!g || !Array.isArray(g.ht) || !g.ht.length) return '';
     const DUR = { PST: 'Ertelendi', CANC: 'İptal', ABD: 'Yarıda kaldı', AWD: 'Hükmen', WO: 'Hükmen', NS: '–', TBD: '–' };
-    const mac = x => { const sk = x[4] != null && x[5] != null; return `<div class="kmlf kmtg-l"><span class="b">${E(x[2])}${bd(x[2])}</span><em>${sk ? `${x[4]} - ${x[5]}` : E(DUR[x[6]] || x[6] || '–')}<small>${E(new Date(x[1]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }))}${turAd(x[7]) ? ' · ' + E(turAd(x[7])) : ''}</small></em><span>${bd(x[3])}${E(x[3])}</span></div>`; };
+    const tr2 = t => turAd(String(t || '').replace(/^Qualifying Round - /i, 'Group Stage - ').replace(/^Group ([A-Z]) - (d+)$/i, 'Group Stage - $2'));
+    const mac = x => { const sk = x[4] != null && x[5] != null; return `<div class="kmlf kmtg-l"><span class="b">${E(x[2])}${bd(x[2])}</span><em>${sk ? `${x[4]} - ${x[5]}` : E(DUR[x[6]] || x[6] || '–')}<small>${E(new Date(x[1]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }))}</small>${tr2(x[7]) ? `<small>${E(tr2(x[7]))}</small>` : ''}</em><span>${bd(x[3])}${E(x[3])}</span></div>`; };
     const sat = h => `<details class="kmtg"><summary><span class="kmtg-a">${h.c !== 'FRI' ? ligLg(h.c, 'kucuk') : ''}${E(milliTurnuva(h))}</span><span class="kmtg-s">${milliSonuc(h)}</span><span>${h.w}-${h.d}-${h.l}</span><span>${h.f}:${h.a}</span>${h.p != null ? `<b>${h.p} P</b>` : '<b></b>'}</summary><div class="kmtg-m">${h.m.slice().reverse().map(mac).join('')}</div></details>`;
     const L = g.ht.filter(h => h.c !== 'FRI'), F = g.ht.filter(h => h.c === 'FRI');
     return card('kmgecmis kmtgk', `<h3 class="kmb">Turnuva geçmişi <small>Euro, Dünya Kupası, elemeler, Uluslar Ligi</small></h3>
@@ -2844,7 +2845,7 @@
       ${sr2('Maç', o.n)}${sr2('G / B / M', `${o.w} / ${o.d} / ${o.l}`)}${sr2('Atılan / Yenilen', `${o.f} / ${o.a}`)}${sr2('Maç başı gol / yenilen', `${f2(o.f / o.n)} / ${f2(o.a / o.n)}`)}
       ${sr2('Gol yemeden biten', o.cs + ' maç')}${sr2('Gol atamadığı', o.fts + ' maç')}
       ${sr2('Dizilişler', (g.diz || []).slice(0, 3).map(x => `${E(x[0])} <small>(${x[1]})</small>`).join(', '))}
-      ${bar ? `<h4 class="kmdkh">Gol dakikaları <small class="kmmut">${d.n} maç</small></h4>${bar}` : ''}${APIKAY}`);
+      ${bar ? `<h4 class="kmdkh">Gol dakikaları <small>${d.n} maç</small></h4>${bar}` : ''}${APIKAY}`);
   }
   // sonraki milli mac (uygulama takviminde yoksa API listesinden)
   function milliSonraki(n) {

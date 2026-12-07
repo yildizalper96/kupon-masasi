@@ -42,6 +42,8 @@ run(node, ['tools/model-guc.mjs']);
 run(node, ['tools/ek-form.mjs']);
 // takim basina tum maclar dizini (takim sayfasi gecmis sezonlar + karsilasmalar; istek yok)
 if (mode === 'full') run(node, ['tools/team-index.mjs']);
+// milli takim turnuva gecmisi, gol dakikalari, Euro 2028 kurasi (data/api/milli/g; istek yok; m-*.json yalniz yerelde)
+if (mode === 'full') run(node, ['tools/milli-gecmis.mjs']);
 // oyuncu mac mac kaydi (data/api/oyuncu/<takimId>.json; oyuncu sayfasi tablo + sezon kartlari; istek yok). Her calismada: son maclar details.json'dan girer
 run(node, ['tools/player-matches.mjs']);
 // oyuncu istatistik listesi yalnizca API-Football'dan (data/players/api.json; kadro tablolari + oyuncu sayfasi; istek yok)
