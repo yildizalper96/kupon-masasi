@@ -1991,7 +1991,7 @@
   function aramaOyuncu() {
     const q = String(Q || '').trim(); if (q.length < 3 || (QX && Q === QX) || String(QX || '').startsWith('@p:')) return;
     const l = oyuncuArama(q), app = document.getElementById('app'); if (!app) return;
-    const eski = [...app.querySelectorAll('.box')].find(b => { const h = b.querySelector('h3'); return h && h.textContent.trim() === 'Oyuncular'; });
+    const eski = [...app.querySelectorAll('.box')].find(b => { const h = b.querySelector('h3'); return h && (b.classList.contains('kmoyara') || h.textContent.trim() === 'Oyuncular'); });
     if (!l.length) return;
     const h = '<div class="box kmoyara"><h3>Oyuncular</h3><div class="chips wrap">' + l.map(e => '<button ' + (e.ps ? 'data-pl="' + E(e.key) + '"' : 'data-pn="' + E(e.team + '|' + e.ad) + '"') + '>' + E(e.n) + ' · ' + E(e.team) + (e.milli && e.milli !== e.team ? ' · ' + E(e.milli) : '') + '</button>').join('') + '</div></div>';
     if (eski) eski.outerHTML = h; else app.insertAdjacentHTML('beforeend', h);

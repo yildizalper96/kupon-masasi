@@ -179,7 +179,9 @@
     let ad2kod = {}; try { Object.keys(LN).forEach(c => { const n = LN[c].split(' – ').pop(); if (n) ad2kod[n] = c; }); } catch (e) { return; }
     app.querySelectorAll(':scope > .box > .lg2').forEach(h => {
       if (h.dataset.dzb) return; h.dataset.dzb = '1';
-      const c = ad2kod[kartAd(h.parentElement)], rz = h.querySelector(':scope > .bd');
+      // 8 Ara 2026: once lig kodu (data-kmgolig); ad Ingilizceye cevrilince ada gore arama bos donuyordu
+      const kd = (h.querySelector('[data-kmgolig]') || {}).dataset, ad = kartAd(h.parentElement);
+      const c = (kd && kd.kmgolig && LN[kd.kmgolig] ? kd.kmgolig : '') || ad2kod[ad] || ad2kod[Object.keys(ad2kod).find(n => typeof I18N !== 'undefined' && I18N.tx(n) === ad) || ''], rz = h.querySelector(':scope > .bd');
       if (!c || !rz || !(BAYRAK[ULKE[c]] || (window.kmLigId && window.kmLigId(c)))) return;
       rz.insertAdjacentHTML('beforebegin', bayrak(c).replace('class="dzbay"', 'class="dzbay dzlgb"')); rz.remove();
     });
