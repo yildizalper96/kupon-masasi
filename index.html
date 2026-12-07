@@ -60,7 +60,24 @@ document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){Pr
 <script src="js/config.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/data-shim.js"></script>
-<script>/* Yalniz Turkce (app.js KM_SADECE_TR=true): 557 KB ceviri dosyasi yuklenmez. Diller acilinca bu satir yerine js/i18n-keys.js betigini yukle. */var I18N_KEYS=[],I18N_T={};</script>
+<script>/* Dil (7 Ara 2026): Turkce / English. Oncelik: kullanicinin secimi (km_lang; giris/cikista korunur, hesapta prefs.dil) >
+ konum: IP ulkesi (km_ulke, config KM_GEO_URL varsa) ya da cihaz saat dilimi; Turkiye ve Kibris Turkce, dunyanin geri kalani Ingilizce.
+ Ingilizce ceviri dosyasi yalniz Ingilizce icin yuklenir (Turkce acilis hizli kalir). */
+window.KMDIL=(function(){
+ var TRZ=['Europe/Istanbul','Asia/Istanbul','Europe/Nicosia','Asia/Nicosia','Asia/Famagusta'];
+ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+ function oto(){var u=ls('km_ulke');if(u&&/^[A-Z]{2}$/.test(u))return u=='TR'||u=='CY'?'tr':'en';var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return TRZ.indexOf(z)>=0?'tr':'en'}
+ function secili(){var s=ls('km_lang');return s=='tr'||s=='en'?s:''}
+ function dil(){return secili()||oto()}
+ var bekle=[];function yukle(l,cb){if(l!='en'||(window.I18N_T&&I18N_T.en&&I18N_T.en.length)){cb();return}bekle.push(cb);if(bekle.length>1)return;var e=document.createElement('script');e.src='js/i18n-en.js';e.onload=e.onerror=function(){var b=bekle;bekle=[];b.forEach(function(f){f()})};document.head.appendChild(e)}
+ function uygula(l){yukle(l,function(){if(typeof I18N==='undefined')return;if(typeof LANG!=='undefined'&&LANG===l)return;I18N.set(l);try{refresh()}catch(e){}try{render()}catch(e){}try{window.dispatchEvent(new Event('kmdil'))}catch(e){}})}
+ function sec(l,hesaptan){ls('km_lang',l?l:null);uygula(dil());if(!hesaptan)try{window.dispatchEvent(new Event('kmdil-sec'))}catch(e){}}
+ function ipBak(){var u=window.KM_GEO_URL;if(!u||ls('km_ulke'))return;fetch(u,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){var c=String(j&&j.c||'').toUpperCase();if(!/^[A-Z]{2}$/.test(c))return;ls('km_ulke',c);if(!secili())uygula(oto())}).catch(function(){})}
+ window.addEventListener('load',function(){setTimeout(ipBak,1500)});
+ return {oto:oto,dil:dil,sec:sec,secili:secili,uygula:uygula};
+})();
+var I18N_KEYS=[],I18N_T={};
+if(KMDIL.dil()=='en')document.write('<script src="js/i18n-en.js"><'+'/script>');</script>
 <script src="js/app.js"></script>
 <script src="js/fixtures-api.js"></script>
 <script src="js/tm-data.js"></script>

@@ -10,7 +10,7 @@
 // Kullanım: build-site.mjs çağırır; tek başına: node tools/seo-pages.mjs [cikis-klasoru]
 import fs from 'node:fs';
 import path from 'node:path';
-import { GIZLILIK, KOSULLAR } from './yasal-sayfalar.mjs';
+import { GIZLILIK, KOSULLAR, PRIVACY, TERMS } from './yasal-sayfalar.mjs';
 
 const SITE = 'https://simuleto.com';
 const root = path.resolve(import.meta.dirname, '..');
@@ -37,17 +37,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 ul{padding-left:18px;margin:6px 0}.not{font-size:12.5px;color:var(--sol)}.lst a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--cizgi);text-decoration:none;color:var(--yazi)}.lst small{color:var(--sol);white-space:nowrap}
 footer{font-size:12.5px;color:var(--sol);padding:16px 0 30px}`;
 
-const sayfa = ({ title, desc, url, body, ld }) => `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const sayfa = ({ title, desc, url, body, ld, lang }) => `<!doctype html>
+<html lang="${lang || 'tr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Simuleto"><meta property="og:title" content="${E(title)}">
 <meta property="og:description" content="${E(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/icons/og-image.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/icons/icon-192.png">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}</style></head><body><main>
-<header><a class="l" href="/">Simuleto</a><a href="/mac/">Maç analizleri</a></header>
+${lang === 'en' ? '<header><a class="l" href="/">Simuleto</a></header>' : '<header><a class="l" href="/">Simuleto</a><a href="/mac/">Maç analizleri</a></header>'}
 ${body}
-<footer>Simuleto bir analiz ve kupon simülatörüdür, bahis yaptırmaz. Olasılıklar istatistiksel tahmindir; bahis tavsiyesi değildir, hiçbir bahis risksiz değildir. 18 yaş altı için değildir.<br><a href="/gizlilik/">Gizlilik</a> · <a href="/kosullar/">Kullanım Koşulları</a> · <a href="mailto:support@simuleto.com">İletişim</a></footer>
+${lang === 'en' ? '<footer>Simuleto is an analysis and bet slip simulator; it does not take bets. Probabilities are statistical estimates, not betting advice; no bet is risk-free. Not for under-18s.<br><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms of Use</a> · <a href="mailto:support@simuleto.com">Contact</a></footer>' : `<footer>Simuleto bir analiz ve kupon simülatörüdür, bahis yaptırmaz. Olasılıklar istatistiksel tahmindir; bahis tavsiyesi değildir, hiçbir bahis risksiz değildir. 18 yaş altı için değildir.<br><a href="/gizlilik/">Gizlilik</a> · <a href="/kosullar/">Kullanım Koşulları</a> · <a href="mailto:support@simuleto.com">İletişim</a></footer>`}
 </main><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "71c755ce81504619899c79ab48fd8dd3"}'></script></body></html>`;
 
 const ARSIV = 'data/fixtures/seo-arsiv.json', GUN_TUT = 150;
@@ -185,10 +185,10 @@ ${gec.length ? `<div class="kart lst"><h2>Son 7 günün sonuçları</h2>${gec.ma
   }));
 
   // yasal sayfalar (tools/yasal-sayfalar.mjs)
-  for (const y of [GIZLILIK, KOSULLAR]) { const d = path.join(out, y.yol); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), sayfa({ title: y.title, desc: y.desc, url: `${SITE}/${y.yol}/`, body: y.body() })); }
+  for (const y of [GIZLILIK, KOSULLAR, PRIVACY, TERMS]) { const d = path.join(out, y.yol); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), sayfa({ title: y.title, desc: y.desc, url: `${SITE}/${y.yol}/`, body: y.body(), lang: y.lang })); }
 
   const bugun = new Date().toISOString().slice(0, 10);
-  const urls = [[`${SITE}/`, bugun], [`${SITE}/mac/`, bugun], ...ligUrl.map(l => [`${SITE}/lig/${l.s}/`, bugun]), [`${SITE}/gizlilik/`, bugun], [`${SITE}/kosullar/`, bugun],
+  const urls = [[`${SITE}/`, bugun], [`${SITE}/mac/`, bugun], ...ligUrl.map(l => [`${SITE}/lig/${l.s}/`, bugun]), [`${SITE}/gizlilik/`, bugun], [`${SITE}/kosullar/`, bugun], [`${SITE}/privacy/`, bugun], [`${SITE}/terms/`, bugun],
     ...liste.map(x => [`${SITE}/mac/${x.s}/`, (x.bitti ? new Date(x.t.getTime() + 3 * 3600e3) : new Date()).toISOString().slice(0, 10)])];
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

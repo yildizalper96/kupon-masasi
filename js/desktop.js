@@ -120,7 +120,7 @@
     if (!l.length || sag.querySelector('.dzhaber')) return;
     l.sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
     const tarih = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}.${m[2]}` : esc(d || ''); };
-    sag.insertAdjacentHTML('beforeend', `<section class="dzk dzhaber"><h3>Takım notları</h3>${l.slice(0, 4).map(x => `<div class="dzhb"><div class="dzhb-u"><b data-tm="${esc(x.tm)}">${esc(x.tm)}</b><small>${tarih(x.d)}</small></div><p>${esc(String(x.x || '').slice(0, 220))}${String(x.x || '').length > 220 ? '…' : ''}</p><small>Kaynak: ${esc((window.KMKAY || String)(x.src || ''))}</small></div>`).join('')}</section>`);
+    sag.insertAdjacentHTML('beforeend', `<section class="dzk dzhaber"><h3>Takım notları</h3>${l.slice(0, 4).map(x => `<div class="dzhb"><div class="dzhb-u"><b data-tm="${esc(x.tm)}">${esc(x.tm)}</b><small>${tarih(x.d)}</small></div><p${window.KMNT ? KMNT(x) : ''}>${esc(String((window.KMNX ? KMNX(x) : x.x) || '').slice(0, 220))}${String((window.KMNX ? KMNX(x) : x.x) || '').length > 220 ? '…' : ''}</p><small>Kaynak: ${esc((window.KMKAY || String)(x.src || ''))}</small></div>`).join('')}</section>`);
   }
   // genislik telefona dusunce tasinan kutular uygulamaya geri doner (bir sonraki cizimde zaten oraya gelir)
   MQ.addEventListener('change', () => { if (!MQ.matches) { [...sag.children].forEach(k => app.appendChild(k)); sag.innerHTML = ''; } else sagCiz(); });
@@ -403,7 +403,7 @@
       });
       // sigmiyorsa (kesilmis/tasmis) yaygin kisaltma
       // once tum olcumler, sonra yazimlar (her dugumde yaz-oku zorunlu yerlesim hesabi yapip donduruyordu)
-      if (tek.length) setTimeout(() => { const kis = tek.filter(n => { const e = n.parentElement; if (!e || !e.isConnected || e.childNodes.length !== 1) return false; return e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1; }); kis.forEach(n => { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), dar.get(n.nodeValue.trim())); }); });
+      if (tek.length) setTimeout(() => { const kis = tek.filter(n => { const e = n.parentElement; if (!e || !e.isConnected || e.childNodes.length !== 1 || !dar.has(n.nodeValue.trim())) return false; return e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1; }); kis.forEach(n => { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), dar.get(n.nodeValue.trim())); }); });
     };
     const ekle = n => { bek.push(n); if (!zam) { zam = 1; queueMicrotask(isle); } };
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 || n.nodeType === 3) ekle(n); }))).observe(document.body, { childList: true, subtree: true });

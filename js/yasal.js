@@ -36,7 +36,8 @@
     if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var y = a.getAttribute('href').replace(/^https:\/\/simuleto\.com/, '');
-    if (y !== '/kosullar/' && y !== '/gizlilik/') return;
+    if (y !== '/kosullar/' && y !== '/gizlilik/' && y !== '/terms/' && y !== '/privacy/') return;
+    if (document.documentElement.lang === 'en') y = { '/kosullar/': '/terms/', '/gizlilik/': '/privacy/' }[y] || y; else y = { '/terms/': '/kosullar/', '/privacy/': '/gizlilik/' }[y] || y;
     e.preventDefault();
     ac(y, a);
   }, true);

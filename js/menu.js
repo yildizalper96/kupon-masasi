@@ -1,4 +1,4 @@
-// Sag ust menu (FotMob gibi): cizgi (hamburger) dugmesi -> acilir panel: Profil, Simulator, Gecmis, Tema (acik/koyu), Dil (Turkce; English gorunur ama secilemez).
+// Sag ust menu (FotMob gibi): cizgi (hamburger) dugmesi -> acilir panel: Profil, Simulator, Gecmis, Tema (acik/koyu), Dil (Turkce / English; herkes secebilir, giris yapmis kullanicida hesaba da yazilir).
 // Tema ve takip edilen ligler hesaba bagli (bulutta data/users/<id>/prefs). Cikis yapinca klasik gorunum: koyu tema, takip karti yok.
 (function () {
   var root = document.documentElement;
@@ -20,8 +20,10 @@
   function prefYaz() {
     var id = uid(); if (!id) return;
     ls('km_tema', tema); ls('km_ligtakip', JSON.stringify(ligler));
-    db().then(function (d) { if (d) d.doc('data/users/' + id + '/prefs').set({ tema: tema, ligler: ligler }).catch(function () { }); });
+    db().then(function (d) { if (d) d.doc('data/users/' + id + '/prefs').set(dilEk({ tema: tema, ligler: ligler })).catch(function () { }); });
   }
+  function dilEk(o) { try { var l = window.KMDIL && KMDIL.secili(); if (l) o.dil = l; } catch (e) { } return o; }
+  window.addEventListener('kmdil-sec', prefYaz);
   function temaSec(t) { tema = t; temaUygula(t); prefYaz(); }
   window.kmTemaSec = temaSec;
   function cikisDurumu() { ls('km_tema', null); ls('km_ligtakip', null); tema = 'dark'; ligler = []; temaUygula('dark'); solYenile(); }
@@ -51,6 +53,8 @@
         var v = (s && s.exists && s.data()) || {};
         if (v.tema === 'light' || v.tema === 'dark') tema = v.tema;
         if (Array.isArray(v.ligler)) ligler = v.ligler.filter(function (x) { return typeof x === 'string'; });
+        // hesapta kayitli dil cihaza gelir (cikista da cihazda kalir)
+        if ((v.dil === 'tr' || v.dil === 'en') && window.KMDIL && KMDIL.secili() !== v.dil) KMDIL.sec(v.dil, true);
         temaUygula(tema); prefYaz(); solYenile();
       }).catch(function () { });
     });
@@ -79,7 +83,7 @@
       '<button type="button" data-kmtema="light" aria-label="Açık tema">' + IC.sun + '<em>Açık</em></button>' +
       '<button type="button" data-kmtema="dark" aria-label="Koyu tema">' + IC.moon + '<em>Koyu</em></button>' +
     '</span>';
-  var DIL = '<span class="kmp-dils"><button type="button" class="on" aria-pressed="true">Türkçe</button><button type="button" disabled aria-disabled="true" title="Yakında">English</button></span>';
+  function DIL() { var l = (typeof LANG !== 'undefined' && LANG) || 'tr'; return '<span class="kmp-dils">' + [['tr', 'Türkçe'], ['en', 'English']].map(function (x) { return '<button type="button" data-kmdil="' + x[0] + '" lang="' + x[0] + '" translate="no" class="' + (l === x[0] ? 'on' : '') + '" aria-pressed="' + (l === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span>'; }
   var NOT = '<div class="kmv-not">Simuleto bir simülatördür, bahis yaptırmaz. Hiçbir bahis risksiz değildir. 18 yaş altı için değildir.<span class="kmv-yasal"><a href="/gizlilik/" target="_blank" rel="noopener">Gizlilik</a> · <a href="/kosullar/" target="_blank" rel="noopener">Kullanım Koşulları</a> · <a href="mailto:support@simuleto.com">İletişim</a></span></div>';
   function satir(git, ic, ad, alt) { return '<button type="button" class="kmv-r" data-kmgit="' + git + '"><i>' + ic + '</i><span><b>' + ad + '</b>' + (alt ? '<small>' + alt + '</small>' : '') + '</span>' + IC.ok + '</button>'; }
   function basHarf(u) { var p = String(u.name || '').trim().split(/\s+/).filter(Boolean); if (!p.length) p = [String(u.email || 'Ü')]; var h = p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : ''); return h.toLocaleUpperCase('tr'); }
@@ -90,7 +94,7 @@
       '<div class="kmv-h">Sayfalar</div><div class="kmv-grp">' + satir('c', IC.c, 'Simülatör') + satir('g', IC.g, 'Tahmin geçmişi') + '</div>' +
       '<div class="kmv-h">Görünüm</div><div class="kmv-grp">' +
         '<div class="kmp-sat"><b>Tema</b>' + TEMA + '</div>' +
-        '<div class="kmp-sat kmp-dil"><b>' + IC.globe + 'Dil</b>' + DIL + '</div>' +
+        '<div class="kmp-sat kmp-dil"><b>' + IC.globe + 'Dil</b>' + DIL() + '</div>' +
       '</div>' + NOT;
   }
   ciz();
@@ -114,6 +118,7 @@
   panel.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t || t.disabled) return;
     if (t.dataset.kmtema) { temaSec(t.dataset.kmtema); try { KMHap(); } catch (x) { } return; }
+    if (t.dataset.kmdil) { try { KMHap(); } catch (x) { } kapa(); if (window.KMDIL) KMDIL.sec(t.dataset.kmdil); return; }
     if (t.dataset.kmgit) { kapa(); var n = document.querySelector('nav button[data-t="' + t.dataset.kmgit + '"]'); if (n) n.click(); }
   });
   document.addEventListener('click', function (e) { if (acik() && !panel.contains(e.target)) kapa(); });

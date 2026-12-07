@@ -1138,13 +1138,13 @@
     const yz = (x, y) => (y > 0 ? `${x}/${y}` : '0');
     const def = p => (+p.tk || 0) + (+p.int || 0) + (+p.bl || 0);
     const SEK = px.tam ? {
-      onem: ['Önemli istatistik', [['r', 'Puan'], ['min', 'Oyun süresi'], ['g', 'Goller'], ['a', 'Asistler'], ['sh', 'Şut'], ['kp', 'Kilit pas'], ['def', 'Defansif hamleler', def]]],
+      onem: ['Önemli istatistik', [['r', 'Puan⁠'], ['min', 'Oyun süresi'], ['g', 'Goller'], ['a', 'Asistler'], ['sh', 'Şut'], ['kp', 'Kilit pas'], ['def', 'Defansif hamleler', def]]],
       hucum: ['Hücum', [['g', 'Goller'], ['sh', 'Şut'], ['sot', 'İsabetli şut'], ['drs', 'Başarılı çalım', p => p.drs, p => yz(p.drs || 0, p.dra || 0)], ['fd', 'Kazanılan faul'], ['off', 'Ofsayt'], ['pw', 'Kazanılan penaltı']]],
       pas: ['Pas', [['ps', 'Pas'], ['pa', 'İsabetli pas', p => p.pa, p => p.ps ? `${p.pa || 0} (%${Math.round((p.pa || 0) / p.ps * 100)})` : '0'], ['kp', 'Kilit pas'], ['a', 'Asistler']]],
       savunma: ['Savunma', [['tk', 'Top çalma'], ['int', 'Top kapma'], ['bl', 'Blok'], ['dp', 'Çalımlanma'], ['fc', 'Yapılan faul'], ['pc', 'Penaltıya sebep']]],
       mucadele: ['Mücadele', [['dw', 'Kazanılan ikili', p => p.dw, p => yz(p.dw || 0, p.du || 0)], ['du', 'İkili mücadele'], ['drs', 'Başarılı çalım'], ['fd', 'Kazanılan faul'], ['fc', 'Yapılan faul']]],
       kaleci: ['Kaleci', [['sv', 'Kurtarış'], ['gc', 'Yenen gol'], ['psv', 'Kurtarılan penaltı'], ['min', 'Oyun süresi']]],
-    } : { onem: ['Önemli istatistik', [['r', 'Puan'], ['min', 'Oyun süresi'], ['g', 'Goller'], ['a', 'Asistler'], ['y', 'Sarı kart']]] };
+    } : { onem: ['Önemli istatistik', [['r', 'Puan⁠'], ['min', 'Oyun süresi'], ['g', 'Goller'], ['a', 'Asistler'], ['y', 'Sarı kart']]] };
     if (!SEK[OIS]) OIS = 'onem';
     let liste = sat; if (OIS === 'kaleci') liste = sat.filter(p => p.pos === 'G');
     const kol = SEK[OIS][1], k = kol.find(c => c[0] === OSS.k) || kol[0], kd = k[2] || (p => p[k[0]]);
@@ -1155,7 +1155,7 @@
     // telefon: FotMob gibi kategori basina ilk 3 oyuncu kartlari; tam tablo "Tümünü gör" altinda
     let ust3 = '';
     if (DAR.matches) {
-      const KAT = [['Puan', p => p.r, v => (+v).toFixed(1).replace('.', ',')], ['Gol', p => p.g], ['Asist', p => p.a], ['Toplam şut', p => p.sh], ['İsabetli pas', p => p.pa], ['Kilit pas', p => p.kp], ['Başarılı çalım', p => p.drs], ['Top çalma', p => p.tk], ['Kaleci kurtarışı', p => p.sv]];
+      const KAT = [['Puan⁠', p => p.r, v => (+v).toFixed(1).replace('.', ',')], ['Gol', p => p.g], ['Asist', p => p.a], ['Toplam şut', p => p.sh], ['İsabetli pas', p => p.pa], ['Kilit pas', p => p.kp], ['Başarılı çalım', p => p.drs], ['Top çalma', p => p.tk], ['Kaleci kurtarışı', p => p.sv]];
       ust3 = KAT.map(([ad, f, fmt]) => {
         const l = sat.filter(p => +f(p) > 0).sort((x, y) => +f(y) - +f(x)).slice(0, 3);
         if (!l.length) return '';
@@ -2489,7 +2489,7 @@
     if (!l.length) return '';
     l.sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
     const tarih = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${m[3]}.${m[2]}` : E(d || ''); };
-    return `<section class="kmc dzhaber kmnot"><h3>${E(baslik || 'Takım notları')}</h3>${l.slice(0, 6).map(x => `<div class="dzhb"><div class="dzhb-u"><b data-tm="${E(x.tm)}">${bd(x.tm)}<span>${E(x.tm)}</span></b><small>${tarih(x.d)}</small></div><p>${E(x.x)}</p><small>Kaynak: ${E(KY(x.src))}</small></div>`).join('')}</section>`;
+    return `<section class="kmc dzhaber kmnot"><h3>${E(baslik || 'Takım notları')}</h3>${l.slice(0, 6).map(x => `<div class="dzhb"><div class="dzhb-u"><b data-tm="${E(x.tm)}">${bd(x.tm)}<span>${E(x.tm)}</span></b><small>${tarih(x.d)}</small></div><p${window.KMNT ? KMNT(x) : ''}>${E(window.KMNX ? KMNX(x) : x.x)}</p><small>Kaynak: ${E(KY(x.src))}</small></div>`).join('')}</section>`;
   }
   function ligTakimlari(c) { const s = new Set(Object.keys(TM).filter(n => TM[n].l === c)); R.forEach(m => { if (m.c === c) { s.add(m.h); s.add(m.a); } }); return s; }
   let LFX = { c: '', i: -1 };
@@ -2942,7 +2942,7 @@
   // API ulke adi (Ingilizce) -> Turkce (Intl ile; ISO disi adlar elle)
   let ULKM = null;
   const ulkeTr = ad => {
-    const s = String(ad || '').trim(); if (!s) return s;
+    const s = String(ad || '').trim(); if (!s || document.documentElement.lang === 'en') return s;
     if (!ULKM) {
       ULKM = { England: 'İngiltere', Scotland: 'İskoçya', Wales: 'Galler', 'Northern Ireland': 'Kuzey İrlanda', Kosovo: 'Kosova', Turkey: 'Türkiye', 'Türkiye': 'Türkiye' };
       try {

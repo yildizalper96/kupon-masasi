@@ -6,7 +6,11 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(tetikle(env).then(s => console.log(s)));
   },
-  async fetch() {
+  async fetch(request) {
+    // /ulke (7 Ara 2026): ziyaretcinin IP ulkesi (Cloudflare request.cf.country), sitenin varsayilan dili icin. IP saklanmaz.
+    if (new URL(request.url).pathname === '/ulke') {
+      return new Response(JSON.stringify({ c: (request.cf && request.cf.country) || '' }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    }
     return new Response('simuleto-tetik: zamanlayici 5 dk', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
 };

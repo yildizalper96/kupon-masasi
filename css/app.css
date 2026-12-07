@@ -1483,6 +1483,7 @@ body #kpt,body #kpt.ok,body #kpt.info{background:var(--sf);color:var(--ink);bord
   #app>.kmyap:not(.kmyapt) .kmsek button.on{font-weight:700!important}
   @media (max-width:370px){#app>.kmyap:not(.kmyapt) .kmsek{padding:0 8px!important}#app>.kmyap:not(.kmyapt) .kmsek button{font-size:13px!important}}
   @media (max-width:340px){#app>.kmyap:not(.kmyapt) .kmsek{padding:0 6px!important}#app>.kmyap:not(.kmyapt) .kmsek button{font-size:12px!important;letter-spacing:-.02em}}
+  html[lang=en] #app>.kmyap:not(.kmyapt) .kmsek{gap:16px!important;justify-content:flex-start}
   /* olaylar: ev solda (dakika, ikon, yazi), deplasman sagda (yazi, ikon, dakika) */
   .kmetk .kmetw{padding:2px 0 8px!important}
   .kmet{display:flex!important;align-items:center;gap:12px!important;padding:11px 16px!important;margin:0!important}
