@@ -1582,8 +1582,9 @@ body #kpt,body #kpt.ok,body #kpt.info{background:var(--sf);color:var(--ink);bord
   .kmdvs button.on{background:var(--sf);color:var(--brand)}
   .kmotw{overflow-x:auto}
   /* kadro: dikey saha (ev ustte, deplasman altta), yedekler iki sutun */
-  .kmkadro .kmkb{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px!important;background:var(--sf2);flex-wrap:nowrap}
-  .kmkadro .kmkb h3{display:none}
+  .kmkadro .kmkb{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px!important;background:var(--sf2);flex-wrap:wrap;row-gap:6px}
+  .kmkadro .kmkb h3{display:block;order:-1;flex:0 0 100%;margin:0;text-align:center;font:700 13px var(--f);color:var(--ink);letter-spacing:.01em}
+  .kmkadro .kmkb h3 small{font-weight:500;color:var(--mut)}
   .kmkadro .kmkb>div{display:flex!important;align-items:center;gap:8px;min-width:0;font:600 14px var(--f)}
   .kmkadro .kmkb>div b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kmkadro .kmkb>div span{color:var(--mut);font-weight:500}
