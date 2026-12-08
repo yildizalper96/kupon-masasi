@@ -255,8 +255,8 @@ for (const m of cand) {
   }
 
   // ilk 11 + yedekler (kullanici istegi 14 Kas): baslamasina 75 dk kala (Avrupa kulup maclari CL/EL/ECL/USC icin 90 dk kala) ile baslamasindan 15 dk sonrasi
-  // kadro henuz aciklanmadiysa en az 6 dk arayla yeniden dene (sik tetiklemede bos istek yenmesin)
-  if (!e.luOk && canSpendLineup() && ko < now + (EURO.has(m.c) ? 90 : 75) * 60e3 && ko > now - 15 * 60e3 && age(e.luTryAt) > 6 * 60e3) {
+  // kadro henuz aciklanmadiysa en az 3 dk arayla (8 Ara 2026: 6 dk her bulut turunda denemeyi engelliyordu) yeniden dene (sik tetiklemede bos istek yenmesin)
+  if (!e.luOk && canSpendLineup() && ko < now + (EURO.has(m.c) ? 90 : 75) * 60e3 && ko > now - 15 * 60e3 && age(e.luTryAt) > 3 * 60e3) {
     e.luTryAt = new Date().toISOString();
     try {
       const j = await api('/fixtures/lineups?fixture=' + m.id);
