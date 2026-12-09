@@ -38,7 +38,7 @@
     d.m.forEach(function (m) {
       if (!izlenir(m)) return;
       var sc = m.sc || [null, null]; yeni[m.id] = [m.st, sc[0], sc[1]];
-      var o = snap && snap[m.id]; if (ilk || !o) return;
+      var o = snap && snap[m.id]; if (ilk || !o || sessiz(m)) return;
       var skor = (sc[0] == null ? '-' : sc[0]) + ' - ' + (sc[1] == null ? '-' : sc[1]);
       var b = { id: m.id, c: m.c, h: m.h, a: m.a, skor: skor };
       if (o[0] === 'NS' && CANLI[m.st]) { b.tip = 'basla'; b.baslik = 'Maç başladı'; ekle(b); n++; }
@@ -54,25 +54,32 @@
   }
 
   // ---- kupon takibi (26 Kas 2026): kayitli simulasyon kuponlarinda bir secim tutunca, kupon tamamen tutunca ve kupon tutmayinca
-  var K_KSNAP = 'km_bld_ksnap';
+  var K_KSNAP = 'km_bld_ksnap', yatik = {}, aktif = {};
+  // mac yalnizca yatan kuponlarda varsa (aktif kuponda yoksa) sessiz
+  function sessiz(m) { var k = [m.c, m.h, m.a].join('|'); return !!yatik[k] && !aktif[k]; }
   function kupTara() {
+    yatik = {}; aktif = {};
     var L; try { L = (typeof KPS !== 'undefined' && Array.isArray(KPS)) ? KPS : null; } catch (e) { L = null; } if (!L) return 0;
     var snap = jget(K_KSNAP, null), ilk = !snap, yeni = {}, n = 0;
     L.forEach(function (s) {
       if (!s || s.id == null || !Array.isArray(s.legs) || !s.legs.length) return;
       var o = (snap && snap[s.id]) || null, ad = s.name || 'Tahmin kartı';
-      var leg = s.legs.map(function (l, i) {
+      var mler = [], leg = s.legs.map(function (l, i) {
         var eski = o && o.l ? o.l[i] : null, st = 'wait', m = null;
         try { m = kmatch(l); st = m ? pso(m, { k: l.k }) : 'wait'; } catch (e) {}
         if (st !== 'hit' && st !== 'miss') st = (eski === 'hit' || eski === 'miss') ? eski : 'wait'; // sonuc kalici (gun degisince R bosalsa da)
-        if (o && st === 'hit' && eski !== 'hit' && m && s.legs.length > 1) {
-          var z = {}; try { z = stt(m) || {}; } catch (e) {}
-          var sc = z.sc || [null, null], tx = l.k; try { tx = labx(l.k, m); } catch (e) {}
-          ekle({ id: 'k' + s.id + '_' + i, kup: 1, tip: 'kmac', c: m.c, h: m.h, a: m.a, skor: (sc[0] == null ? '-' : sc[0]) + ' - ' + (sc[1] == null ? '-' : sc[1]), baslik: 'Karttaki seçim tuttu: ' + tx, alt: ad }); n++;
-        }
-        return st;
+        mler[i] = m; return st;
       });
       var kst = leg.some(function (x) { return x === 'miss'; }) ? 'miss' : leg.every(function (x) { return x === 'hit'; }) ? 'hit' : 'wait';
+      // kupon yattiysa (9 Ara 2026): kalan maclarin bildirimi gelmez (secim tuttu + favori takim gol/baslama/sonuc)
+      s.legs.forEach(function (l, i) { if (l && l.mk) (kst === 'miss' ? yatik : aktif)[l.mk] = 1; });
+      if (o && kst !== 'miss' && s.legs.length > 1) leg.forEach(function (st, i) {
+        var m = mler[i], eski = o.l ? o.l[i] : null, l = s.legs[i];
+        if (st !== 'hit' || eski === 'hit' || !m) return;
+        var z = {}; try { z = stt(m) || {}; } catch (e) {}
+        var sc = z.sc || [null, null], tx = l.k; try { tx = labx(l.k, m); } catch (e) {}
+        ekle({ id: 'k' + s.id + '_' + i, kup: 1, tip: 'kmac', c: m.c, h: m.h, a: m.a, skor: (sc[0] == null ? '-' : sc[0]) + ' - ' + (sc[1] == null ? '-' : sc[1]), baslik: 'Karttaki seçim tuttu: ' + tx, alt: ad }); n++;
+      });
       if (o && kst !== 'wait' && o.s !== kst) {
         var od = NaN; try { od = kpTot(s.legs).od; } catch (e) {}
         var stk = +s.stake || 0, fm = function (x) { try { return kFm(x); } catch (e) { return (+x || 0).toFixed(2); } };
