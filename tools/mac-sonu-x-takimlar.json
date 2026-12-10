@@ -5,8 +5,6 @@
   "Beşiktaş": "Besiktas",
   "Trabzonspor": "Trabzonspor",
   "Başakşehir": "ibfk2014",
-  "Samsunspor": "Samsunspor",
-  "Göztepe": "GoztepeSK",
   "Arsenal": "Arsenal",
   "Real Madrid": "realmadrid",
   "Barcelona": "FCBarcelona",
@@ -23,7 +21,11 @@
   "Dortmund": "BVB",
   "Leverkusen": "bayer04fussball",
   "Atletico Madrid": "Atleti",
-  "Napoli": "sscnapoli"
+  "Napoli": "sscnapoli",
+  "Türkiye": "MilliTakimlar",
+  "Kocaelispor": "Kocaelispor",
+  "Roma": "OfficialASRoma",
+  "Brighton": "OfficialBHAFC"
  },
  "turk": [
   "Galatasaray",
@@ -31,7 +33,7 @@
   "Beşiktaş",
   "Trabzonspor",
   "Başakşehir",
-  "Samsunspor",
-  "Göztepe"
+  "Türkiye",
+  "Kocaelispor"
  ]
 }
