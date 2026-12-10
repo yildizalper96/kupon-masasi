@@ -1,0 +1,37 @@
+{
+ "takimlar": {
+  "Galatasaray": "GalatasaraySK",
+  "Fenerbahçe": "Fenerbahce",
+  "Beşiktaş": "Besiktas",
+  "Trabzonspor": "Trabzonspor",
+  "Başakşehir": "ibfk2014",
+  "Samsunspor": "Samsunspor",
+  "Göztepe": "GoztepeSK",
+  "Arsenal": "Arsenal",
+  "Real Madrid": "realmadrid",
+  "Barcelona": "FCBarcelona",
+  "Bayern": "FCBayern",
+  "Liverpool": "LFC",
+  "Man City": "ManCity",
+  "Man United": "ManUtd",
+  "Chelsea": "ChelseaFC",
+  "Tottenham": "SpursOfficial",
+  "Juventus": "juventusfc",
+  "Milan": "acmilan",
+  "Inter": "Inter",
+  "PSG": "PSG_inside",
+  "Dortmund": "BVB",
+  "Leverkusen": "bayer04fussball",
+  "Atletico Madrid": "Atleti",
+  "Napoli": "sscnapoli"
+ },
+ "turk": [
+  "Galatasaray",
+  "Fenerbahçe",
+  "Beşiktaş",
+  "Trabzonspor",
+  "Başakşehir",
+  "Samsunspor",
+  "Göztepe"
+ ]
+}

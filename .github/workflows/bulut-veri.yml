@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # mac sonu bildirimi isini baslatmak icin
   pages: write
   id-token: write
 
@@ -64,6 +65,13 @@ jobs:
           git config user.name "Simuleto Veri"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo "BAS=$(git rev-parse HEAD)" >> $GITHUB_ENV
+
+      # takip edilen mac bitmek uzereyse mac-sonu-x.yml isini baslatir (istek harcamaz; veri cekiminden ONCE, gecikmesin)
+      - name: Maç sonu bildirimi tetikle
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/mac-sonu-x.mjs --tetikle
 
       - name: Veri çek
         env:

@@ -1,0 +1,40 @@
+# Mac sonu X bildirimi (11 Ara 2026): bilgisayar kapaliyken de calisir.
+# bulut-veri.yml (5 dk) takip edilen bir mac baslama +85 dk'ya gelince bu isi maç kimligiyle baslatir (tools/mac-sonu-x.mjs --tetikle).
+# Is maci API'den 30 sn'de bir sorar; bitince kilitli tahminlerle dik gorsel + metin uretir ve ntfy ile telefona gonderir.
+# Secret: API_FOOTBALL_KEY, NTFY_TOPIC (ntfy konusu; gizli, depoya yazilmaz).
+name: Mac sonu bildirimi
+run-name: ms-${{ inputs.id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 'API mac kimligi'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ms-${{ inputs.id }}
+  cancel-in-progress: false
+
+jobs:
+  bildir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            icons
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bekle, hazirla, gonder
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ID: ${{ inputs.id }}
+        run: node tools/mac-sonu-x.mjs --bekle --id="$ID"
