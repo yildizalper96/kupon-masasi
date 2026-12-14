@@ -3113,3 +3113,8 @@ section.kmy-pm p.kmkay{padding-top:4px}
 .kmftip{max-width:calc(100vw - 16px);box-sizing:border-box}.kmftip>div{min-width:0}.kmftip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kmftip b{flex:none}
 .kmftip.kmftip-dk{pointer-events:auto;cursor:pointer}.kmftip em{display:block;font:600 12px var(--f);font-style:normal;color:var(--acc);margin-top:6px}
 .kmftip[hidden]{display:none}
+/* ertelenen/iptal mac (15 Ara 2026) */
+.mr .lt span.pst{color:var(--warn,#e0a040)!important}
+.mr .lt small.ert{display:block;font:500 10px/1.2 var(--f,inherit);color:var(--warn,#e0a040);margin-top:2px;white-space:normal}
+.sct.pst{color:var(--warn,#e0a040)!important}.sct small.ert{display:block;font:500 10px/1.2 var(--f,inherit);font-style:normal;color:var(--warn,#e0a040);margin-top:2px;white-space:nowrap}
+#dz .mr[data-k="pst"] .lt span,#dz .mr .lt small.ert{visibility:hidden}#dz .mr .sct.pst{color:var(--warn,#e0a040)!important}

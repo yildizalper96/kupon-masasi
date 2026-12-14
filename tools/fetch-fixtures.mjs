@@ -396,6 +396,10 @@ for (const m of matches) {
 }
 console.log(`Olasilik kaynagi: piyasa ${pPiyasa}, API ${pApi}, kilitli ${pKilit}`);
 
+// Ertelenen/yeni tarihe alinan mac (15 Ara 2026): onceki latest.json'daki saatten 1 saatten fazla kaydiysa ilk saat ot'de kalir;
+// istemci "Ertelendi · yeni tarih" yazar. Durum PST/CANC/ABD zaten st'de.
+{ const eskiT = (() => { try { const j = JSON.parse(fs.readFileSync(path.join(outDir, 'latest.json'), 'utf8').replace(/^﻿/, '')); return new Map((j.m || []).map(x => [x.id, x])); } catch (e) { return new Map(); } })();
+  for (const m of matches) { const o = eskiT.get(m.id); if (!o) continue; const ot = o.ot || (Math.abs(Date.parse(o.t) - Date.parse(m.t)) > 3600e3 ? o.t : null); if (ot && Math.abs(Date.parse(ot) - Date.parse(m.t)) > 3600e3) m.ot = ot; } }
 matches.sort((a, b) => a.t.localeCompare(b.t) || a.c.localeCompare(b.c));
 // "Ligler" sekmesinde arama/acilis icin takma adlar (uygulamadaki LGA gibi)
 const LG_ALIASES = {
