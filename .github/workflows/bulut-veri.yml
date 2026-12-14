@@ -104,6 +104,29 @@ jobs:
           npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts esbuild@0.28.2 || echo "esbuild kurulamadi, kucultmesiz yayin"
           node tools/build-site.mjs _site
 
+      # SEO arsivi (eski mac sayfalari, 150 gun) yalnizca onbellekte kalirsa silinince sayfalar 404 olur (14 Ara 2026):
+      # arsive yeni mac girdiyse depoya yaz. Yalniz "at" degistiyse commit yok.
+      - name: SEO arşivini depoya yaz
+        if: steps.son.outputs.degisti == '1'
+        continue-on-error: true
+        run: |
+          F=data/fixtures/seo-arsiv.json
+          YENI=$(git show HEAD:$F 2>/dev/null | node -e "
+            const fs=require('fs');let eski={};try{eski=JSON.parse(fs.readFileSync(0,'utf8')).m||{}}catch(e){}
+            const m=JSON.parse(fs.readFileSync('$F','utf8')).m||{};
+            console.log(Object.keys(m).filter(k=>!(k in eski)).length)")
+          echo "Arsivde yeni mac: $YENI"
+          if [ "${YENI:-0}" -gt 0 ]; then
+            git add $F
+            git commit -m "SEO arsivi guncelle (bulut)" -q
+            for i in 1 2 3; do
+              git pull --rebase --autostash -q && git push -q && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
+            echo "::warning::SEO arsivi push edilemedi"
+          fi
+
       - uses: actions/upload-pages-artifact@v3
         if: steps.son.outputs.degisti == '1'
         with:
@@ -118,7 +141,15 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
+      # Pages bazen zaman asimina ugruyor (13 Ara 2026, 10 hata): bir kez daha dene
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Yeniden denemeden önce bekle
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

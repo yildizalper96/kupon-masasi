@@ -124,7 +124,15 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
+      # Pages bazen zaman asimina ugruyor (13 Ara 2026): bir kez daha dene
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Yeniden denemeden önce bekle
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
