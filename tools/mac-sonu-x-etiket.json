@@ -1,0 +1,4 @@
+{
+ "_not": "Maça özel X etiketi (kulübün maç için kullandığı hashtag). Anahtar: API maç kimliği ya da 'Ev-Deplasman' (latest.json adlarıyla). Değer: dizi. Uydurma etiket yazılmaz; kulübün maç öncesi gönderisinden alınır.",
+ "maclar": {}
+}

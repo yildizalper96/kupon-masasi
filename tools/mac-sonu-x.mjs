@@ -10,6 +10,7 @@
 // Ayar: tools/mac-sonu-x-takimlar.json (takım -> X hesabı). ntfy konusu GİZLİ: env NTFY_TOPIC (GitHub secret) ya da
 //   yerelde sosyal/mac-sonu-x/ayar.json. Test: node tools/mac-sonu-x.mjs --id=<apiMacId> [--gonderme]
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
@@ -211,10 +212,81 @@ function metin(m, T, dil) {
 
 async function bildir(m, png, txt, dil) {
   const hs = [AYAR.takimlar[m.h], AYAR.takimlar[m.a]].filter(Boolean);
-  const q = new URLSearchParams({ title: `${dil === 'en' ? 'Full time' : 'Maç bitti'}: ${m.h} ${API[m.id].sc[0]}-${API[m.id].sc[1]} ${m.a}`, message: txt, filename: path.basename(png), tags: `soccer,m${m.id}`,
-    click: `https://x.com/${hs[0]}`, actions: hs.map(h => `view, @${h}, https://x.com/${h}`).join('; ') });
-  const r = await fetch(`https://ntfy.sh/${NTFY}?${q}`, { method: 'PUT', body: fs.readFileSync(png) });
+  const kul = (AYAR.turk.includes(m.h) && AYAR.takimlar[m.h]) || (AYAR.turk.includes(m.a) && AYAR.takimlar[m.a]) || hs[0];
+  // iPhone'da ek dosyası "Dosyalar"a iniyor: görseli önce abonesi olmayan yan konuya yükleyip herkese açık adresini al,
+  // bildirime "Fotoğrafı aç" butonu koy (Safari'de basılı tut -> Fotoğraflara Ekle / Kopyala).
+  const yan = await fetch(`https://ntfy.sh/${NTFY}-gorsel?${new URLSearchParams({ filename: path.basename(png) })}`, { method: 'PUT', body: fs.readFileSync(png) });
+  const yj = await yan.json().catch(() => ({})); const img = yj.attachment?.url;
+  if (!yan.ok || !img) throw new Error('ntfy görsel ' + yan.status + ' ' + JSON.stringify(yj));
+  const en = dil === 'en';
+  const q = new URLSearchParams({ title: `${en ? 'Full time' : 'Maç bitti'}: ${m.h} ${API[m.id].sc[0]}-${API[m.id].sc[1]} ${m.a}`, message: txt, attach: img, filename: path.basename(png), tags: `soccer,m${m.id}`,
+    click: img,
+    // ntfy en fazla 3 buton: fotoğraf, metni kopyala, kulüp profili
+    actions: JSON.stringify([{ action: 'view', label: en ? 'Open photo' : 'Fotoğrafı aç', url: img },
+      { action: 'copy', label: en ? 'Copy text' : 'Metni kopyala', value: txt },
+      ...(kul ? [{ action: 'view', label: '@' + kul, url: `https://x.com/${kul}` }] : [])]) });
+  const r = await fetch(`https://ntfy.sh/${NTFY}?${q}`, { method: 'POST' });
   if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + await r.text());
+}
+
+// ---------- X: @simuletoapp kendi sayfasında paylaşım (15 Ara 2026) ----------
+// Başka hesaba YANIT atılmaz (X kuralı); kendi gönderisi + kulüp hesapları (@) + varsa maça özel etiket.
+// OAuth 2.0 (yeni X uygulamalarında OAuth 1.0a yok). Secret: X_CLIENT_ID, X_CLIENT_SECRET, X_SIFRE.
+// Yenileme belirteci şifreli tools/x-belirtec.enc'te; her yenilemede yenisi repoya yazılır. Kurulum: node tools/x-yetki.mjs
+const XC = { id: process.env.X_CLIENT_ID, sec: process.env.X_CLIENT_SECRET, sifre: process.env.X_SIFRE };
+const XENC = path.join(ROOT, 'tools', 'x-belirtec.enc');
+const XVAR = !!(XC.id && XC.sec && XC.sifre && fs.existsSync(XENC));
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+async function xErisim() {
+  const { coz, sifrele } = await import('./x-belirtec.mjs');
+  for (let d = 1; d <= 6; d++) {
+    if (CI) { try { git('pull', '-q', '--rebase', 'origin', 'main'); } catch (e) { log('git pull:', e.message.split('\n')[0]); } }
+    const rt = coz(fs.readFileSync(XENC, 'utf8'), XC.sifre);
+    const r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + Buffer.from(`${XC.id}:${XC.sec}`).toString('base64') },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: rt, client_id: XC.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.access_token) {
+      if (j.refresh_token) {
+        fs.writeFileSync(XENC, sifrele(j.refresh_token, XC.sifre) + '\n');
+        if (CI) for (let p = 1; p <= 5; p++) {
+          try {
+            if (p === 1) { git('add', 'tools/x-belirtec.enc'); git('commit', '-q', '-m', 'X belirteci yenile (bulut)'); }
+            git('push', '-q', 'origin', 'HEAD:main'); break;
+          } catch (e) { log('belirteç push', p, e.message.split('\n')[0]); try { git('pull', '-q', '--rebase', 'origin', 'main'); } catch {} await bekle(3000 * p); }
+        }
+      }
+      return j.access_token;
+    }
+    log('X yenileme', d, r.status, j.error || '', j.error_description || '');
+    await bekle(15000 + Math.random() * 15000); // başka iş aynı anda yenilediyse güncel dosyayı çekip dene
+  }
+  throw new Error('X erişim belirteci alınamadı (node tools/x-yetki.mjs ile yeniden yetki gerekebilir)');
+}
+// X ağırlıklı uzunluk: URL 23, emoji 2, diğerleri 1 (yaklaşık; sınır 280)
+const xUzun = s => [...s.replace(/\b[\w-]+\.(com|net|org)(\/\S*)?/g, 'U'.repeat(23))].reduce((a, c) => a + (c.codePointAt(0) > 0x2000 ? 2 : 1), 0);
+const ETIKET = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'mac-sonu-x-etiket.json'), 'utf8')).maclar || {}; } catch { return {}; } })();
+function xMetin(m, T, dil) {
+  const hs = [AYAR.takimlar[m.h], AYAR.takimlar[m.a]].filter(Boolean).map(h => '@' + h);
+  const et = [ETIKET[m.id], ETIKET[`${m.h}-${m.a}`]].flat().filter(Boolean);
+  const kuyruk = [hs.join(' '), et.join(' ')].filter(Boolean).join('\n');
+  let txt = metin(m, T, dil); const ek2 = kuyruk ? '\n\n' + kuyruk : '';
+  if (xUzun(txt + ek2) > 280) txt = txt.replace(/ \(%?[\d.,]+%?\)/g, '');          // önce yüzdeleri at
+  while (xUzun(txt + ek2) > 280 && /\n[✅❌][^\n]*\n\n/.test(txt)) txt = txt.replace(/\n[✅❌][^\n]*(?=\n\n)/, ''); // sonra son tahmin satırları
+  return txt + ek2;
+}
+async function xPaylas(png, txt) {
+  const up = 'https://api.x.com/2/media/upload', fd = new FormData();
+  fd.append('media', new Blob([fs.readFileSync(png)], { type: 'image/png' }), path.basename(png));
+  fd.append('media_category', 'tweet_image');
+  const r1 = await fetch(up, { method: 'POST', headers: { Authorization: AT }, body: fd });
+  const j1 = await r1.json().catch(() => ({})); const mid = j1.data?.id || j1.media_id_string;
+  if (!r1.ok || !mid) throw new Error('X medya ' + r1.status + ' ' + JSON.stringify(j1));
+  const tu = 'https://api.x.com/2/tweets';
+  const r2 = await fetch(tu, { method: 'POST', headers: { Authorization: AT, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: txt, media: { media_ids: [String(mid)] } }) });
+  const j2 = await r2.json().catch(() => ({}));
+  if (!r2.ok || !j2.data?.id) throw new Error('X gönderi ' + r2.status + ' ' + JSON.stringify(j2));
+  return j2.data.id;
 }
 
 
@@ -229,7 +301,16 @@ for (const m of aday) {
   const png = gorsel(m, x, dil), txt = metin(m, x, dil);
   fs.writeFileSync(path.join(OUT, `${m.id}-${dil}.txt`), txt);
   log('hazır:', png); console.log(txt);
+  const xt = xMetin(m, x, dil);
+  fs.writeFileSync(path.join(OUT, `${m.id}-${dil}-x.txt`), xt);
+  log('X metni (' + xUzun(xt) + '/280):'); console.log(xt);
   if (arg('gonderme')) continue;
+  // X'e yalnız bulut işi (--bekle) paylaşır: yerel yedek aynı maçı ikinci kez paylaşmasın
+  // X API ücretli (15 Ara 2026): kullanıcı şimdilik istemedi; X secret'ları eklenirse kendiliğinden devreye girer
+  if ((arg('bekle') || arg('x')) && XVAR) {
+    try { const tid = await xPaylas(png, xt); log('X paylaşıldı:', m.h, m.a, 'https://x.com/simuletoapp/status/' + tid); }
+    catch (e) { log('X hata:', e.message); hata++; }
+  }
   if (!NTFY) { log('ntfy konusu yok'); hata++; continue; }
   if ((!id0 || arg('bekle')) && await gitti(m)) { log('zaten gönderilmiş', m.h, m.a); continue; }
   await bildir(m, png, txt, dil); log('bildirim gönderildi:', m.h, m.a);
