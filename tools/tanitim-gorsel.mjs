@@ -63,6 +63,10 @@ for (const [mk, M] of Object.entries(MOD)) for (const dil of ['tr', 'en']) {
   // 5 kart: simulasyonu kaydet, Maclar sayfasina da ekle, kayitli kart listesi
   await p.evaluate(() => { const e = document.querySelector('[data-ksave]'); if (e) e.click(); }); await p.waitForTimeout(900);
   await p.evaluate(() => { const e = document.querySelector('[data-kh="1"]'); if (e) e.click(); }); await p.waitForTimeout(900);
+  // ornek gecmis (yalniz bu goruntude, kaydedilmez): kazancli kasa egrisi gorunsun
+  await p.evaluate(() => { const R = [['miss', 1.8], ['hit', 1.65], ['hit', 1.9], ['miss', 2.1], ['hit', 1.75], ['miss', 1.6], ['hit', 2.2], ['hit', 1.85], ['miss', 1.7], ['hit', 2.4], ['hit', 1.7]];
+    R.forEach(([r, od], i) => { const day = '2026-12-' + String(i + 1).padStart(2, '0'); KPS.push({ id: 1000 + i, name: '', stake: 100, legs: [{ mk: '', k: '', od, p: +(1 / od).toFixed(4), t: +new Date(day + 'T12:00:00'), man: 1 }], day, late: true, man: r, code: 'X' }); }); render(); });
+  await p.waitForTimeout(700);
   await p.evaluate(() => (scrollTo(0, 0), document.getElementById('app') && (document.getElementById('app').scrollTop = 0)));
   await cek('kart');
   // 6 menu (uye olmadan: Giris yap gorunsun)
@@ -74,6 +78,8 @@ for (const [mk, M] of Object.entries(MOD)) for (const dil of ['tr', 'en']) {
   await p2.evaluate((g) => { try { day = g; window.__dayAuto = 0; render(); } catch (e) { } }, GUN); await p2.waitForTimeout(1100);
   for (const x of await p2.$$('.kmmenu')) if (await x.isVisible()) { await x.click(); break; }
   await p2.waitForTimeout(1300); await p2.addStyleTag({ content: GIZLE });
+  // telefonda panel alttan acilip basligin ustune biniyor (cercevede tasmis gibi): basligin altina al, arkayi karart
+  if (mk === 'm') await p2.evaluate(() => { const h = document.querySelector('header'), q = document.getElementById('kmpanel'); if (!h || !q) return; const k = document.createElement('div'); k.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:' + ((+getComputedStyle(q).zIndex || 50) - 1); document.body.appendChild(k); q.style.top = (h.getBoundingClientRect().bottom + 12) + 'px'; q.style.bottom = 'auto'; });
   await p2.screenshot({ path: OUT + dil + '-' + M.ek + 'menu.jpg', type: 'jpeg', quality: M.q, clip: M.clip }); console.log(mk, dil, 'menu');
   await c2.close();
 }
