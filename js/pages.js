@@ -1573,7 +1573,8 @@
   }
   function maclarKutusu(n) {
     const tum = R.filter(x => x.h === n || x.a === n).sort((a, b) => a.t - b.t);
-    const gel = tum.filter(x => stt(x).k !== 'ft').slice(0, 5), bit = tum.filter(x => stt(x).k === 'ft').slice(-5).reverse();
+    // gelecek: yalniz baslamamis/oynanan maclar; skoru bulunamayan gecmis mac (unk), ertelenen (pst), eski canli dahil degil
+    const gel = tum.filter(x => { const s = stt(x); return s.k === 'wait' || s.k === 'on' || (s.k === 'live' && !s.old); }).slice(0, 5), bit = tum.filter(x => stt(x).k === 'ft').slice(-5).reverse();
     if (MKSn !== n) { MKSn = n; MKS = gel.length ? 'gel' : 'bit'; }
     if (MKS === 'gel' && !gel.length && bit.length) MKS = 'bit';
     const l = MKS === 'gel' ? gel : bit;
