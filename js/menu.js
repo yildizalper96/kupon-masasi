@@ -76,6 +76,7 @@
     globe: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>'
   };
   var panel = document.createElement('div'); panel.id = 'kmpanel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Menü');
+  IC.soru = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>';
   IC.ok = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
   function kim() { try { if (window.KMCLOUD && KMCLOUD.on) return KMCLOUD.user(); if (typeof PRF !== 'undefined' && PRF && PRF.id) return { name: PRF.name || '', email: '' }; } catch (e) { } return null; }
   function esc(x) { return String(x || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -91,7 +92,7 @@
     var u = kim(), ad = u ? esc(u.name || 'Üye') : '', harf = u ? esc(basHarf(u)) : '';
     panel.innerHTML =
       '<div class="kmv-h">Hesap</div><div class="kmv-grp">' + (u ? satir('u', '<span class="kmv-av">' + harf + (u.avatarUrl ? '<img src="' + esc(u.avatarUrl) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>', ad, 'Profil ve ayarlarım') : satir('u', IC.u, 'Giriş yap', 'veya ücretsiz hesap oluştur')) + '</div>' +
-      '<div class="kmv-h">Sayfalar</div><div class="kmv-grp">' + satir('c', IC.c, 'Simülatör') + satir('g', IC.g, 'Tahmin geçmişi') + '</div>' +
+      '<div class="kmv-h">Sayfalar</div><div class="kmv-grp">' + satir('c', IC.c, 'Simülatör') + satir('g', IC.g, 'Tahmin geçmişi') + '<button type="button" class="kmv-r" data-kmtanitim="1"><i>' + IC.soru + '</i><span><b>Nasıl kullanılır</b></span>' + IC.ok + '</button></div>' +
       '<div class="kmv-h">Görünüm</div><div class="kmv-grp">' +
         '<div class="kmp-sat"><b>Tema</b>' + TEMA + '</div>' +
         '<div class="kmp-sat kmp-dil"><b>' + IC.globe + 'Dil</b>' + DIL() + '</div>' +
@@ -119,6 +120,7 @@
     var t = e.target.closest('button'); if (!t || t.disabled) return;
     if (t.dataset.kmtema) { temaSec(t.dataset.kmtema); try { KMHap(); } catch (x) { } return; }
     if (t.dataset.kmdil) { try { KMHap(); } catch (x) { } kapa(); if (window.KMDIL) KMDIL.sec(t.dataset.kmdil); return; }
+    if (t.dataset.kmtanitim) { kapa(); if (window.kmTanitim) setTimeout(function () { kmTanitim.ac(0); }, 0); return; }
     if (t.dataset.kmgit) { kapa(); var n = document.querySelector('nav button[data-t="' + t.dataset.kmgit + '"]'); if (n) n.click(); }
   });
   document.addEventListener('click', function (e) { if (acik() && !panel.contains(e.target)) kapa(); });
