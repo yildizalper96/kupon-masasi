@@ -36,6 +36,7 @@ fs.mkdirSync(dT, { recursive: true }); fs.mkdirSync(dL, { recursive: true });
 const is = [];
 // elle verilen dekupe armalar (15 Ara 2026): tools/logo-ozel/<id>.png varsa API logosu yerine o kucultulur (or. Eyupspor 3588: API'deki beyaz daireli eski arma yerine kalkan)
 const dO = path.join(root, 'tools', 'logo-ozel'), OZ = new Set(fs.existsSync(dO) ? fs.readdirSync(dO).filter(f => /^\d+\.png$/.test(f)).map(f => +f.slice(0, -4)) : []);
+OZ.forEach(id => T.add(id)); // ozel arma takim listede olmasa da (yalniz kupa/gecmis) islenir
 const ozelEski = id => { const o = path.join(dT, id + '.png'); return !fs.existsSync(o) || fs.statSync(o).mtimeMs < fs.statSync(path.join(dO, id + '.png')).mtimeMs; };
 for (const id of T) if (HEPSI || !fs.existsSync(path.join(dT, id + '.png')) || (OZ.has(id) && ozelEski(id))) is.push({ u: OZ.has(id) ? 'file:' + id : `https://media.api-sports.io/football/teams/${id}.png`, o: path.join(dT, id + '.png') });
 for (const id of L) if (HEPSI || !fs.existsSync(path.join(dL, id + '.png'))) is.push({ u: `https://media.api-sports.io/football/leagues/${id}.png`, o: path.join(dL, id + '.png') });
