@@ -36,7 +36,7 @@ async function api(p) {
 const TK = rd(path.join(EK, 'takim.json')) || {}, simdi = Date.now(), gerek = new Map();
 for (const m of rd(path.join(root, 'data', 'fixtures', 'latest.json'))?.m || []) {
   if (MILLI.has(m.c)) continue; const t = Date.parse(m.t); if (!(t > simdi - 864e5 && t < simdi + GUN * 864e5)) continue;
-  for (const [id, n] of [[m.hi, m.h], [m.ai, m.a]]) if (id && TK[id]?.lig && TK[id].s) gerek.set(id, n);
+  for (const [id, n] of [[m.hi, m.h], [m.ai, m.a]]) if (id && TK[id]) gerek.set(id, n); // ligi olmayan (amator) takim da: kupa maclarindan
 }
 // kupa fiksturlerindeki izsiz takimlar (latest.json'a henuz girmemis olabilir)
 for (const id of Object.keys(TK)) if (TK[id]?.lig && TK[id].s && Date.parse(TK[id].at) > simdi - GUN * 864e5 && !gerek.has(+id)) gerek.set(+id, String(id));
@@ -44,8 +44,8 @@ console.log('ek oyuncu: aday takim', gerek.size);
 let yeni = 0;
 try {
   for (const [id, n] of gerek) {
-    const f = path.join(OUT, id + '.json'), o = rd(f), S = TK[id].s;
-    if (o?.at && simdi - Date.parse(o.at) < 24 * 3600e3) continue;
+    const f = path.join(OUT, id + '.json'), o = rd(f), S = TK[id].s || 2026;
+    if (o?.at && o.s === S && simdi - Date.parse(o.at) < 24 * 3600e3) continue;
     const P = new Map();
     for (let page = 1, son = 1; page <= son && page <= 6; page++) {
       const j = await api(`/players?team=${id}&season=${S}&page=${page}`); son = j.paging?.total || 1;
@@ -65,9 +65,9 @@ try {
     if (!P.size || ![...P.values()].some(r => r[2] > 0)) {
       kay = 'mac'; P.clear();
       const fids = [];
-      const ekle = (x) => { if (BITTI.has(x[6]) && (+x[2] === +id || +x[3] === +id)) fids.push(String(x[0])); };
-      for (const s of [String(S)]) { const j = rd(path.join(EK, 'L' + TK[id].lig, s, 'fixtures.json')); (j?.m || []).forEach(ekle); }
-      for (const c of fs.readdirSync(API)) { if (MILLI.has(c)) continue; const j = rd(path.join(API, c, String(S), 'fixtures.json')); (j?.m || []).forEach(ekle); }
+      const gor = new Set(), ekle = (x) => { if (gor.has(String(x[0]))) return; gor.add(String(x[0])); if (BITTI.has(x[6]) && (+x[2] === +id || +x[3] === +id)) fids.push(String(x[0])); };
+      if (TK[id].lig) { const j = rd(path.join(EK, 'L' + TK[id].lig, String(S), 'fixtures.json')); (j?.m || []).forEach(ekle); }
+      for (const c of fs.readdirSync(API)) { if (MILLI.has(c)) continue; for (const Y of new Set([String(S), '2026'])) { const j = rd(path.join(API, c, Y, 'fixtures.json')); (j?.m || []).forEach(ekle); } } // ligin 2026 sezonu yoksa bile bu sezonun kupa maclari
       const eksik = fids.filter(k => !fx[k]);
       for (let i = 0; i < eksik.length; i += 20) {
         const j = await api('/fixtures?ids=' + eksik.slice(i, i + 20).join('-'));

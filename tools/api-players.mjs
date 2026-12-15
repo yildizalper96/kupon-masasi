@@ -76,12 +76,12 @@ for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json
   const d = path.join(EKD, 'oyuncu');
   for (const f of fs.existsSync(d) ? fs.readdirSync(d).filter(x => /^\d+\.json$/.test(x)) : []) {
     const tid = +f.replace('.json', ''), j = rd(path.join(d, f)), ad = UAD[tid] || adI[tid], lg = TK[tid]?.lig;
-    if (!j?.p || !ad || !lg || var_.has(ad)) continue;
+    if (!j?.p || !j.p.length || !ad || var_.has(ad)) continue;
     const S = sq[tid] && Array.isArray(sq[tid].p) ? sq[tid].p : [], sqId = new Map(S.map(x => [x.id, x])), gor = new Set();
     const p = j.p.filter(x => x[2] > 0 || sqId.has(x[0])).map(x => { gor.add(x[0]); const k = sqId.get(x[0]) || {}; return [x[1], x[2], x[3], x[4], x[5], x[6], k.p || x[7] || '', k.no || x[8] || 0, null, null, x[0]]; });
     for (const x of S) if (!gor.has(x.id)) p.push([x.n, 0, 0, 0, 0, 0, x.p || '', x.no || 0, null, null, x.id]);
     p.sort((a, b) => b[2] - a[2]);
-    out['L' + lg + '|' + ad] = { src: `API-Football (${j.s}/${String(j.s + 1).slice(2)}, ${String(j.kay || '').startsWith('mac:') ? j.kay.slice(4) + ' maçın olay ve kadrolarından' : 'tüm yarışmalar, sezon toplamı'})`, at: gun(j.at), kr: 'yok', p, m: [], e: {} };
+    out[(lg ? 'L' + lg : 'EK') + '|' + ad] = { src: `API-Football (${j.s}/${String(j.s + 1).slice(2)}, ${String(j.kay || '').startsWith('mac:') ? j.kay.slice(4) + ' maçın olay ve kadrolarından' : 'tüm yarışmalar, sezon toplamı'})`, at: gun(j.at), kr: 'yok', p, m: [], e: {} };
     n++; oy += p.length;
   }
 }

@@ -2771,4 +2771,6 @@
 "Estonya · \u0001":"Estonia · {1}",
 "Belarus · \u0001":"Belarus · {1}",
 "Faroe Adaları · \u0001":"Faroe Islands · {1}",
-"San Marino · \u0001":"San Marino · {1}"}
+"San Marino · \u0001":"San Marino · {1}",
+"Bu takımın ligi kaynakta yok (amatör/bölgesel lig); maçları Maçlar sekmesinde.":"This team's league isn't in the source (amateur/regional league); see its matches in the Matches tab.",
+"Kaynakta bu takımın maçları için oyuncu verisi (ilk 11, gol, kart) yok.":"The source has no player data (lineups, goals, cards) for this team's matches."}

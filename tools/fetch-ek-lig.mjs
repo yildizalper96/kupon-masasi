@@ -31,11 +31,11 @@ async function api(p) {
   return j;
 }
 
-// 1) takip edilen liglerde son 400 gunde maci olan takimlar
+// 1) takip edilen liglerin GUNCEL sezonunda (2026) oynayan takimlar (15 Ara 2026: 400 gun kurali kume dusen Girona/Tondela'yi izli sayiyordu)
 const simdi = Date.now(), izli = new Set();
-for (const c of LIG) for (const s of ['2025', '2026']) {
-  const j = rd(path.join(API, c, s, 'fixtures.json')); if (!j?.m) continue;
-  for (const x of j.m) if (Date.parse(x[1]) > simdi - 400 * 864e5) { izli.add(x[2]); izli.add(x[3]); }
+for (const c of LIG) {
+  const j = rd(path.join(API, c, '2026', 'fixtures.json')); if (!j?.m) continue;
+  for (const x of j.m) { izli.add(x[2]); izli.add(x[3]); }
 }
 // 2) yaklasan kupa maclarinda (Avrupa + yerel kupalar; 15 Ara 2026 kullanici istegi: Copa del Rey'de Zaragoza bos kaliyordu)
 //    ve bultendeki (latest.json) tum kulup maclarinda izsiz takimlar
@@ -62,12 +62,19 @@ const TK = rd(path.join(EK, 'takim.json')) || {};
 try {
   // 3) takimin ligi (kayitliysa tekrar sorulmaz)
   for (const [id, ad] of gerek) {
-    if (TK[id]) continue;
-    const j = await api(`/leagues?team=${id}&current=true`);
-    const ll = (j.response || []).filter(r => r.league?.type === 'League'), yil = r => Math.max(0, ...(r.seasons || []).map(x => x.year || 0));
-    ll.sort((p, q) => (/play-?off|promotion|relegation/i.test(p.league.name) - /play-?off|promotion|relegation/i.test(q.league.name)) || (yil(q) - yil(p))); // asil lig, en guncel sezon
+    const o = TK[id];
+    if (o?.lig && o.s >= 2025) continue; // gecerli kayit
+    if (o && !o.lig && o.v2 && simdi - Date.parse(o.at) < 7 * 864e5) continue; // ligi yok (amator), haftada bir yeniden sor
+    // 15 Ara 2026: current=true bazi takimlarda eski sezonu (2020) donduruyordu -> once season=2026, yoksa 2025
+    let ll = [];
+    for (const Y of [2026, 2025]) {
+      const j = await api(`/leagues?team=${id}&season=${Y}`);
+      ll = (j.response || []).filter(r => r.league?.type === 'League').map(r => Object.assign(r, { _s: Y }));
+      if (ll.length) break;
+    }
+    ll.sort((p, q) => /play-?off|promotion|relegation/i.test(p.league.name) - /play-?off|promotion|relegation/i.test(q.league.name)); // asil lig
     const l = ll[0];
-    TK[id] = l ? { lig: l.league.id, ad: l.league.name, ulke: l.country?.name, s: l.seasons?.[0]?.year, at: new Date().toISOString() } : { lig: null, at: new Date().toISOString() };
+    TK[id] = l ? { lig: l.league.id, ad: l.league.name, ulke: l.country?.name, s: l._s, at: new Date().toISOString(), v2: 1 } : { lig: null, at: new Date().toISOString(), v2: 1 };
     console.log(' ', ad, '->', TK[id].lig ? `${TK[id].ulke} ${TK[id].ad} (${TK[id].lig})` : 'lig yok');
   }
   wr(path.join(EK, 'takim.json'), TK);

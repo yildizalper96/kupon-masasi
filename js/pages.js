@@ -1296,6 +1296,7 @@
   function formKutusu(n) {
     let f = son5(n), lig = f.length ? takimLig(n) : ''; if (!f.length) { const v = milliV(n); if (v) f = milliSon5(n, v); }
     if (!f.length) f = ekSlg(n).slice(0, 5).reverse(); // ek lig takimi (ligi sitede yok)
+    if (!f.length) try { const e = ekfBul(n); if (e && Array.isArray(e[1].k)) f = e[1].k.filter(x => Date.parse(x.t) < Date.now()).slice(0, 5).map(x => { const H = x.h === e[0] || x.h === n, a = H ? x.x : x.y, b = H ? x.y : x.x; return { H: H ? 1 : 0, o: tkKanon(H ? x.a : x.h), f: a, c: b, r: a > b ? 'G' : a < b ? 'M' : 'B' }; }).reverse(); } catch (er) { } // ligi kaynakta yok: kupa maclari
     // form maci tiklaninca mac sayfasi (1 Ara 2026): R'de ayni ev/deplasman eslesmesinin en son oynanmis kaydi;
     // R'de yoksa (eski hafta) takim dosyasindaki oynanmis satirdan saat alinir, YOKM'a yazilir; tiklaninca R'ye eklenir
     const now = Date.now(), macA = r => {
@@ -1550,7 +1551,7 @@
       const e = ekfBul(n), t = e && e[1].li && EKLT[e[1].li];
       if (t) return card('kmtablo', `<h3 class="kmb">${E(t.ad)}</h3><table><thead><tr><th>#</th><th class="tk">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>+/-</th><th>AV</th><th>PUAN</th></tr></thead><tbody>${t.r.map((v, i) => `<tr class="${v[0] === e[0] ? 'hl' : ''}"><td>${i + 1}</td><td class="tk">${bd(v[0])}<span>${E(v[0])}</span></td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td><td>${v[5]}-${v[6]}</td><td>${v[5] - v[6] > 0 ? '+' : ''}${v[5] - v[6]}</td><td>${v[7]}</td></tr>`).join('')}</tbody></table>`);
     } catch (er) { }
-    return h || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">Bu takım için lig puan durumu verisi yok.</p>`);
+    return h || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">${ekfBul(n) ? 'Bu takımın ligi kaynakta yok (amatör/bölgesel lig); maçları Maçlar sekmesinde.' : 'Bu takım için lig puan durumu verisi yok.'}</p>`);
   }
   function oyuncuKutusu(n) {
     const t = TM[n] || {}, ps = (typeof PS !== 'undefined') && (PS[(t.l || '') + '|' + n] || PS[Object.keys(PS).find(k => k.endsWith('|' + n))]);
@@ -1637,7 +1638,7 @@
   function oyuncuIstatSekmesi(n) {
     { const v = milliV(n), h = v && milliIstat(n, v); if (h) return h; }
     const L = takimOyunculari(n).filter(e => e.ps);
-    if (!L.length) return card('kmois3', `<h3 class="kmb">Oyuncu istatistikleri</h3><p class="kmbos">Bu takım için oyuncu istatistiği yok.</p>`);
+    if (!L.length) return card('kmois3', `<h3 class="kmb">Oyuncu istatistikleri</h3><p class="kmbos">${ekfBul(n) ? 'Kaynakta bu takımın maçları için oyuncu verisi (ilk 11, gol, kart) yok.' : 'Bu takım için oyuncu istatistiği yok.'}</p>`);
     const sat = (e, v) => `<div class="kmec" data-pl="${E(e.key)}"><span class="kmav" style="--ka:${renk(n)[0]};--kb:${renk(n)[1]}"><i>${E(basH(e.n))}</i>${fotoImg(fotoUrl(n, { id: e.id, ph: e.ph, n: e.ad }))}</span><div><b>${E(e.n)}</b></div><em>${v}</em></div>`;
     const kol = (ad, f) => { const l = L.map(e => [e, f(e)]).filter(x => +x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5); return card('kmois3', `<h3 class="kmb">${ad}</h3>${l.length ? l.map(([e, v]) => sat(e, v)).join('') : '<p class="kmbos">Veri yok.</p>'}`); };
     const pu = L.map(e => [e, sezonPuani(e)]).filter(x => x[1]).sort((a, b) => b[1].o - a[1].o).slice(0, 5);
