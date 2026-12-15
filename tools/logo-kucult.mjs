@@ -91,6 +91,6 @@ for (const [d, S] of [[dT, T], [dL, L]]) for (const f of fs.readdirSync(d)) { co
 const var_ = d => fs.readdirSync(d).filter(f => /^\d+\.png$/.test(f) && fs.statSync(path.join(d, f)).size > 60).map(f => +f.slice(0, -4)).sort((a, b) => a - b);
 const vt = var_(dT), vl = var_(dL);
 fs.writeFileSync(path.join(root, 'js', 'logo-yerel.js'),
-  `// tools/logo-kucult.mjs uretir; elle duzenleme. Sitede kucuk kopyasi olan takim (t) ve lig (l) logolari.\nwindow.KMLY={t:'${vt.join(',')}',l:'${vl.join(',')}'};\n`);
+  `// tools/logo-kucult.mjs uretir; elle duzenleme. Sitede kucuk kopyasi olan takim (t) ve lig (l) logolari.\nwindow.KMLY={t:'${vt.join(',')}',l:'${vl.join(',')}',o:${JSON.stringify(Object.fromEntries([...OZ].map(id => [id, Math.round(fs.statSync(path.join(dO, id + '.png')).mtimeMs / 1000).toString(36)])))}};\n`);
 const kb = d => Math.round(fs.readdirSync(d).reduce((a, f) => a + fs.statSync(path.join(d, f)).size, 0) / 1024);
 console.log(`liste: takim ${vt.length} (${kb(dT)} KB), lig ${vl.length} (${kb(dL)} KB)`);

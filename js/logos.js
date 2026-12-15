@@ -7,7 +7,9 @@
 (function () {
   const Y = window.KMLY || {}, kume = s => new Set(String(s || '').split(',').filter(Boolean).map(Number)), YT = kume(Y.t), YL = kume(Y.l);
   const A = 'https://media.api-sports.io/football/';
-  window.kmTakimLogo = id => (id = +id, YT.has(id) ? 'img/t/' + id + '.png' : A + 'teams/' + id + '.png');
+  // KMLY.o: elle degistirilen armalarin surumu (id:surum); adres degisince tarayici/SW onbellegindeki eski logo kullanilmaz
+  const YO = Y.o || {};
+  window.kmTakimLogo = id => (id = +id, YT.has(id) ? 'img/t/' + id + '.png' + (YO[id] ? '?v=' + YO[id] : '') : A + 'teams/' + id + '.png');
   window.kmLigLogoUrl = id => (id = +id, YL.has(id) ? 'img/l/' + id + '.png' : A + 'leagues/' + id + '.png');
   // yerel kopya yuklenemezse orijinal adrese gec; true donerse hata islendi
   window.kmLogoYerelHata = el => { try { const m = /img\/(t|l)\/(\d+)\.png/.exec(el.getAttribute('src') || ''); if (!m) return false; el.src = A + (m[1] === 't' ? 'teams/' : 'leagues/') + m[2] + '.png'; return true; } catch (e) { return false; } };
