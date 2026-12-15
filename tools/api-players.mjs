@@ -41,6 +41,10 @@ for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json
 const asil = id => { const s = sonMac.get(id), l = [...(sqTk.get(id) || [])];
   if (s && (!l.length || l.includes(s[0]))) return s[0];
   return l.length > 1 ? l.sort((a, b) => String(sq[b].at || '').localeCompare(String(sq[a].at || '')))[0] : (s ? s[0] : null); }; // son maci yoksa en yeni cekilmis kadro
+const MV = { Goalkeeper: 'K', Defender: 'D', Midfielder: 'O', Attacker: 'F' };
+const LP = {}; const ligP = L => LP[L] || (LP[L] = new Map(((rd(path.join(API, L, String(SEZON), 'players.json')) || {}).p || []).map(x => [+x.id, x]))); // lig oyuncu listesi: kadroda olmayan oyuncunun mevki/forma yedegi
+const nrm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z .]/g, '').trim();
+const ayni = (a, b) => { const x = nrm(a).split(/[ .]+/).filter(Boolean), y = nrm(b).split(/[ .]+/).filter(Boolean); return x.length && y.length && x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0] && (x[0].length === 1 || y[0].length === 1 || x[0] === y[0]); };
 const out = {}; let n = 0, oy = 0;
 const gun = t => t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json$/.test(x))) {
@@ -57,7 +61,10 @@ for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json
   for (const [id, [isim, rows]] of Object.entries(j.p)) {
     const r = rows.filter(x => kulupMac.has(String(x[0])));
     if ((S && !sqId.has(+id) && [...(sqTk.get(+id) || [])].some(t => t !== tid)) || (asil(+id) && asil(+id) !== tid && (!sqTk.has(+id) || sqTk.get(+id).has(asil(+id))))) { if (r.length) ay.push([isim, r.length, r.reduce((s, x) => s + (+x[1] || 0), 0), r.reduce((s, x) => s + (+x[3] || 0), 0), r.reduce((s, x) => s + (+x[4] || 0), 0), r.reduce((s, x) => s + (+x[5] || 0), 0), +id]); continue; } // takimdan ayrilmis: ay listesi (oyuncu sayfasinda eski takim karti)
-    const k = sqId.get(+id) || {};
+    let k = sqId.get(+id);
+    // 15 Ara 2026: API ayni oyuncuya iki kimlik verebiliyor (Bursaspor: Kerem Matışlı 436385 maclarda, K. Matisli 620055 kadroda); kadroda kimligi yoksa bas harf+soyadi esit tek kadro kaydi bu oyuncu sayilir
+    if (!k && S) { const c = S.filter(x => !j.p[x.id] && ayni(x.n, isim)); if (c.length === 1) { k = c[0]; gor.add(k.id); } }
+    if (!k) { const lp = ligP(L).get(+id), s = lp && ((lp.s || []).find(x => x.tid === tid) || (lp.s || [])[0]); k = s ? { p: MV[s.mv] || '', no: s.no || 0 } : {}; }
     p.push([isim, r.length, r.reduce((s, x) => s + (+x[1] || 0), 0), r.reduce((s, x) => s + (+x[3] || 0), 0), r.reduce((s, x) => s + (+x[4] || 0), 0), r.reduce((s, x) => s + (+x[5] || 0), 0), k.p || '', k.no || 0, null, null, +id]);
     gor.add(+id);
   }

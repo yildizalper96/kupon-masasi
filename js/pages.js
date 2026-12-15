@@ -478,7 +478,7 @@
     }
     const kf = e ? kfOf(e) : {};
     if (k === 'd') { const d = degerYaz(kf.v), h = d ? kd(E(d)) : bos; return { pu: '', ek: `<span class="kmkd-alt">${h}</span>`, gizle: true, liste: h }; }
-    if (k === 'y') { const y = yasHesap(kf.b) || (e && e.a) || (e && e.ps && +e.ps.p[10] > 0 ? e.ps.p[10] : null), h = y ? kd(E(String(y))) : bos; return { pu: h.replace('class="kmkd', 'class="kmpu kmkd'), ek: '', gizle: false, liste: h }; }
+    if (k === 'y') { const y = yasHesap(kf.b) || (e && e.a) || (e && e.ps && +e.ps.p[10] > 0 && +e.ps.p[10] < 60 ? e.ps.p[10] : null), h = y ? kd(E(String(y))) : bos; return { pu: h.replace('class="kmkd', 'class="kmpu kmkd'), ek: '', gizle: false, liste: h }; }
     if (k === 'u') { const u = kf.n || (e && e.ps && e.ps.p[11]) || '', h = u ? `<span class="kmkd-u" title="${E(u)}">${bd(u)}</span>` : ''; return { pu: '', ek: h, gizle: true, liste: h || bos }; }
     return null;
   }
@@ -1974,7 +1974,7 @@
     const sira = { K: 0, D: 1, O: 2, F: 3, '': 4 };
     const ulke = e => kfOf(e).n || (e.milli && e.milli !== n ? e.milli : '') || (e.ps && e.ps.p[11]) || '';
     const forma = e => kfOf(e).no || (!e.milli || e.milli === n ? e.no : null) || (e.ps && +e.ps.p[7] > 0 ? e.ps.p[7] : null);
-    const yas = e => yasHesap(kfOf(e).b) || e.a || (e.ps && +e.ps.p[10] > 0 ? e.ps.p[10] : null);
+    const yas = e => yasHesap(kfOf(e).b) || e.a || (e.ps && +e.ps.p[10] > 0 && +e.ps.p[10] < 60 ? e.ps.p[10] : null);
     const sayi = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; };
     const DEG = { o: e => e.n || null, u: e => ulke(e) || null, f: e => sayi(forma(e)), y: e => sayi(yas(e)), m: e => e.ps ? sayi(e.ps.p[1]) : null, g: e => e.ps ? sayi(e.ps.p[3]) : null, a: e => e.ps ? sayi(e.ps.p[4]) : null };
     const varsay = (a, b) => sira[pos(a)] - sira[pos(b)] || (+a.no || 99) - (+b.no || 99) || a.n.localeCompare(b.n, 'tr');
@@ -1990,7 +1990,7 @@
     let hoca = ''; try { const X = window.KMX; let son = null; Object.values(X.byKey || {}).forEach(m => { const s = m.h === n ? 'h' : m.a === n ? 'a' : null; if (s && m.lu && m.lu[s] && m.lu[s].co && (!son || Date.parse(m.t) > son.t)) son = { t: Date.parse(m.t), co: m.lu[s].co }; }); hoca = (son && son.co) || xt(n).coach || (disKulup(n) || {}).co || (() => { const k = tmKulup(n); return k && (k.dis || k.cw) && k.co || ''; })(); } catch (e) { }
     const [ka, kb] = renk(n);
     const ulkeH = e => { const u = kfOf(e).n || (e.milli && e.milli !== n ? e.milli : '') || (e.ps && e.ps.p[11]) || ''; return u ? `<span class="kmuy" data-tm="${E(u)}">${bd(u)}<span>${E(u)}</span></span>` : '<span class="kmmut">–</span>'; };
-    const sat = e => `<tr ${e.ps ? `data-pl="${E(e.key)}"` : `data-pn="${E(n + '|' + e.ad)}"`}><td class="kmkdt-o"><div class="kmkdt-w"><span class="kmav" style="--ka:${ka};--kb:${kb}"><i>${E(basH(e.n))}</i>${fotoImg(fotoUrl(n, { id: e.id, ph: e.ph, n: e.ad }))}</span><b>${E(e.n).replace(/-/g, "\u2011").replace(/\u00b4/g, "\u2019")}</b></div></td><td>${E(POSAD[pos(e)] || '–')}</td><td class="kmkdt-u">${ulkeH(e)}</td><td>${(() => { const k = kfOf(e).no || (!e.milli || e.milli === n ? e.no : null) || (e.ps && +e.ps.p[7] > 0 ? e.ps.p[7] : null); return k ? E(k) : '–'; })()}</td><td>${(() => { const y = yasHesap(kfOf(e).b) || e.a || (e.ps && +e.ps.p[10] > 0 ? e.ps.p[10] : null); return y ? E(y) : '–'; })()}</td><td>${e.ps ? E(e.ps.p[1]) : '–'}</td><td>${e.ps ? E(e.ps.p[3]) : '–'}</td><td>${e.ps ? E(e.ps.p[4]) : '–'}</td></tr>`;
+    const sat = e => `<tr ${e.ps ? `data-pl="${E(e.key)}"` : `data-pn="${E(n + '|' + e.ad)}"`}><td class="kmkdt-o"><div class="kmkdt-w"><span class="kmav" style="--ka:${ka};--kb:${kb}"><i>${E(basH(e.n))}</i>${fotoImg(fotoUrl(n, { id: e.id, ph: e.ph, n: e.ad }))}</span><b>${E(e.n).replace(/-/g, "\u2011").replace(/\u00b4/g, "\u2019")}</b></div></td><td>${E(POSAD[pos(e)] || '–')}</td><td class="kmkdt-u">${ulkeH(e)}</td><td>${(() => { const k = kfOf(e).no || (!e.milli || e.milli === n ? e.no : null) || (e.ps && +e.ps.p[7] > 0 ? e.ps.p[7] : null); return k ? E(k) : '–'; })()}</td><td>${(() => { const y = yasHesap(kfOf(e).b) || e.a || (e.ps && +e.ps.p[10] > 0 && +e.ps.p[10] < 60 ? e.ps.p[10] : null); return y ? E(y) : '–'; })()}</td><td>${e.ps ? E(e.ps.p[1]) : '–'}</td><td>${e.ps ? E(e.ps.p[3]) : '–'}</td><td>${e.ps ? E(e.ps.p[4]) : '–'}</td></tr>`;
     return card('kmkdt', `<table class="kmkdt-t"><thead><tr>${th('o', 'Oyuncu', 'kmkdt-o')}${th('p', 'Pozisyon')}${th('u', 'Uyruk')}${th('f', 'Forma')}${th('y', 'Yaş')}${th('m', 'Maç')}${th('g', 'Gol')}${th('a', 'Asist')}</tr></thead><tbody>
       ${hoca && KSRT.k === '' ? `<tr class="kmkdt-h"><td class="kmkdt-o"><div class="kmkdt-w"><span class="kmav" style="--ka:${ka};--kb:${kb}"><i>${E(basH(hoca))}</i>${fotoImg(hocaFoto(n, hoca))}</span><b>${E(hoca)}</b></div></td><td>Antrenör</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` : ''}${l.map(sat).join('')}</tbody></table>
       <p class="kmkay">Kaynak: Transfermarkt</p>`);
@@ -2118,7 +2118,7 @@
       const t = adN(o.n), s = t[t.length - 1], tam = tamAd(o.team, o.n);
       const kulupBag = psTakim.has(o.team) || !!TM[o.team];
       const idE = o.id && idM.has(o.id) ? [idM.get(o.id)] : [];
-      let ad = idE.length ? idE : (soy[s] || []).filter(e => ayniAd(e.n, o.n) && (!kulupBag || e.team === o.team) && !(e.id && o.id && e.id !== o.id));
+      let ad = idE.length ? idE : (soy[s] || []).filter(e => ayniAd(e.n, o.n) && (!kulupBag || e.team === o.team) && !(e.id && o.id && e.id !== o.id && !(+o.no > 0 && e.ps && +e.ps.p[7] === +o.no))); // 15 Ara 2026: API ayni oyuncuya iki kimlik verebiliyor; ayni ad + ayni forma no ise tek oyuncu
       if (ad.length > 1 && tam) ad = ad.filter(e => adN(e.n).join(' ') === adN(tam).join(' '));
       if (ad.length === 1) {
         const e = ad[0];
@@ -2755,7 +2755,7 @@
   }
   // ===== Takim basina tum maclar dizini (data/api/takim/<id>.json, tools/team-index.mjs; istek yok) =====
   // m: [tarihISO, C, S, evId, depId, evGol, depGol, durum, tur], t: { id: ad }
-  const YAR = { SL: 'Süper Lig', TFF: '1. Lig', PL: 'Premier Lig', LL: 'La Liga', SA: 'Serie A', BL: 'Bundesliga', L1: 'Ligue 1', ERE: 'Eredivisie', POR: 'Liga Portugal', BEL: 'Belçika Pro Lig', SCO: 'İskoçya Premiership', KSA: 'Suudi Pro Lig', BRA: 'Brezilya Serie A', ARG: 'Arjantin Ligi', MLS: 'MLS', MX: 'Liga MX',
+  const YAR = { SL: 'Süper Lig', TFF: 'Trendyol 1. Lig', PL: 'Premier Lig', LL: 'La Liga', SA: 'Serie A', BL: 'Bundesliga', L1: 'Ligue 1', ERE: 'Eredivisie', POR: 'Liga Portugal', BEL: 'Belçika Pro Lig', SCO: 'İskoçya Premiership', KSA: 'Suudi Pro Lig', BRA: 'Brezilya Serie A', ARG: 'Arjantin Ligi', MLS: 'MLS', MX: 'Liga MX',
     CL: 'Şampiyonlar Ligi', EL: 'Avrupa Ligi', ECL: 'Konferans Ligi', USC: 'UEFA Süper Kupa', FAC: 'FA Cup', EFL: 'İngiltere Lig Kupası', CDR: 'İspanya Kral Kupası', CIT: 'İtalya Kupası', DFB: 'Almanya Kupası', CDF: 'Fransa Kupası', TUK: 'Türkiye Kupası', KNV: 'Hollanda Kupası', TDP: 'Portekiz Kupası', BCP: 'Belçika Kupası', SFA: 'İskoçya Kupası', CBR: 'Brezilya Kupası', CAR: 'Arjantin Kupası',
     TRSK: 'Türkiye Süper Kupası', ENCS: 'Community Shield', ESSK: 'İspanya Süper Kupası', ITSK: 'İtalya Süper Kupası', DESK: 'Almanya Süper Kupası', FRTC: 'Fransa Süper Kupası', NLSK: 'Hollanda Süper Kupası', PTSK: 'Portekiz Süper Kupası', BESK: 'Belçika Süper Kupası', SASK: 'Suudi Süper Kupası', BRSC: 'Brezilya Süper Kupası', ARTC: 'Arjantin Şampiyonlar Kupası', ARSC: 'Arjantin Süper Kupası', MXCC: 'Campeón de Campeones',
     UNL: 'Uluslar Ligi', WC: 'Dünya Kupası', EURO: 'Avrupa Şampiyonası', WCQE: 'Dünya Kupası Avrupa Elemeleri', EUROQ: 'EURO Elemeleri', COPA: 'Copa América', WCQSA: 'Dünya Kupası G. Amerika Elemeleri', FRI: 'Hazırlık maçı' };
