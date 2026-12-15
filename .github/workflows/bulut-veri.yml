@@ -86,6 +86,8 @@ jobs:
             node tools/fetch-history.mjs --only=teamstats,players,clubs,ekstra --seasons=2026 --budget=1000 --reserve=2500 || true
             # bultendeki (Avrupa + yerel kupa, tum kulup maclari) izsiz takimlarin ligleri: guc modeli + mac/takim sayfasi (ek-form.json; data/ek-lig)
             node tools/fetch-ek-lig.mjs --reserve=2500 || true
+            # izsiz takim oyuncu istatistikleri (sezon toplami; kapsam yoksa mac olay+kadrolarindan) -> api-players ile data/players/api.json
+            node tools/ek-oyuncu.mjs --reserve=2500 --max=500 || true
             node tools/yerel-guncelle.mjs veri || true
           else
             node tools/yerel-tetik.mjs || true

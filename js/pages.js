@@ -1553,7 +1553,7 @@
     return h || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">Bu takım için lig puan durumu verisi yok.</p>`);
   }
   function oyuncuKutusu(n) {
-    const t = TM[n] || {}, ps = (typeof PS !== 'undefined') && (PS[(t.l || '') + '|' + n]);
+    const t = TM[n] || {}, ps = (typeof PS !== 'undefined') && (PS[(t.l || '') + '|' + n] || PS[Object.keys(PS).find(k => k.endsWith('|' + n))]);
     if (!ps || !Array.isArray(ps.p) || !ps.p.length) return '';
     const top = (i, ad) => { const l = ps.p.filter(p => +p[i] > 0).sort((a, b) => b[i] - a[i]).slice(0, 3); return `<div><h4>${ad}</h4>${l.length ? l.map(p => `<div class="kmoy"><span>${E(p[0])}</span><b>${p[i]}</b></div>`).join('') : '<p class="kmbos">Yok</p>'}</div>`; };
     return card('kmoyuncu', `<div class="kmuc">${top(3, 'En çok gol atan')}${top(4, 'En çok asist yapan')}${top(5, 'En çok sarı kart')}</div>${ps.src ? `<p class="kmkay">Kaynak: ${E(KY(ps.src))}</p>` : ''}`);
@@ -1649,13 +1649,17 @@
   let TMS = { n: '', i: -1 };
   // takim maclari: turnuva filtresi (ctx: takim|sezon). Cipler tiklaninca yalniz o turnuvanin maclari
   let YZF = { n: '', k: '' };
+  // ek lig kodu (L<id>) -> kisa lig adi (ek-form.json)
+  const ekLigAd = k => { for (const v of Object.values(EKF)) if (Array.isArray(v.k) && v.k.some(x => x.c === k)) return String(v.lig || k).split(' · ').pop(); return k; };
   const yzSec = (ctx, yar) => (YZF.n === ctx && yar.includes(YZF.k) ? YZF.k : '');
   const yzCip = (ctx, yar, say, top, akt) => yar.length > 1 ? '<div class="kmtm-yz" role="tablist">' + '<button type="button" class="' + (akt ? '' : 'on') + '" data-kmyz="" data-kmyzc="' + E(ctx) + '">Tümü <b>' + top + '</b></button>'
-    + yar.map(k => '<button type="button" class="' + (akt === k ? 'on' : '') + '" data-kmyz="' + E(k) + '" data-kmyzc="' + E(ctx) + '">' + ligLg(k, 'kucuk') + E(yarAd(k)) + ' <b>' + say(k) + '</b></button>').join('') + '</div>' : '';
+    + yar.map(k => '<button type="button" class="' + (akt === k ? 'on' : '') + '" data-kmyz="' + E(k) + '" data-kmyzc="' + E(ctx) + '">' + (/^L\d+$/.test(k) ? E(ekLigAd(k)) : ligLg(k, 'kucuk') + E(yarAd(k))) + ' <b>' + say(k) + '</b></button>').join('') + '</div>' : '';
   function takimTumMaclari(n) {
     const l = R.filter(m => m.h === n || m.a === n).map(m => ({ m, t: m.t }));
     const var_ = new Set(l.map(x => x.m.h + '|' + x.m.a + '|' + new Date(x.t).toISOString().slice(0, 10)));
     BITEN.forEach(x => { if (x.h !== n && x.a !== n) return; const t = Date.parse(x.t); if (!t || var_.has(x.h + '|' + x.a + '|' + new Date(t).toISOString().slice(0, 10))) return; l.push({ b: x, t }); });
+    // 15 Ara 2026: ligi sitede olmayan takim: ek-form.json k (lig + kupa, en cok 20 bitmis mac)
+    try { const e = ekfBul(n); if (e && Array.isArray(e[1].k)) e[1].k.forEach(x => { const t = Date.parse(x.t), h = x.h === e[0] ? n : tkKanon(x.h), a = x.a === e[0] ? n : tkKanon(x.a); if (!t || l.some(y => Math.abs(y.t - t) < 864e5 && ((y.m && y.m.h === h) || (y.b && y.b.h === h)))) return; l.push({ b: { h, a, t: x.t, x: x.x, y: x.y, c: x.c, ln: /^L\d+$/.test(x.c) ? e[1].lig : '' }, t }); }); } catch (er) { }
     l.sort((a, b) => a.t - b.t);
     // tarihi bilinmeyen eski lig maclari (SLG, hafta numarali): R'de ayni rakip/yer/skor yoksa listenin basina
     const T = TM[n], ilk = l.length ? l[0].t : Date.now();
@@ -1694,7 +1698,7 @@
       let sc = null, k = 'wait'; if (m) { const s = stt(m); sc = s.sc; k = s.k; } else if (b) { sc = [b.x, b.y]; k = 'ft'; } else { sc = r0.H ? [r0.f, r0.c] : [r0.c, r0.f]; k = 'ft'; }
       let rz = ''; if (sc && k === 'ft') { const gf = +(h === n ? sc[0] : sc[1]), ga = +(h === n ? sc[1] : sc[0]); rz = gf > ga ? 'g' : gf < ga ? 'm' : 'b'; }
       const orta = sc ? `<i class="kmhap ${rz || 'canli'}">${E(sc[0])} - ${E(sc[1])}</i>` : `<b class="kmtm-s">${hm(x.t)}</b>`;
-      return `<div class="kmtm-r"${m ? ` data-kmm="${E(key(m))}"` : ''}><div class="kmtm-u"><small>${r0 ? (r0.w ? E(r0.w) + '. hafta' : 'Lig maçı') : E(kisaTarih(x.t))}</small><small class="kmtm-l">${E(ligAd(c))}${ligLg(c, 'kucuk')}</small></div>
+      return `<div class="kmtm-r"${m ? ` data-kmm="${E(key(m))}"` : ''}><div class="kmtm-u"><small>${r0 ? (r0.w ? E(r0.w) + '. hafta' : 'Lig maçı') : E(kisaTarih(x.t))}</small><small class="kmtm-l">${b && b.ln ? E(b.ln) : E(ligAd(c))}${b && b.ln ? '' : ligLg(c, 'kucuk')}</small></div>
         <div class="kmtm-m"><span data-tm="${E(h)}">${E(h)}${bd(h)}</span>${orta}<span data-tm="${E(a)}">${bd(a)}${E(a)}</span></div></div>`;
     };
     const ok = (yon, akt) => `<button class="kmok" data-kmtms="${yon}" ${akt ? '' : 'disabled'} aria-label="${yon < 0 ? 'Önceki maçlar' : 'Sonraki maçlar'}">${yon < 0 ? '‹' : '›'}</button>`;
