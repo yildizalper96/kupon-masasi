@@ -89,32 +89,33 @@
     var kurulu = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     var ana = kurulu ? null : (masa() ? null : [IC.tel, ios ? (E ? 'On iPhone: Share → Add to Home Screen' : 'iPhone\'da: Paylaş → Ana Ekrana Ekle') : (E ? 'Add to your home screen from the browser menu' : 'Tarayıcı menüsünden ana ekrana ekle')]);
     return [
-      { c: 'hos', h: E ? 'Welcome to Simuleto' : 'Simuleto\'ya hoş geldin', s: E ? 'Football match analysis and a prediction simulator.' : 'Futbol maç analizi ve tahmin simülatörü.',
-        m: [[IC.veri, E ? 'Every probability is built on real data' : 'Her ihtimal gerçek veriye dayanır'],
-            [IC.kalkan, E ? 'No betting here. No prediction is risk-free' : 'Bahis yaptırmaz. Hiçbir tahmin risksiz değildir'],
-            [IC.kisi, E ? 'Free; you can use it without an account' : 'Ücretsiz; hesapsız da kullanılır']] },
-      { c: 'mac', h: E ? 'Every match of the day' : 'Günün bütün maçları', s: E ? 'Live scores and the strongest pick under each match.' : 'Canlı skor ve her maçın altında en güçlü tahmin.',
-        m: [[IC.takvim, E ? 'Any day from the date strip' : 'Tarih şeridiyle istediğin gün'],
-            [IC.canli, E ? 'Live score and minute' : 'Canlı skor ve dakika'],
-            [IC.yildiz, E ? 'Strongest pick and its chance under each match' : 'Her maçın altında en güçlü tahmin ve ihtimali'],
-            [IC.ara, E ? 'Search teams, leagues and players' : 'Takım, lig ve oyuncu ara'],
-            [IC.kupa, E ? 'Standings and fixtures for each league' : 'Liglerin puan durumu ve fikstürü']] },
-      { c: 'detay', h: E ? 'Inside the match' : 'Maçın içi', s: E ? 'Every prediction shows its reasons.' : 'Her tahmin nedenini gösterir.',
-        m: [[IC.yuzde, E ? 'Win, draw, over/under and both-teams-score chances with odds' : '1-X-2, alt/üst ve karşılıklı gol ihtimali, oranıyla'],
-            [IC.form, E ? 'Form, head-to-head and standings' : 'Form, karşılıklı maçlar ve puan durumu'],
-            [IC.saha, E ? 'Lineups, probable XI and absences' : 'Kadro, muhtemel 11 ve eksikler'],
-            [IC.soru, E ? '"Why this pick?" under every prediction' : 'Her tahminin altında "Neden bu seçim?"']] },
-      { c: 'sim', h: E ? 'Simulator' : 'Simülatör', s: E ? 'Combine your picks and see the real chance.' : 'Seçimlerini birleştir, gerçek ihtimali gör.',
-        m: [[IC.ekle, E ? 'Add a pick from any match with one tap' : 'Herhangi bir maçtan tek dokunuşla seçim ekle'],
-            [IC.yuzde, E ? 'Combined odds and the chance they all hit' : 'Toplam oran ve hepsinin birlikte tutma ihtimali'],
-            [IC.halka, E ? 'Weak link: the pick that drags it down' : 'Zayıf halka: ihtimali en çok düşüren seçim'],
-            [IC.katman, E ? 'Prediction of the day: low, medium, high risk' : 'Günün tahmini: düşük, orta, yüksek risk']] },
-      { c: 'kart', h: E ? 'Your prediction cards' : 'Tahmin kartların', s: E ? 'Save, follow the result, share.' : 'Kaydet, sonucunu takip et, paylaş.',
-        m: [[IC.kart, E ? 'Save your simulation as a prediction card' : 'Simülasyonunu tahmin kartı olarak kaydet'],
-            [IC.onay, E ? 'Hit or missed, marked when the match ends' : 'Maç bitince tuttu / tutmadı işaretlenir'],
-            [IC.veri, E ? 'Prediction history and model confidence' : 'Tahmin geçmişi ve model güveni'],
-            [IC.paylas, E ? 'Share it as an image' : 'Görsel olarak paylaş'],
-            [IC.zil, E ? 'Bell: goals and results of your favourite teams' : 'Zil: favori takımlarının golü ve sonucu']] },
+      { c: 'hos', h: E ? 'Welcome to Simuleto' : 'Simuleto\'ya hoş geldin', s: E ? 'Analyse matches, simulate your prediction. No betting here.' : 'Maçları analiz et, tahminini simüle et. Bahis yaptırmaz.',
+        m: [[IC.veri, E ? 'Model confidence: how often our picks really hit' : 'Model güveni: önerdiğimiz tahminlerin gerçek tutma oranı'],
+            [IC.katman, E ? 'Prediction of the day: low, medium and high risk' : 'Günün tahmini: düşük, orta ve yüksek risk'],
+            [IC.soru, E ? '"Why this pick?" shows the reason behind each pick' : '"Neden bu seçim?" her tahminin dayanağını gösterir'],
+            [IC.kalkan, E ? 'No prediction is risk-free. Not for under-18s' : 'Hiçbir tahmin risksiz değildir. 18 yaş altı için değildir']] },
+      { c: 'mac', h: E ? 'Matches' : 'Maçlar', s: E ? 'Pick a day; matches come league by league.' : 'Bir gün seç, maçlar lig lig gelsin.',
+        m: [[IC.takvim, E ? 'Change the date to open any day\'s matches' : 'Tarihi değiştir, istediğin günün maçlarını aç'],
+            [IC.canli, E ? 'Score and minute when live, result when finished' : 'Canlıda skor ve dakika, bitince sonuç'],
+            [IC.onay, E ? 'After the match, the row shows whether our picks hit' : 'Maç bitince tahminlerin tutup tutmadığı satırda görünür'],
+            [IC.ara, E ? 'Search for a team, league or player' : 'Aramadan takım, lig veya oyuncu bul'],
+            [IC.ok, E ? 'Tap a match to open its page' : 'Bir maça dokun, maç sayfası açılsın']] },
+      { c: 'detay', h: E ? 'Match page' : 'Maç sayfası', s: E ? 'Everything about a match in one place.' : 'Bir maçla ilgili her şey tek yerde.',
+        m: [[IC.yuzde, E ? 'Match result: odds and model probability side by side' : 'Maç sonucu: oran ve model ihtimali yan yana'],
+            [IC.form, E ? 'Standings and last five matches' : 'Puan durumu ve son 5 maç formu'],
+            [IC.saha, E ? 'Tabs: lineups, stats, table, head-to-head, trends' : 'Sekmeler: kadro, istatistik, tablo, karşılıklı maçlar, seriler'],
+            [IC.ekle, E ? 'Before kick-off: "+ Add to simulator" next to each pick' : 'Maç başlamadan: her tahminin yanında "+ Simülatöre ekle"']] },
+      { c: 'sim', h: E ? 'Simulator' : 'Simülatör', s: E ? 'Combine your picks and see the chance they all hit.' : 'Seçimlerini birleştir, birlikte tutma ihtimalini gör.',
+        m: [[IC.ekle, E ? 'Collect picks with "+ Add to simulator" on match pages' : 'Maç sayfalarında "+ Simülatöre ekle" ile seçimleri topla'],
+            [IC.yuzde, E ? 'Odds and chance for each pick, total odds' : 'Her seçimin oranı ve ihtimali, toplam oran'],
+            [IC.halka, E ? 'Card analysis: chance they all hit and a risk label' : 'Kart analizi: birlikte tutma ihtimali ve risk etiketi'],
+            [IC.kart, E ? 'Enter an amount and tap "Save simulation"' : 'Miktarı yaz, "Simülasyonu kaydet"e bas'],
+            [IC.kisi, E ? 'The simulator needs a free account' : 'Simülatör için ücretsiz üyelik gerekir']] },
+      { c: 'kart', h: E ? 'Your prediction cards' : 'Tahmin kartların', s: E ? 'Your saved cards and virtual balance.' : 'Kaydettiğin kartlar ve sanal kasan.',
+        m: [[IC.kart, E ? 'A saved card waits as "Pending"' : 'Kaydedilen kart "Bekliyor" olarak listelenir'],
+            [IC.onay, E ? 'When the matches end: hit or missed, balance updated' : 'Maçlar bitince tuttu / tutmadı, kasan güncellenir'],
+            [IC.takvim, E ? 'Optionally shown on that day\'s Matches page too' : 'İstersen o günün Maçlar sayfasında da görünür'],
+            [IC.paylas, E ? 'Share your card as an image' : 'Kartını görsel olarak paylaş']] },
       { c: 'basla', h: E ? 'You\'re ready' : 'Hazırsın', s: E ? 'You can come back to this guide from the menu.' : 'Bu rehbere menüden tekrar dönebilirsin.',
         m: [[IC.bulut, E ? 'Sign in (optional): cards and settings on every device' : 'Giriş yap (isteğe bağlı): kartların ve ayarların her cihazda'],
             ana,
@@ -140,7 +141,7 @@
     kok.querySelector('.tn-gec').hidden = !!p.son;
     var gir = kok.querySelector('.tn-gir'), uye = false;
     try { uye = !!((window.KMCLOUD && KMCLOUD.on && KMCLOUD.user()) || (typeof FUID !== 'undefined' && FUID)); } catch (e) { }
-    gir.hidden = !p.son || uye;
+    gir.hidden = false; gir.style.visibility = (!p.son || uye) ? 'hidden' : '';   // yer kaplasin: dugmeler her sayfada ayni yerde
     gir.textContent = E ? 'Sign in' : 'Giriş yap';
     kok.querySelector('.tn-say').textContent = (idx + 1) + ' / ' + N;
     g.classList.remove('tn-gir-an'); void g.offsetWidth; g.classList.add('tn-gir-an');
