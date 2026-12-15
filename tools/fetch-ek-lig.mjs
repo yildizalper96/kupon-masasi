@@ -16,7 +16,7 @@ const KEY = process.env.API_FOOTBALL_KEY || envText.match(/^\s*API_FOOTBALL_KEY\
 if (!KEY) { console.error('HATA: API_FOOTBALL_KEY yok.'); process.exit(1); }
 const HOST = 'https://v3.football.api-sports.io';
 const API = path.join(root, 'data', 'api'), EK = path.join(root, 'data', 'ek-lig');
-const LIG = new Set(['SL', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
+const LIG = new Set(['SL', 'TFF', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
 const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const wr = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o)); fs.renameSync(f + '.tmp', f); };
 

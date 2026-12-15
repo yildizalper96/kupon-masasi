@@ -1,4 +1,5 @@
-{"\u0001 \u0001 Beklenen gol: \u0001 \u0001, \u0001 \u0001 (1-X-2 ihtimallerinden ve ligin gol ortalamasından hesaplandı). Bu seçeneğin lig geneli baz oranı %\u0001, bu maçta %\u0001.":"{1} {2} Expected goals: {3} {4}, {5} {6} (calculated from the 1-X-2 probabilities and the league's scoring average). This pick's league-wide base rate is {7}%, in this match {8}%.",
+{
+"\u0001 \u0001 Beklenen gol: \u0001 \u0001, \u0001 \u0001 (1-X-2 ihtimallerinden ve ligin gol ortalamasından hesaplandı). Bu seçeneğin lig geneli baz oranı %\u0001, bu maçta %\u0001.":"{1} {2} Expected goals: {3} {4}, {5} {6} (calculated from the 1-X-2 probabilities and the league's scoring average). This pick's league-wide base rate is {7}%, in this match {8}%.",
 "\u0001 \u0001 beraberlik":"{1} {2} draws",
 "\u0001 \u0001-\u0001 \u0001 · \u0001 — maçı açmak için tekrar dokun":"{1} {2}-{3} {4} · {5} — tap again to open the match",
 "\u0001 %\u0001 · Beraberlik %\u0001 · \u0001 %\u0001":"{1} {2}% · Draw {3}% · {4} {5}%",
@@ -2773,4 +2774,12 @@
 "Faroe Adaları · \u0001":"Faroe Islands · {1}",
 "San Marino · \u0001":"San Marino · {1}",
 "Bu takımın ligi kaynakta yok (amatör/bölgesel lig); maçları Maçlar sekmesinde.":"This team's league isn't in the source (amateur/regional league); see its matches in the Matches tab.",
-"Kaynakta bu takımın maçları için oyuncu verisi (ilk 11, gol, kart) yok.":"The source has no player data (lineups, goals, cards) for this team's matches."}
+"Kaynakta bu takımın maçları için oyuncu verisi (ilk 11, gol, kart) yok.":"The source has no player data (lineups, goals, cards) for this team's matches.",
+"1. Lig":"1. Lig",
+"Türkiye – 1. Lig":"Türkiye – 1. Lig",
+"Süper Lig (doğrudan)":"Super League (direct)",
+"Süper Lig play-off":"Super League play-off",
+"2. Lig'e düşme":"Relegation to 2. Lig",
+"Türkiye 1. Lig":"Türkiye 1. Lig",
+"Birinci Lig":"First League"
+}

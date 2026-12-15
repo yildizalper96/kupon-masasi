@@ -13,7 +13,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const API = path.join(root, 'data', 'api');
 const BITTI = new Set(['FT', 'AET', 'PEN']);
-const LIG = new Set(['SL', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
+const LIG = new Set(['SL', 'TFF', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
 // yerel kupalar: ust lig takimi alt lig takimiyla oynar, rotasyon sik (1 Ara 2026)
 const KUPA_YEREL = new Set(['TUK', 'FAC', 'EFL', 'CDR', 'CIT', 'DFB', 'CDF', 'KNV', 'TDP', 'BCP', 'SFA', 'CBR', 'CAR']);
 // alt lig takimi: sistemdeki liglerde son 400 gunde maci yok (gucu yalniz eski kupa maclarindan, amatorlere karsi -> olculemez)

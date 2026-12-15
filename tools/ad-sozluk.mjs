@@ -23,13 +23,13 @@ const gez = (o, tr) => {
     if (o[0] === '{' || o[0] === '[') { try { gez(JSON.parse(o), tr); return; } catch (e) { } }
     ekle(o, tr);
   } else if (Array.isArray(o)) o.forEach(x => gez(x, tr));
-  else if (o && typeof o === 'object') for (const k in o) { ekle(k, tr); gez(o[k], tr || /^(SL|TUK|TRSK)\|/.test(k)); }
+  else if (o && typeof o === 'object') for (const k in o) { ekle(k, tr); gez(o[k], tr || /^(SL|TFF|TUK|TRSK)\|/.test(k)); }
 };
 const tara = (d, tr) => {
   for (const f of fs.readdirSync(d)) {
     const p = path.join(d, f), st = fs.statSync(p);
-    if (st.isDirectory()) tara(p, tr || /^(SL|TUK|TRSK)$/.test(f));
-    else if (f.endsWith('.json') && f !== 'ad-tr.json') { try { gez(JSON.parse(fs.readFileSync(p, 'utf8')), tr || /^(SL|TUK|TRSK)\.json$/.test(f)); } catch (e) { } }
+    if (st.isDirectory()) tara(p, tr || /^(SL|TFF|TUK|TRSK)$/.test(f));
+    else if (f.endsWith('.json') && f !== 'ad-tr.json') { try { gez(JSON.parse(fs.readFileSync(p, 'utf8')), tr || /^(SL|TFF|TUK|TRSK)\.json$/.test(f)); } catch (e) { } }
   }
 };
 tara(path.join(KOK, 'data'), false);
@@ -47,7 +47,7 @@ const REF = new Set();
 // Super Lig maclarinin hakemleri Turk
 try {
   const L = JSON.parse(fs.readFileSync(path.join(KOK, 'data/fixtures/latest.json'), 'utf8'));
-  const gz = o => { if (Array.isArray(o)) o.forEach(gz); else if (o && typeof o === 'object') { if (/^(SL|TUK|TRSK)$/.test(o.c)) for (const q of [o.rf, o.ref]) if (typeof q === 'string' && q) { const r = q.split(',')[0].trim(); turk.add(r); REF.add(r); } for (const k in o) if (typeof o[k] === 'object') gz(o[k]); } };
+  const gz = o => { if (Array.isArray(o)) o.forEach(gz); else if (o && typeof o === 'object') { if (/^(SL|TFF|TUK|TRSK)$/.test(o.c)) for (const q of [o.rf, o.ref]) if (typeof q === 'string' && q) { const r = q.split(',')[0].trim(); turk.add(r); REF.add(r); } for (const k in o) if (typeof o[k] === 'object') gz(o[k]); } };
   gz(L);
   gz(JSON.parse(fs.readFileSync(path.join(KOK, 'data/fixtures/details.json'), 'utf8')));
 } catch (e) { }

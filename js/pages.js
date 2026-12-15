@@ -2536,6 +2536,8 @@
     ERE: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 7, 'eclp'], [16, 16, 'po'], [17, 18, 'dus']],
     BEL: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 4, 'ecl'], [17, 18, 'dus']], // 2026-27: play-off yok, 18 takim
     SL: [[1, 1, 'cl'], [2, 2, 'clq'], [3, 3, 'elq'], [4, 4, 'ecl'], [16, 18, 'dus']],
+    // TFF 1. Lig (20 takim): 1-2 dogrudan Super Lig, 3-7 play-off (4-7, 5-6 tek mac; final tek mac), 17-20 2. Lig'e duser
+    TFF: [[1, 2, 'cl', 'Süper Lig (doğrudan)'], [3, 7, 'el', 'Süper Lig play-off'], [17, 20, 'dus', '2. Lig\'e düşme']],
     SCO: [[1, 1, 'clq'], [2, 3, 'ecl'], [11, 11, 'po'], [12, 12, 'dus']],
     KSA: [[1, 4, 'cl', 'AFC Şampiyonlar Ligi Elit'], [5, 5, 'clq', 'AFC Şampiyonlar Ligi Elit Eleme'], [6, 6, 'el', 'AFC Şampiyonlar Ligi 2'], [7, 8, 'ecl', 'Körfez Kulüpler Şampiyonlar Ligi'], [16, 18, 'dus']],
     BRA: [[1, 4, 'cl', 'Libertadores'], [5, 5, 'clq', 'Libertadores Eleme'], [6, 11, 'el', 'Copa Sudamericana'], [17, 20, 'dus']],
@@ -2698,7 +2700,7 @@
   const sezonAd = () => { const d = new Date(), y = d.getUTCFullYear(); return d.getUTCMonth() >= 6 ? `${y}/${y + 1}` : `${y - 1}/${y}`; };
   // ===== API-Football gecmis ve sezon verisi (data/api, tools/fetch-history.mjs; 21 Kas 2026) =====
   // Dosyalar tembel yuklenir (tmV: gelince yeniden cizilir). Veri yoksa kart gizlenir; uydurma yok.
-  const APIS = 2026, APIL = new Set(['SL', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
+  const APIS = 2026, APIL = new Set(['SL', 'TFF', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX']);
   const apiJ = yol => tmV('api:' + yol, () => fetch('data/api/' + yol).then(r => r.ok ? r.json() : null).catch(() => null));
   const apiIds = () => { const j = tmV('idsjson', () => fetch('data/teams/ids.json').then(r => r.ok ? r.json() : null)); return (j && j.t) || null; };
   const takimId = n => { const t = apiIds(); return t ? (t[n] || null) : null; };
@@ -2753,7 +2755,7 @@
   }
   // ===== Takim basina tum maclar dizini (data/api/takim/<id>.json, tools/team-index.mjs; istek yok) =====
   // m: [tarihISO, C, S, evId, depId, evGol, depGol, durum, tur], t: { id: ad }
-  const YAR = { SL: 'Süper Lig', PL: 'Premier Lig', LL: 'La Liga', SA: 'Serie A', BL: 'Bundesliga', L1: 'Ligue 1', ERE: 'Eredivisie', POR: 'Liga Portugal', BEL: 'Belçika Pro Lig', SCO: 'İskoçya Premiership', KSA: 'Suudi Pro Lig', BRA: 'Brezilya Serie A', ARG: 'Arjantin Ligi', MLS: 'MLS', MX: 'Liga MX',
+  const YAR = { SL: 'Süper Lig', TFF: '1. Lig', PL: 'Premier Lig', LL: 'La Liga', SA: 'Serie A', BL: 'Bundesliga', L1: 'Ligue 1', ERE: 'Eredivisie', POR: 'Liga Portugal', BEL: 'Belçika Pro Lig', SCO: 'İskoçya Premiership', KSA: 'Suudi Pro Lig', BRA: 'Brezilya Serie A', ARG: 'Arjantin Ligi', MLS: 'MLS', MX: 'Liga MX',
     CL: 'Şampiyonlar Ligi', EL: 'Avrupa Ligi', ECL: 'Konferans Ligi', USC: 'UEFA Süper Kupa', FAC: 'FA Cup', EFL: 'İngiltere Lig Kupası', CDR: 'İspanya Kral Kupası', CIT: 'İtalya Kupası', DFB: 'Almanya Kupası', CDF: 'Fransa Kupası', TUK: 'Türkiye Kupası', KNV: 'Hollanda Kupası', TDP: 'Portekiz Kupası', BCP: 'Belçika Kupası', SFA: 'İskoçya Kupası', CBR: 'Brezilya Kupası', CAR: 'Arjantin Kupası',
     TRSK: 'Türkiye Süper Kupası', ENCS: 'Community Shield', ESSK: 'İspanya Süper Kupası', ITSK: 'İtalya Süper Kupası', DESK: 'Almanya Süper Kupası', FRTC: 'Fransa Süper Kupası', NLSK: 'Hollanda Süper Kupası', PTSK: 'Portekiz Süper Kupası', BESK: 'Belçika Süper Kupası', SASK: 'Suudi Süper Kupası', BRSC: 'Brezilya Süper Kupası', ARTC: 'Arjantin Şampiyonlar Kupası', ARSC: 'Arjantin Süper Kupası', MXCC: 'Campeón de Campeones',
     UNL: 'Uluslar Ligi', WC: 'Dünya Kupası', EURO: 'Avrupa Şampiyonası', WCQE: 'Dünya Kupası Avrupa Elemeleri', EUROQ: 'EURO Elemeleri', COPA: 'Copa América', WCQSA: 'Dünya Kupası G. Amerika Elemeleri', FRI: 'Hazırlık maçı' };

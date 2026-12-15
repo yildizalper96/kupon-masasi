@@ -29,7 +29,8 @@ export function sonucEkle(log = []) {
   for (const m of app.matchAll(/(?:^|[\n`])([A-Z]{2,4})\|([^|\n`]+)\|([^|\n`]+)\|\d+\|\d+/g)) { ekleAd(m[1], m[2]); ekleAd(m[1], m[3]); }
   const TABLOLU = new Set(LIGLER); // app.js'te sabit tablosu olan ligler
   // app.js'te sezonun ilk kismi kodlu mac listesi olarak YOK, yalniz sabit tablo var: sezonun tamami kayda eklenir ve istemci tabloyu buradan hesaplar
-  const TAM_SEZON = new Set(['KSA']);
+  const TAM_SEZON = new Set(['KSA', 'TFF']); // TFF: 15 Ara 2026
+  for (const c of TAM_SEZON) LIGLER.add(c); // kayitta henuz satiri olmasa da (yeni lig) sezon eklensin
   hSat.forEach(l => { const [c, h, a] = l.split('|'); LIGLER.add(c); ekleAd(c, h); ekleAd(c, a); });
   // sabit tablosu olmayan lig (KSA): resmi puan durumundaki uygulama adlari
   for (const c of TAM_SEZON) if (LIGLER.has(c)) for (const r of (rd(`data/standings/${c}.json`) || {}).rows || []) if (r.n) ekleAd(c, r.n);
@@ -90,7 +91,17 @@ export function sonucEkle(log = []) {
       hSat.push(`${m.c}|${h}|${a}|${m.x}|${m.y}|${gg}.${aa}.${d.getUTCFullYear()}`); nL++;
     }
   }
-  if (nL) { hist.h = hSat.join('\n'); hist.at = new Date().toISOString(); wr('data/history/all.json', hist); }
+  // puan silme cezalari (15 Ara 2026, TFF Vanspor -2): tum sezonu kayitta olan liglerde, resmi puan durumunda mac sayisi
+  // kayitla ayniyken puan farki varsa pd["LIG|takim"] = eksik puan. Istemci recalc() puandan duser. Uydurma yok: yalniz resmi tablodan.
+  const pd = {};
+  for (const c of TAM_SEZON) for (const r of (rd(`data/standings/${c}.json`) || {}).rows || []) {
+    const n = kanon(c, r.n); let w = 0, d = 0, pl = 0;
+    for (const l of hSat) { const p = l.split('|'); if (p[0] !== c || (p[1] !== n && p[2] !== n)) continue; pl++; const f = p[1] === n ? +p[3] : +p[4], a = p[1] === n ? +p[4] : +p[3]; if (f > a) w++; else if (f === a) d++; }
+    if (pl && pl === r.pl && Number.isFinite(+r.p) && w * 3 + d - r.p > 0) pd[c + '|' + n] = w * 3 + d - r.p;
+  }
+  const pdDeg = JSON.stringify(pd) !== JSON.stringify(hist.pd || {});
+  if (pdDeg) hist.pd = pd;
+  if (nL || pdDeg) { hist.h = hSat.join('\n'); hist.at = new Date().toISOString(); wr('data/history/all.json', hist); }
   if (res && (nC || nE)) { res.cl = clSat.join('\n'); if (Object.keys(eu).length) res.eu = JSON.stringify(eu); wr('data/results/latest.json', res); }
   log.push(`sonuc-ekle: lig ${nL}, CL ${nC}, EL/ECL ${nE} yeni mac`);
   return log;

@@ -13,7 +13,7 @@ const API = path.join(root, 'data', 'api');
 const SEZON = 2026;
 const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const BITTI = new Set(['FT', 'AET', 'PEN']);
-const LIGLER = ['SL', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX'];
+const LIGLER = ['SL', 'TFF', 'PL', 'LL', 'SA', 'BL', 'L1', 'ERE', 'POR', 'BEL', 'SCO', 'KSA', 'BRA', 'ARG', 'MLS', 'MX'];
 const MILLI = new Set(['UNL', 'WC', 'EURO', 'WCQE', 'EUROQ', 'COPA', 'WCQSA', 'FRI']), MILLI_BAS = SEZON + '-07-01';
 
 const ids = (rd(path.join(root, 'data', 'teams', 'ids.json')) || {}).t || {};

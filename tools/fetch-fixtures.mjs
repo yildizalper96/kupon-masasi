@@ -22,6 +22,7 @@ export const LEAGUES = {
   PL: [39, 'Premier League', 'İngiltere – Premier League', '#7c3aed'], LL: [140, 'LaLiga', 'İspanya – LaLiga', '#ea580c'],
   SA: [135, 'Serie A', 'İtalya – Serie A', '#0ea5e9'], BL: [78, 'Bundesliga', 'Almanya – Bundesliga', '#dc2626'],
   L1: [61, 'Ligue 1', 'Fransa – Ligue 1', '#2563eb'], SL: [203, 'Süper Lig', 'Türkiye – Süper Lig', '#e11d48'],
+  TFF: [204, '1. Lig', 'Türkiye – 1. Lig', '#f43f5e'],
   ERE: [88, 'Eredivisie', 'Hollanda – Eredivisie', '#f97316'], POR: [94, 'Liga Portugal', 'Portekiz – Liga Portugal', '#16a34a'],
   BEL: [144, 'Jupiler Pro League', 'Belçika – Jupiler Pro League', '#eab308'], SCO: [179, 'Scottish Premiership', 'İskoçya – Scottish Premiership', '#0369a1'],
   KSA: [307, 'Saudi Pro League', 'Suudi Arabistan – Saudi Pro League', '#059669'],
@@ -246,7 +247,7 @@ function toMatch(x) {
 if (process.argv.includes('--teams')) {
   const now = new Date();
   const season = +arg('season', now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
-  const list = String(arg('leagues', 'SL,PL,LL,SA,BL,L1,POR,ERE,BEL,SCO,KSA')).split(',').filter(c => LEAGUES[c]);
+  const list = String(arg('leagues', 'SL,TFF,PL,LL,SA,BL,L1,POR,ERE,BEL,SCO,KSA')).split(',').filter(c => LEAGUES[c]);
   let ok = 0; const miss = [];
   for (const c of list) {
     if (remaining !== null && remaining < 12) { console.log('Kota azaldi, durdu.'); break; }
@@ -406,6 +407,7 @@ const LG_ALIASES = {
   FAC: ['FA Cup', 'Ingiltere Kupasi', 'FA Kupasi'], EFL: ['Lig Kupasi', 'EFL Cup', 'League Cup', 'Carabao Cup', 'Ingiltere Lig Kupasi'],
   CDR: ['Copa del Rey', 'Ispanya Kupasi', 'Kral Kupasi'], CIT: ['Coppa Italia', 'Italya Kupasi'],
   DFB: ['DFB-Pokal', 'DFB Pokal', 'Almanya Kupasi', 'Pokal'], CDF: ['Coupe de France', 'Fransa Kupasi'],
+  TFF: ['1. Lig', 'TFF 1. Lig', 'Trendyol 1. Lig', 'Turkiye 1. Lig', 'TFF First League', '1. Lig Turkiye'],
   TUK: ['Turkiye Kupasi', 'Turkish Cup', 'Ziraat Turkiye Kupasi'], KNV: ['KNVB Beker', 'Hollanda Kupasi', 'Beker'],
   TDP: ['Taca de Portugal', 'Portekiz Kupasi'], BCP: ['Belcika Kupasi', 'Belgian Cup'], SFA: ['Iskocya Kupasi', 'Scottish Cup'],
   USC: ['UEFA Super Kupa', 'Super Kupa', 'UEFA Super Cup', 'Super Cup'],

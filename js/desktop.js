@@ -14,7 +14,7 @@
   app.parentNode.insertBefore(dz, app);
   dz.append(sol, app, sag);
 
-  const ONE = ['SL', 'PL', 'CL', 'LL', 'SA', 'BL', 'EL', 'L1', 'ECL', 'POR', 'ERE', 'BEL', 'SCO', 'KSA'];
+  const ONE = ['SL', 'TFF', 'PL', 'CL', 'LL', 'SA', 'BL', 'EL', 'L1', 'ECL', 'POR', 'ERE', 'BEL', 'SCO', 'KSA'];
   function ligAdi(c) {
     try { if (LGNM[c]) return LGNM[c]; } catch (e) { }
     try { const ln = LN[c]; if (ln) return ln.split(' – ').pop(); } catch (e) { }
@@ -34,7 +34,7 @@
     SCO: '<rect width="24" height="24" fill="#0065bd"/><path d="M0 0L24 24M24 0L0 24" stroke="#fff" stroke-width="4"/>',
     KSA: '<rect width="24" height="24" fill="#006c35"/><rect x="5" y="14" width="14" height="1.8" rx=".9" fill="#fff"/>', EU: AB,
   };
-  const ULKE = { SL: 'TR', PL: 'ENG', LL: 'ESP', SA: 'ITA', BL: 'GER', L1: 'FRA', POR: 'POR', ERE: 'NED', BEL: 'BEL', SCO: 'SCO', KSA: 'KSA', CL: 'EU', EL: 'EU', ECL: 'EU', UNL: 'EU', USC: 'EU', FAC: 'ENG', EFL: 'ENG', CDR: 'ESP', CIT: 'ITA', DFB: 'GER', CDF: 'FRA', TUK: 'TR', KNV: 'NED', TDP: 'POR', BCP: 'BEL', SFA: 'SCO' };
+  const ULKE = { SL: 'TR', TFF: 'TR', PL: 'ENG', LL: 'ESP', SA: 'ITA', BL: 'GER', L1: 'FRA', POR: 'POR', ERE: 'NED', BEL: 'BEL', SCO: 'SCO', KSA: 'KSA', CL: 'EU', EL: 'EU', ECL: 'EU', UNL: 'EU', USC: 'EU', FAC: 'ENG', EFL: 'ENG', CDR: 'ESP', CIT: 'ITA', DFB: 'GER', CDF: 'FRA', TUK: 'TR', KNV: 'NED', TDP: 'POR', BCP: 'BEL', SFA: 'SCO' };
   let bid = 0;
   function bayrak(c) { const y = bayrak0(c); return typeof window.kmLigLogo === 'function' ? window.kmLigLogo(c, y) : y; }
   function bayrak0(c) {

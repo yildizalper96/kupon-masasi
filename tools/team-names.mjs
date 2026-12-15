@@ -5,7 +5,7 @@
 //  2) Bir ad ids.json'da baska kimlikle kayitliysa yeni kulup "<ad> (<ulke>)" adini alir.
 export const GRUP = {
   PL: 'ENG', FAC: 'ENG', EFL: 'ENG', ENCS: 'ENG', LL: 'ESP', CDR: 'ESP', ESSK: 'ESP', SA: 'ITA', CIT: 'ITA', ITSK: 'ITA',
-  BL: 'GER', DFB: 'GER', DESK: 'GER', L1: 'FRA', CDF: 'FRA', FRTC: 'FRA', SL: 'TUR', TUK: 'TUR', TRSK: 'TUR',
+  BL: 'GER', DFB: 'GER', DESK: 'GER', L1: 'FRA', CDF: 'FRA', FRTC: 'FRA', SL: 'TUR', TFF: 'TUR', TUK: 'TUR', TRSK: 'TUR',
   ERE: 'NED', KNV: 'NED', NLSK: 'NED', POR: 'POR', TDP: 'POR', PTSK: 'POR', BEL: 'BEL', BCP: 'BEL', BESK: 'BEL',
   SCO: 'SCO', SFA: 'SCO', KSA: 'KSA', SASK: 'KSA', BRA: 'BRA', CBR: 'BRA', BRSC: 'BRA', ARG: 'ARG', CAR: 'ARG', ARTC: 'ARG', ARSC: 'ARG',
   MLS: 'USA', MX: 'MEX', MXCC: 'MEX', CL: 'EUR', EL: 'EUR', ECL: 'EUR', USC: 'EUR',
