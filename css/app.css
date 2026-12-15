@@ -3132,9 +3132,13 @@ html.tn-acik,html.tn-acik body{overflow:hidden}
 .tn-gec{margin-left:auto;background:none;border:0;color:var(--mut);font:600 15px var(--f);padding:8px 4px;cursor:pointer}
 .tn-gec[hidden]+.tn-x{margin-left:auto}
 .tn-x{display:none;background:var(--sf2,var(--sf));border:1px solid var(--ln);color:var(--ink);width:34px;height:34px;border-radius:50%;place-items:center;cursor:pointer}
-.tn-gor{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px 0}
-.tn-cz{display:none;width:min(300px,78vw);flex-direction:column;gap:10px;animation:tnCz .35s ease-out}
+.tn-gor{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:stretch;justify-content:center;padding:14px 0 0}
+.tn-cz{display:none;height:100%;width:100%;justify-content:center;align-items:flex-end;animation:tnCz .35s ease-out}
 .tn-cz.on{display:flex}
+.tn-tel{width:min(300px,80vw);height:100%;max-height:560px;border:7px solid #2b2f37;border-bottom:0;border-radius:34px 34px 0 0;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.45)}
+.tn-tel img{display:block;width:100%;height:auto}
+.tn-sema{display:none;width:min(300px,78vw);flex-direction:column;gap:10px;align-self:center}
+.tn-cz.yok .tn-tel{display:none}.tn-cz.yok .tn-sema{display:flex}
 @keyframes tnCz{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .tn-alt{background:var(--sf);border:1px solid var(--ln);border-bottom:0;border-radius:26px 26px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
 .tn-yazi h2{margin:0;font:700 25px/1.15 var(--f);letter-spacing:-.02em}
@@ -3201,7 +3205,7 @@ html.tn-acik,html.tn-acik body{overflow:hidden}
 .tn-ikon{display:grid;grid-template-columns:repeat(2,72px);gap:16px;justify-content:center}
 .tn-ikon span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--brand,var(--acc)),color-mix(in srgb,var(--brand) 40%,#2dd4bf));color:#0b1020}
 .tn-ikon svg{width:30px;height:30px}
-@media (max-height:700px){.tn-cz{transform:scale(.82);transform-origin:center}.tn-yazi ul{min-height:0}.tn-yazi h2{font-size:22px}.tn-alt{padding-top:16px}}
+@media (max-height:700px){.tn-sema{transform:scale(.82);transform-origin:center}.tn-yazi ul{min-height:0}.tn-yazi h2{font-size:22px}.tn-alt{padding-top:16px}}
 @media (max-height:600px){.tn-gor{display:none}}
 /* masaustu / tablet: ortada pencere, solda cizim, sagda yazi */
 @media (min-width:760px){
@@ -3210,8 +3214,9 @@ html.tn-acik,html.tn-acik body{overflow:hidden}
   .tn-ust{grid-column:1/-1;padding:16px 18px 0 22px;font-size:20px}
   .tn-say{display:inline;margin-left:8px}
   .tn-gec{display:none}.tn-x{display:grid;margin-left:auto}
-  .tn-gor{padding:0 10px 24px}
-  .tn-cz{width:300px}
+  .tn-gor{padding:4px 10px 0}
+  .tn-tel{width:290px;max-height:540px;border-bottom:0}
+  .tn-sema{width:300px;margin-bottom:auto;margin-top:auto}
   .tn-alt{border:0;border-radius:0;background:none;box-shadow:none;padding:12px 30px 26px 10px;display:flex;flex-direction:column}
   .tn-yazi{flex:1}
   .tn-yazi h2{font-size:28px}

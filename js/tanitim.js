@@ -2,7 +2,8 @@
 // Kim gorur: yeni ziyaretci, 18+ notunu (km_18, yasal.js) onayladiktan hemen sonra, yalniz ana sayfadaysa (#/ ya da bos).
 // Dogrudan bir mac/takim linkiyle gelen once icerigi gorur; tanitim sonraki duz acilista (km_tanitim='bekle').
 // Eski kullanici (yukleniste km_18 zaten var) otomatik gormez; menu > "Nasil kullanilir" ile herkes acabilir.
-// Metinler TR + EN burada (translate=no; I18N katmani dokunmaz). Cizimler semadir: takim adi, skor, oran uydurulmaz.
+// Metinler TR + EN burada (translate=no; I18N katmani dokunmaz). Gorseller sitenin gercek ekranlari (img/tanitim, tools/tanitim-gorsel.mjs);
+// inmezse sema cizim gosterilir (takim adi, skor, oran uydurulmaz).
 (function () {
   var K = 'km_tanitim';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -80,6 +81,7 @@
     }
   };
 
+  var GOR = { hos: 'hos', mac: 'mac', detay: 'detay', sim: 'sim', kart: 'kart', basla: 'menu' };
   function sayfalar() {
     var E = en();
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !window.MSStream;
@@ -122,7 +124,10 @@
   var kok = null, idx = 0, S = [], once = null;
   function ciz() {
     var E = en(), p = S[idx], N = S.length;
-    kok.querySelector('.tn-gor').innerHTML = S.map(function (s, i) { return '<div class="tn-cz' + (i === idx ? ' on' : '') + '" data-c="' + s.c + '">' + CIZ[s.c]() + '</div>'; }).join('');
+    // gercek ekran goruntusu (tools/tanitim-gorsel.mjs uretir); inmezse sema cizim
+    kok.querySelector('.tn-gor').innerHTML = S.map(function (s, i) {
+      return '<div class="tn-cz' + (i === idx ? ' on' : '') + '" data-c="' + s.c + '"><div class="tn-tel"><img src="img/tanitim/' + (E ? 'en' : 'tr') + '-' + GOR[s.c] + '.jpg" alt="" decoding="async" onerror="this.closest(\'.tn-cz\').classList.add(\'yok\')"></div><div class="tn-sema">' + CIZ[s.c]() + '</div></div>';
+    }).join('');
     var g = kok.querySelector('.tn-yazi');
     g.innerHTML = '<h2 id="tn-h">' + p.h + '</h2><p class="tn-s">' + p.s + '</p><ul>' + p.m.map(function (x) { return '<li><i>' + x[0] + '</i><span>' + x[1] + '</span></li>'; }).join('') + '</ul>';
     kok.querySelector('.tn-nok').innerHTML = S.map(function (s, i) { return '<button type="button" class="' + (i === idx ? 'on' : '') + '" data-tn-git="' + i + '" aria-label="' + (i + 1) + '/' + N + '"></button>'; }).join('');
