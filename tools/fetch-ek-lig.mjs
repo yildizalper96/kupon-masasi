@@ -1,4 +1,4 @@
-// Ek ligler (7 Ara 2026): Avrupa kupalarinda (CL/EL/ECL) ligini takip etmedigimiz takimlar icin, guc modelinin tahmin
+// Ek ligler (7 Ara 2026; 15 Ara 2026 genisledi): bultendeki (Avrupa + yerel kupalar + latest.json) ligini takip etmedigimiz takimlar icin
 // yapabilmesi kadar lig fiksturu cekilir. Sitede GOSTERILMEZ: data/ek-lig/ yayina girmez (build-site kopyalamaz), yalniz
 // tools/model-guc.mjs okur. Istek: takim basina 1 (/leagues) + lig-sezon basina 1 (/fixtures).
 // Kullanim: node tools/fetch-ek-lig.mjs [--gun=21] [--reserve=2000]
@@ -37,13 +37,24 @@ for (const c of LIG) for (const s of ['2025', '2026']) {
   const j = rd(path.join(API, c, s, 'fixtures.json')); if (!j?.m) continue;
   for (const x of j.m) if (Date.parse(x[1]) > simdi - 400 * 864e5) { izli.add(x[2]); izli.add(x[3]); }
 }
-// 2) yaklasan Avrupa kupasi maclarinda izsiz takimlar
+// 2) yaklasan kupa maclarinda (Avrupa + yerel kupalar; 15 Ara 2026 kullanici istegi: Copa del Rey'de Zaragoza bos kaliyordu)
+//    ve bultendeki (latest.json) tum kulup maclarinda izsiz takimlar
+const KUPA = ['CL', 'EL', 'ECL', 'USC', 'FAC', 'EFL', 'CDR', 'CIT', 'DFB', 'CDF', 'TUK', 'KNV', 'TDP', 'BCP', 'SFA', 'CBR', 'CAR', 'ARSC', 'BRSC', 'MXCC', 'FRTC', 'ARTC', 'DESK', 'ENCS', 'ESSK', 'ITSK', 'NLSK', 'PTSK', 'SASK', 'TRSK'];
+const MILLI = new Set(['UNL', 'WC', 'EURO', 'WCQE', 'EUROQ', 'COPA', 'WCQSA', 'FRI']);
 const gerek = new Map();
-for (const c of ['CL', 'EL', 'ECL']) {
-  const j = rd(path.join(API, c, '2026', 'fixtures.json')); if (!j?.m) continue;
+for (const c of KUPA) for (const s of ['2025', '2026']) {
+  const j = rd(path.join(API, c, s, 'fixtures.json')); if (!j?.m) continue;
   for (const x of j.m) {
     const t = Date.parse(x[1]); if (!(t > simdi - 864e5 && t < simdi + GUN * 864e5)) continue;
     for (const id of [x[2], x[3]]) if (id && !izli.has(id)) gerek.set(id, (j.tn && j.tn[id]) || id);
+  }
+}
+{
+  const L = rd(path.join(root, 'data', 'fixtures', 'latest.json'));
+  for (const m of L?.m || []) {
+    if (MILLI.has(m.c)) continue;
+    const t = Date.parse(m.t); if (!(t > simdi - 864e5 && t < simdi + GUN * 864e5)) continue;
+    if (m.hi && !izli.has(m.hi)) gerek.set(m.hi, m.h); if (m.ai && !izli.has(m.ai)) gerek.set(m.ai, m.a);
   }
 }
 console.log('izsiz takim:', gerek.size);
@@ -53,7 +64,9 @@ try {
   for (const [id, ad] of gerek) {
     if (TK[id]) continue;
     const j = await api(`/leagues?team=${id}&current=true`);
-    const l = (j.response || []).find(r => r.league?.type === 'League');
+    const ll = (j.response || []).filter(r => r.league?.type === 'League'), yil = r => Math.max(0, ...(r.seasons || []).map(x => x.year || 0));
+    ll.sort((p, q) => (/play-?off|promotion|relegation/i.test(p.league.name) - /play-?off|promotion|relegation/i.test(q.league.name)) || (yil(q) - yil(p))); // asil lig, en guncel sezon
+    const l = ll[0];
     TK[id] = l ? { lig: l.league.id, ad: l.league.name, ulke: l.country?.name, s: l.seasons?.[0]?.year, at: new Date().toISOString() } : { lig: null, at: new Date().toISOString() };
     console.log(' ', ad, '->', TK[id].lig ? `${TK[id].ulke} ${TK[id].ad} (${TK[id].lig})` : 'lig yok');
   }

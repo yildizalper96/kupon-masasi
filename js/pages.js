@@ -749,8 +749,8 @@
   acilisSonrasi(disfYukle); (window.kmReloaders = window.kmReloaders || []).push(disfYukle);
   // ad farki toleransi: uygulama "Shakhtar Donetsk", veri "Shakhtar"
   // ek lig takimlarinin son lig maclari (7 Ara 2026, tools/ek-form.mjs; ligi sitede yok): {t:{ad:{id,lig,m:[{t,w,h,a,x,y}]}}, id:{ad:id}}
-  let EKF = {};
-  const ekfYukle = () => fetch('data/fixtures/ek-form.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { EKF = j.t; try { Object.entries(j.id || {}).forEach(([n, id]) => window.kmTeamIdEk && kmTeamIdEk(n, id)); } catch (e) { } try { render(); } catch (e) { } } }).catch(() => { });
+  let EKF = {}, EKLT = {};
+  const ekfYukle = () => fetch('data/fixtures/ek-form.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { EKF = j.t; EKLT = j.lt || {}; try { Object.entries(j.id || {}).forEach(([n, id]) => window.kmTeamIdEk && kmTeamIdEk(n, id)); } catch (e) { } try { render(); } catch (e) { } } }).catch(() => { });
   acilisSonrasi(ekfYukle); (window.kmReloaders = window.kmReloaders || []).push(ekfYukle);
   const ekfBul = n => { if (EKF[n]) return [n, EKF[n]]; const k = nrm(n); for (const a in EKF) { const b = nrm(a); if (b === k || (b.length >= 5 && (k.startsWith(b + ' ') || b.startsWith(k + ' ')))) return [a, EKF[a]]; } return null; };
   // SLG satir bicimine cevir (yeniden eskiye): {w,H,o,f,c,r}
@@ -1545,6 +1545,11 @@
     const t = TM[n];
     const h = t && t.l ? tabloLig(t.l, vurgu || [n]) : '';
     if (!h) { const v = milliV(n), mt = v ? milliE28(n, v) + milliTablo(n, v) : ''; if (mt) return mt; }
+    // 15 Ara 2026: ligi sitede olmayan takim (kupada alt lig takimi): ek-form.json lt tablosu (bitmis lig maclarindan hesap)
+    if (!h) try {
+      const e = ekfBul(n), t = e && e[1].li && EKLT[e[1].li];
+      if (t) return card('kmtablo', `<h3 class="kmb">${E(t.ad)}</h3><table><thead><tr><th>#</th><th class="tk">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>+/-</th><th>AV</th><th>PUAN</th></tr></thead><tbody>${t.r.map((v, i) => `<tr class="${v[0] === e[0] ? 'hl' : ''}"><td>${i + 1}</td><td class="tk">${bd(v[0])}<span>${E(v[0])}</span></td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td><td>${v[5]}-${v[6]}</td><td>${v[5] - v[6] > 0 ? '+' : ''}${v[5] - v[6]}</td><td>${v[7]}</td></tr>`).join('')}</tbody></table>`);
+    } catch (er) { }
     return h || card('kmtablo', `<h3 class="kmb">Puan durumu</h3><p class="kmbos">Bu takım için lig puan durumu verisi yok.</p>`);
   }
   function oyuncuKutusu(n) {

@@ -293,6 +293,11 @@ for (const m of cand) {
     // Maci yakin takimin kadrosu 3 gunden eskiyse yenilenir; digerleri 7 gun.
     const yakin = new Set();
     for (const m of latest.m || []) { const t = Date.parse(m.t); if (t > now - HRS(2) && t < now + HRS(48)) { yakin.add(m.h); yakin.add(m.a); } }
+    // 15 Ara 2026: listemizde (ids.json) olmayan ama bultende maci olan kulup (kupada alt lig takimi vb.) da kadrosunu alir
+    for (const m of latest.m || []) {
+      if (NATIONAL.has(m.c)) continue; const t = Date.parse(m.t); if (!(t > now - HRS(2) && t < now + HRS(7 * 24))) continue;
+      if (m.hi && !ids[m.h]) ids[m.h] = m.hi; if (m.ai && !ids[m.a]) ids[m.a] = m.ai;
+    }
     const SQMIN = +arg('squad-min', 1500); // kalan kota bunun altina inince kadro cekimi durur
     const ONLY = String(arg('squad-teams', '')).split(',').map(x => x.trim()).filter(Boolean); // elle: yalnizca bu takimlar (uygulama adlari)
     const todo = Object.entries(ids)
