@@ -3188,6 +3188,8 @@ html.tn-acik,html.tn-acik body{overflow:hidden}
 .tn-ib{color:var(--brand,var(--acc));display:grid}
 .tn-risk{display:flex;gap:6px;justify-content:center}
 .tn-risk span{font:600 12px var(--f);padding:6px 10px;border-radius:99px;border:1px solid var(--ln);color:var(--mut)}.tn-risk .on{color:var(--ink);border-color:var(--ink)}
+/* kisa telefon ekrani: kart sikisir, ekran goruntusune yer kalir */
+@media (max-width:759px) and (max-height:780px){.tn-ust{padding:10px 18px 0}.tn-gor{padding-top:8px}.tn-alt{padding:16px 18px calc(12px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}.tn-yazi h2{font-size:21px}.tn-s{font-size:13.5px;margin:3px 0 9px}.tn-yazi ul{gap:6px;min-height:124px}.tn-yazi li{font-size:13.5px;gap:9px;line-height:1.25}.tn-yazi li i svg{width:16px;height:16px}.tn-nok{margin:10px 0}.tn-ileri{height:46px;font-size:16px}.tn-geri{width:46px}.tn-gir{margin-top:6px}}
 .tn-ss{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:10px}
 .tn-ss>span{flex:1;display:flex;flex-direction:column;gap:6px}
 .tn-ss.z{background:color-mix(in srgb,var(--warn) 14%,transparent);outline:1px dashed var(--warn)}
@@ -3206,7 +3208,7 @@ html.tn-acik,html.tn-acik body{overflow:hidden}
 .tn-ikon span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--brand,var(--acc)),color-mix(in srgb,var(--brand) 40%,#2dd4bf));color:#0b1020}
 .tn-ikon svg{width:30px;height:30px}
 @media (max-height:700px){.tn-sema{transform:scale(.82);transform-origin:center}.tn-yazi ul{min-height:0}.tn-yazi h2{font-size:22px}.tn-alt{padding-top:16px}}
-@media (max-height:600px){.tn-gor{display:none}}
+@media (max-height:600px){.tn-gor{display:none}.tn-alt{margin-top:auto}}
 /* masaustu / tablet: ortada pencere, solda cizim, sagda yazi */
 @media (min-width:760px){
   .kmtn{align-items:center;padding:24px;backdrop-filter:blur(4px)}
