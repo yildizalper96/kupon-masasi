@@ -10,6 +10,7 @@
   function en() { try { return (typeof LANG !== 'undefined' ? LANG : document.documentElement.lang) === 'en'; } catch (e) { return false; } }
   function duz() { var h = location.hash || ''; return h === '' || h === '#' || h === '#/'; }
   function masa() { return window.matchMedia('(min-width:1100px)').matches; }
+  function buyuk() { return masa() && window.matchMedia('(min-height:600px)').matches; }
 
   var I = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
   var IC = {
@@ -123,10 +124,12 @@
 
   var kok = null, idx = 0, S = [], once = null;
   function ciz() {
-    var E = en(), p = S[idx], N = S.length;
+    var E = en(), p = S[idx], N = S.length; sonBuyuk = buyuk();
     // gercek ekran goruntusu (tools/tanitim-gorsel.mjs uretir); inmezse sema cizim
     kok.querySelector('.tn-gor').innerHTML = S.map(function (s, i) {
-      return '<div class="tn-cz' + (i === idx ? ' on' : '') + '" data-c="' + s.c + '"><div class="tn-tel"><img src="img/tanitim/' + (E ? 'en' : 'tr') + '-' + GOR[s.c] + '.jpg" alt="" decoding="async" onerror="this.closest(\'.tn-cz\').classList.add(\'yok\')"></div><div class="tn-sema">' + CIZ[s.c]() + '</div></div>';
+      // masaustu (>=1100, sitenin masaustu duzeni): tarayici cercevesinde masaustu goruntusu; telefon/tablet: telefon cercevesi
+      var ds = buyuk(), cer = ds ? '<div class="tn-pc"><div class="tn-pcb"><i></i><i></i><i></i><span>simuleto.com</span></div>' : '<div class="tn-tel">';
+      return '<div class="tn-cz' + (i === idx ? ' on' : '') + '" data-c="' + s.c + '">' + cer + '<img src="img/tanitim/' + (E ? 'en' : 'tr') + '-' + (ds ? 'd-' : '') + GOR[s.c] + '.jpg" alt="" decoding="async" onerror="this.closest(\'.tn-cz\').classList.add(\'yok\')"></div><div class="tn-sema">' + CIZ[s.c]() + '</div></div>';
     }).join('');
     var g = kok.querySelector('.tn-yazi');
     g.innerHTML = '<h2 id="tn-h">' + p.h + '</h2><p class="tn-s">' + p.s + '</p><ul>' + p.m.map(function (x) { return '<li><i>' + x[0] + '</i><span>' + x[1] + '</span></li>'; }).join('') + '</ul>';
@@ -191,6 +194,8 @@
     ciz();
     if (window.matchMedia('(hover:hover)').matches) setTimeout(function () { if (kok) kok.querySelector('.tn-ileri').focus({ preventScroll: true }); }, 50);   // telefonda odak cercevesi gorunmesin
   }
+  var sonBuyuk = null;
+  window.addEventListener('resize', function () { if (!kok) return; var b = buyuk(); if (b !== sonBuyuk) { sonBuyuk = b; ciz(); } });
   window.kmTanitim = { ac: ac, kapat: kapat };
   window.addEventListener('kmdil', function () { if (kok) { S = sayfalar(); ciz(); } });
 
