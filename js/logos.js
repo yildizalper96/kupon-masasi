@@ -26,6 +26,8 @@
   window.kmLogoOk = (el, id) => { LL[id] = 1; try { el.classList.add('ok'); (el.parentNode || el).classList.add('hl'); } catch (e) { } };
   window.kmLogoErr = el => { try { if (kmLogoYerelHata(el)) return; if (!el.dataset.r) { el.dataset.r = '1'; const s = el.src; setTimeout(() => { el.src = s + (s.indexOf('?') < 0 ? '?r=1' : ''); }, 800); } else el.remove(); } catch (e) { el.remove(); } };
   // milli takim (Uluslar Ligi) logolari bayraktir: telefonda yuvarlak kesilir (class mf)
+  // Uluslar Ligi disindaki milli takimlar da (Guney Kore, Japonya...) bayrak logolu (15 Ara 2026): API kimlikleri, data/api/milli/index.json
+  const MID = new Set([1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,767,768,769,770,771,772,773,774,775,776,777,778,1090,1091,1092,1093,1094,1095,1096,1097,1098,1099,1100,1101,1102,1103,1104,1105,1106,1107,1108,1109,1110,1111,1112,1113,1114,1115,1116,1117,1118,1501,1504,1508,1531,1532,1533,1548,1567,1568,1569,2379,2380,2381,2382,2383,2384,2385,2386,4673,5529,5530]);
   let MS = null, MN = -1;
   const milli = n => { try { if (MN !== R.length) { MS = new Set(); R.forEach(m => { if (m.c === 'UNL') { MS.add(m.h); MS.add(m.a); } }); MN = R.length; } return MS.has(n); } catch (e) { return false; } };
   window.kmLogo = function (n) {
@@ -33,7 +35,7 @@
     if (!id) return '';
     // bir kez yuklenen logo (LL) yeniden cizimde dogrudan gorunur (ok): bas harf/bos daire an bile gorunmez.
     // yukleme hatasinda bir kez yeniden denenir; ancak o da olmazsa bas harf rozeti kalir.
-    return `<img class='tlg${milli(n) ? ' mf' : ''}${LL[id] ? ' ok' : ''}' src='${kmTakimLogo(id)}' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' onload='kmLogoOk(this,${id})' onerror='kmLogoErr(this)'>`;
+    return `<img class='tlg${milli(n) || MID.has(+id) ? ' mf' : ''}${LL[id] ? ' ok' : ''}' src='${kmTakimLogo(id)}' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' onload='kmLogoOk(this,${id})' onerror='kmLogoErr(this)'>`;
   };
   const idYukle = () => fetch('data/teams/ids.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !j.t) return;

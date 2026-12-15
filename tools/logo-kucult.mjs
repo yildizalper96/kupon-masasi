@@ -34,7 +34,10 @@ if (process.argv.includes('--genis')) for (const lg of fs.readdirSync(path.join(
 const dT = path.join(root, 'img', 't'), dL = path.join(root, 'img', 'l');
 fs.mkdirSync(dT, { recursive: true }); fs.mkdirSync(dL, { recursive: true });
 const is = [];
-for (const id of T) if (HEPSI || !fs.existsSync(path.join(dT, id + '.png'))) is.push({ u: `https://media.api-sports.io/football/teams/${id}.png`, o: path.join(dT, id + '.png') });
+// elle verilen dekupe armalar (15 Ara 2026): tools/logo-ozel/<id>.png varsa API logosu yerine o kucultulur (or. Eyupspor 3588: API'deki beyaz daireli eski arma yerine kalkan)
+const dO = path.join(root, 'tools', 'logo-ozel'), OZ = new Set(fs.existsSync(dO) ? fs.readdirSync(dO).filter(f => /^\d+\.png$/.test(f)).map(f => +f.slice(0, -4)) : []);
+const ozelEski = id => { const o = path.join(dT, id + '.png'); return !fs.existsSync(o) || fs.statSync(o).mtimeMs < fs.statSync(path.join(dO, id + '.png')).mtimeMs; };
+for (const id of T) if (HEPSI || !fs.existsSync(path.join(dT, id + '.png')) || (OZ.has(id) && ozelEski(id))) is.push({ u: OZ.has(id) ? 'file:' + id : `https://media.api-sports.io/football/teams/${id}.png`, o: path.join(dT, id + '.png') });
 for (const id of L) if (HEPSI || !fs.existsSync(path.join(dL, id + '.png'))) is.push({ u: `https://media.api-sports.io/football/leagues/${id}.png`, o: path.join(dL, id + '.png') });
 console.log(`takim ${T.size}, lig ${L.size}; uretilecek ${is.length}`);
 
@@ -47,9 +50,9 @@ if (is.length) {
       while (i < is.length) {
         const x = is[i++];
         try {
-          const r = await fetch(x.u);
-          if (!r.ok) continue;
-          const b = Buffer.from(await r.arrayBuffer());
+          let b;
+          if (x.u.startsWith('file:')) b = fs.readFileSync(path.join(dO, x.u.slice(5) + '.png'));
+          else { const r = await fetch(x.u); if (!r.ok) continue; b = Buffer.from(await r.arrayBuffer()); }
           if (b.length < 100) continue;
           x.g = path.join(tmp, ok++ + '.png'); fs.writeFileSync(x.g, b);
         } catch (e) { }
@@ -81,9 +84,9 @@ foreach($s in Get-Content -LiteralPath '${path.join(tmp, 'liste.txt')}' -Encodin
 // beyaz kare arka planli takim logolari saydamlastirilir (tools/logo-arkaplan.mjs; islenmis olani atlar)
 try { console.log(execFileSync(process.execPath, [path.join(root, 'tools', 'logo-arkaplan.mjs')], { encoding: 'utf8' }).trim()); } catch (e) { }
 
-// listede olmayan (artik kullanilmayan) ve kucultulemeyen dosyalar silinir
+// kucultulemeyen (gecersiz/buyuk) dosyalar silinir; listede olmayan eski logolar KALIR (15 Ara 2026: gecmis/kupa/kariyer sayfalarinda hala gorunuyorlar)
 const boyut = f => { const b = fs.readFileSync(f); return b.length > 24 && b.toString('latin1', 12, 16) === 'IHDR' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : [0, 0]; };
-for (const [d, S] of [[dT, T], [dL, L]]) for (const f of fs.readdirSync(d)) { const id = +f.replace('.png', ''), p = path.join(d, f), [w, h] = boyut(p); if (!S.has(id) || !w || w > BOY || h > BOY) fs.rmSync(p); }
+for (const [d, S] of [[dT, T], [dL, L]]) for (const f of fs.readdirSync(d)) { const id = +f.replace('.png', ''), p = path.join(d, f), [w, h] = boyut(p); if (!w || w > BOY || h > BOY) fs.rmSync(p); }
 // istemci listesi: yalniz gercekten var olan dosyalar (kucuk ve gecerli)
 const var_ = d => fs.readdirSync(d).filter(f => /^\d+\.png$/.test(f) && fs.statSync(path.join(d, f)).size > 60).map(f => +f.slice(0, -4)).sort((a, b) => a - b);
 const vt = var_(dT), vl = var_(dL);
