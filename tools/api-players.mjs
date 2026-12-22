@@ -47,6 +47,8 @@ const nrm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replac
 const ayni = (a, b) => { const x = nrm(a).split(/[ .]+/).filter(Boolean), y = nrm(b).split(/[ .]+/).filter(Boolean); return x.length && y.length && x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0] && (x[0].length === 1 || y[0].length === 1 || x[0] === y[0]); };
 const out = {}; let n = 0, oy = 0;
 const gun = t => t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+// 22 Ara 2026: API bazi oyuncularin adini bos (null) donduruyor; adsiz kayit yazilmaz (sitede oyuncu aramasi cokuyordu)
+const adsizSil = p => { for (let i = p.length; i--;) if (!p[i][0]) p.splice(i, 1); };
 for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json$/.test(x))) {
   const tid = +f.replace('.json', ''), j = rd(path.join(API, 'oyuncu', f)); if (!j || !j.p) continue;
   const ad = UAD[tid]; if (!ad) continue; // sitede olmayan takim
@@ -69,7 +71,7 @@ for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json
     gor.add(+id);
   }
   for (const x of S || []) if (!gor.has(x.id) && !(asil(x.id) && asil(x.id) !== tid && sqTk.get(x.id).has(asil(x.id)))) p.push([x.n, 0, 0, 0, 0, 0, x.p || '', x.no || 0, null, null, x.id]); // kadroda, bu sezon oynamamis
-  p.sort((a, b) => b[2] - a[2]);
+  adsizSil(p); p.sort((a, b) => b[2] - a[2]);
   const e = {}; for (const c of cs) { if (MILLI.has(c)) continue; const k = F[c].filter(fid => !(j.m || {})[fid]).length; if (k) e[c] = k; }
   const top = cs.filter(c => !MILLI.has(c)).reduce((s, c) => s + F[c].length, 0), eks = Object.values(e).reduce((s, v) => s + v, 0);
   out[L + '|' + ad] = { src: `API-Football (${SEZON}/${String(SEZON + 1).slice(2)}, tüm yarışmalar, ${top - eks} maç${eks ? `; ${eks} maçın oyuncu verisi yok` : ''})`, at: gun(j.at), kr: 'yok', p, m: [], e, ...(ay.length ? { ay } : {}) };
@@ -85,9 +87,9 @@ for (const f of fs.readdirSync(path.join(API, 'oyuncu')).filter(x => /^\d+\.json
     const tid = +f.replace('.json', ''), j = rd(path.join(d, f)), ad = UAD[tid] || adI[tid], lg = TK[tid]?.lig;
     if (!j?.p || !j.p.length || !ad || var_.has(ad)) continue;
     const S = sq[tid] && Array.isArray(sq[tid].p) ? sq[tid].p : [], sqId = new Map(S.map(x => [x.id, x])), gor = new Set();
-    const p = j.p.filter(x => x[2] > 0 || sqId.has(x[0])).map(x => { gor.add(x[0]); const k = sqId.get(x[0]) || {}; return [x[1], x[2], x[3], x[4], x[5], x[6], k.p || x[7] || '', k.no || x[8] || 0, null, null, x[0]]; });
+    const p = j.p.filter(x => x[2] > 0 || sqId.has(x[0])).map(x => { gor.add(x[0]); const k = sqId.get(x[0]) || {}; return [x[1] || k.n, x[2], x[3], x[4], x[5], x[6], k.p || x[7] || '', k.no || x[8] || 0, null, null, x[0]]; });
     for (const x of S) if (!gor.has(x.id)) p.push([x.n, 0, 0, 0, 0, 0, x.p || '', x.no || 0, null, null, x.id]);
-    p.sort((a, b) => b[2] - a[2]);
+    adsizSil(p); p.sort((a, b) => b[2] - a[2]);
     out[(lg ? 'L' + lg : 'EK') + '|' + ad] = { src: `API-Football (${j.s}/${String(j.s + 1).slice(2)}, ${String(j.kay || '').startsWith('mac:') ? j.kay.slice(4) + ' maçın olay ve kadrolarından' : 'tüm yarışmalar, sezon toplamı'})`, at: gun(j.at), kr: 'yok', p, m: [], e: {} };
     n++; oy += p.length;
   }
