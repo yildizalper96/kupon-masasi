@@ -2784,5 +2784,21 @@
 "Birinci Lig":"First League",
 "Trendyol 1. Lig":"Trendyol 1. Lig",
 "Türkiye – Trendyol 1. Lig":"Türkiye – Trendyol 1. Lig",
-"Nasıl kullanılır":"How to use"
+"Nasıl kullanılır":"How to use",
+"resmi 11 henüz yayınlanmadı":"official XI not published yet",
+"Tahmini dizilim: takımların son resmi ilk 11'lerinde en sık oynayan oyuncular; açıklanan sakat ve cezalılar çıkarıldı. Resmi ilk 11 açıklanınca bunun yerine gelir. Kaynak: API-Football.":"Estimated line-up: the players who started most often in each team's recent official XIs, minus reported injuries and suspensions. The official XI replaces it once announced. Source: API-Football.",
+"Tahmini dizilim: takımların son resmi ilk 11'leri ve bu maçın olayları (oyundan çıkan, oyuna giren, gol atan ve kart gören oyuncular) kullanıldı. Resmi ilk 11 yayınlanınca bunun yerine gelir. Kaynak: API-Football.":"Estimated line-up: based on each team's recent official XIs and this match's events (substitutions, goals and cards). The official XI replaces it once published. Source: API-Football.",
+"Resmi ilk 11. Diziliş kaynakta yok, oyuncuların mevkilerinden çıkarıldı. Kaynak: API-Football":"Official starting XI. The source gives no formation; it was derived from the players' positions. Source: API-Football",
+"Kazanma ihtimali: \u0001 %\u0002, \u0001 %\u0002":"Win probability: {1} {2}%, {3} {4}%",
+"İlk yarı golü":"First-half goals",
+"İkinci yarı golü":"Second-half goals",
+"İlk golün dakikası":"First goal minute",
+"Kartlar ve değişiklikler":"Cards and substitutions",
+"Oyuncu değişikliği":"Substitutions",
+"Bu maç için topa sahip olma, şut ve pas verisi yayınlanmadı; tablo maçın olaylarından hesaplandı. Kaynak: API-Football":"Possession, shot and passing data were not published for this match; the table is calculated from match events. Source: API-Football",
+"Son maçların istatistikleri":"Recent match stats",
+"Gol yemediği maç":"Clean sheets",
+"İki takımın son maçları (tüm yarışmalar). Takımlar farklı liglerde olabilir. Kaynak: API-Football":"Both teams' recent matches (all competitions). The teams may play in different leagues. Source: API-Football",
+"Açıklanan ilk 11":"Announced XI",
+"Takımların açıkladığı ilk 11.":"Starting XI as announced by the teams."
 }

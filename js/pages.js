@@ -219,8 +219,18 @@
   const adJ = x => { const s = String(x || ''); let v = ADJC.get(s); if (v === undefined) { v = adN(s).join(' '); if (ADJC.size > 60000) ADJC.clear(); ADJC.set(s, v); } return v; };
   const ayniAd = (a, b) => { const x = adN(a), y = adN(b); if (!x.length || !y.length) return false; if (adJ(a) === adJ(b)) return true; return x[x.length - 1] === y[y.length - 1] && x[0][0] === y[0][0]; };
   // oyuncu satiri: [ad, ?, puan, dakika, gol, asist, ..., kart(9), degisiklik(10) "▲58"/"▼70"]
+  // oyuncu istatistigi yayinlanmayan kupalarda (23 Ara 2026) sahadaki gol/kart/degisiklik isaretleri mac olaylarindan
+  function olayStat(m, s, ad) {
+    const X = window.KMX, e = X && X.byKey && X.byKey[key(m)], ev = e && e.live && e.live.ev; if (!Array.isArray(ev)) return null;
+    const r = [ad, '', '', '', 0, 0, '', '', '', '', ''], es = n => ayniAd(String(n || '').replace(/\s*\(.*\)$/, ''), ad); let var1 = false;
+    ev.forEach(x => { if (x.s !== s) return;
+      if (x.k === 'g') { if (/kendi kalesine/.test(x.a)) return; if (es(x.a)) { r[4]++; var1 = true; } else if (x.b && es(x.b)) { r[5]++; var1 = true; } }
+      else if ((x.k === 'y' || x.k === 'r') && es(x.a)) { r[9] += x.k === 'r' ? 'R' : 'Y'; var1 = true; }
+      else if (x.k === 's') { if (es(x.a)) { r[10] = '▲' + x.m; var1 = true; } else if (es(x.b)) { r[10] = '▼' + x.m; var1 = true; } } });
+    return var1 ? r : null;
+  }
   function oyuncuStat(m, s, ad) {
-    const st = stxOf(m); const l = st && st.p && st.p[s]; if (!Array.isArray(l)) return null;
+    const st = stxOf(m); const l = st && st.p && st.p[s]; if (!Array.isArray(l) || !l.length) return olayStat(m, s, ad);
     return l.find(r => r[0] === ad) || l.find(r => ayniAd(r[0], ad)) || null;
   }
   const puanSinif = (p, enIyi) => enIyi ? 'iy' : p >= 7 ? 'g' : p >= 5 ? 'o' : 'k';
@@ -562,7 +572,7 @@
       ${hoca}
       <h4 class="kmalt orta">${o.yb || 'Yedekler'}</h4><div class="kmiki">${'<div>' + yedek(m.h, raw.h, 'h') + '</div><div>' + yedek(m.a, raw.a, 'a') + '</div>'}</div>
       ${o.eksYok ? '' : `<details class="kmeksd"><summary>Sakat ve cezalı oyuncular</summary><div class="kmiki"><div>${eks('h')}</div><div>${eks('a')}</div></div></details>`}
-      <p class="kmkay">${o.kay || 'Kaynak: API-Football'}</p>`);
+      <p class="kmkay">${o.kay || (raw.h.ft || raw.a.ft ? 'Resmi ilk 11. Diziliş kaynakta yok, oyuncuların mevkilerinden çıkarıldı. Kaynak: API-Football' : 'Kaynak: API-Football')}</p>`);
   }
   // kulup maclari (PS: Transfermarkt sezon kadrosu): resmi ilk 11 yokken iki takimin kadrosu mevkiye gore
   // Muhtemel 11 (20 Kas 2026): resmi 11 ve elle girilmis muhtemel 11 yokken, PS sezon kadrosundan (Transfermarkt) en cok sure alanlar.
@@ -667,8 +677,17 @@
   }
   function muhtemelSaha(m) {
     // mac saati gecmis ama resmi 11 henuz gelmemisse (veri gecikmesi) de tahmini 11 gosterilir; yalnizca bitmis macta gosterilmez
-    const k = stt(m).k; if (k === 'ft') return '';
-    const h = muhtemelKadro(m, 'h'), a = muhtemelKadro(m, 'a'); if (!h || !a) return '';
+    // 23 Ara 2026: e.mx (tools/muhtemel.mjs) son resmi ilk 11'lerden kurulan muhtemel 11. Baslamis/biten macta ve yerel kupada once o (olaylardan
+    // kesinlesen oyuncular ve kupa rotasyonu onda); diger maclarda sezon kadrosundan kurulan 11, o yoksa mx.
+    const k = stt(m).k, X = window.KMX, e0 = X && X.byKey && X.byKey[key(m)] || {}, mx = e0.mx || {};
+    // e.dk (tools/dis-kadro.mjs): API vermeyince disaridan alinan ACIKLANMIS ilk 11
+    if (e0.dk && e0.dk.h && e0.dk.a) { const s = hamSaha(m, { h: e0.dk.h, a: e0.dk.a }, { baslik: 'Açıklanan ilk 11', yb: 'Yedekler', eksYok: dt === 'k', kay: 'Takımların açıkladığı ilk 11.' }); if (s) return s; }
+    const once = k === 'ft' || k === 'live' || /^(TUK|FAC|EFL|CDR|CIT|DFB|CDF|KNV|TDP|BCP|SFA|CBR|CAR)$/.test(m.c);
+    const mk = s => once ? mx[s] || (k === 'ft' ? null : muhtemelKadro(m, s)) : muhtemelKadro(m, s) || mx[s];
+    const h = mk('h'), a = mk('a'); if (!h || !a) return '';
+    if (h === mx.h || a === mx.a) return hamSaha(m, { h, a }, { baslik: k === 'wait' ? 'Muhtemel 11 <small>tahmini</small>' : k === 'ft' ? 'Muhtemel 11 <small>resmi 11 henüz yayınlanmadı</small>' : 'Muhtemel 11 <small>tahmini · resmi 11 bekleniyor</small>', yb: 'Kadrodaki diğer oyuncular', eksYok: dt === 'k',
+      kay: k === 'wait' ? 'Tahmini dizilim: takımların son resmi ilk 11\'lerinde en sık oynayan oyuncular; açıklanan sakat ve cezalılar çıkarıldı. Resmi ilk 11 açıklanınca bunun yerine gelir. Kaynak: API-Football.'
+        : 'Tahmini dizilim: takımların son resmi ilk 11\'leri ve bu maçın olayları (oyundan çıkan, oyuna giren, gol atan ve kart gören oyuncular) kullanıldı. Resmi ilk 11 yayınlanınca bunun yerine gelir. Kaynak: API-Football.' });
     return hamSaha(m, { h, a }, { baslik: k === 'wait' ? 'Muhtemel 11 <small>tahmini</small>' : 'Muhtemel 11 <small>tahmini · resmi 11 bekleniyor</small>', yb: 'Kadrodaki diğer oyuncular', eksYok: dt === 'k',
       kay: 'Tahmini dizilim: takımın bu sezon en sık kullandığı diziliş; her mevkiye o mevkide oynayan ve en çok süre alan oyuncu yerleştirildi; açıklanan sakat ve cezalılar (takım haberleri, API-Football) çıkarıldı. Resmi ilk 11 maçtan yaklaşık 1 saat önce açıklanınca bunun yerine gelir. Kaynak: Transfermarkt.' });
   }
@@ -714,7 +733,7 @@
     try { const raw = window.KMX && typeof KMX.luRaw === 'function' && KMX.luRaw(m); if (raw) { const h = hamSaha(m, raw); if (h) return h; } } catch (e) { }
     const lu0 = LU[key(m)], lu = lu0 && Object.assign({}, lu0, { h: dizTahmin(m, m.h, lu0.h), a: dizTahmin(m, m.a, lu0.a) });
     // bitmis mac, resmi 11 verisi henuz gelmemis: sessizce sezon kadrosu gosterme, durumu acikca yaz
-    const bekle = !lu && stt(m).k === 'ft' && PS[m.c + '|' + m.h] ? card('kmkadro', `<h3 class="kmb">Resmi ilk 11</h3><p class="kmbos">Bu maçın resmi ilk 11 ve dizilişi henüz gelmedi; bir sonraki veri güncellemesinde eklenecek.</p>`) : '';
+    const bekle = !lu && stt(m).k === 'ft' && PS[m.c + '|' + m.h] && !muhtemelSaha(m) ? card('kmkadro', `<h3 class="kmb">Resmi ilk 11</h3><p class="kmbos">Bu maçın resmi ilk 11 ve dizilişi henüz gelmedi; bir sonraki veri güncellemesinde eklenecek.</p>`) : '';
     // muhtemel 11 sahasi once: tum kulup kadrolari sq'da oldugu icin davet listesi (milli takim) kulup maclarinda sahayi gizliyordu
     if (!lu) { const ms = muhtemelSaha(m); return bekle + ((ms ? ms + (dt === 'k' ? eksiklerKarti(m) : '') : '') || davetListesi(m) || eksiklerKarti(m) || card('kmkadro', `<h3 class="kmb">Kadro</h3><p class="kmbos">Bu maç için muhtemel 11 ya da kadro verisi yok.</p>`)); }
     const iki = pitchOk(lu.h) && pitchOk(lu.a);
@@ -785,6 +804,18 @@
   }
   // form rozeti baloncugu: telefonda dokununca acilir/kapanir (masaustunde CSS :hover)
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.kman-tip'); document.querySelectorAll('.kman-tip.tipac').forEach(x => { if (x !== t) x.classList.remove('tipac'); }); if (t) t.classList.toggle('tipac'); }, true);
+  // onerinin dayanagi (23 Ara 2026): sonuc secimlerinde iki takimin kazanma ihtimali + lig ve sira, gol secimlerinde beklenen gol
+  function nedenOneri(m, k) {
+    try {
+      if (/^(1|X|2|1X|X2|12)$/.test(k)) {
+        const a = kprob(m, '1'), b = kprob(m, '2'); if (!a || !b) return '';
+        const yer = n => { const t = TM[n]; return t && t.r && N[t.l] ? ` (${E(N[t.l])} ${t.r}.)` : ''; };
+        return `<span class="kman-nd">Kazanma ihtimali: ${E(m.h)}${yer(m.h)} %${Math.round(a * 100)}, ${E(m.a)}${yer(m.a)} %${Math.round(b * 100)}</span>`;
+      }
+      const g = gmk(m, luf(m)), f = v => v.toFixed(1).replace('.', ',');
+      return g && g.lh > 0 ? `<span class="kman-nd">Beklenen gol: ${E(m.h)} ${f(g.lh)}, ${E(m.a)} ${f(g.la)}</span>` : '';
+    } catch (e) { return ''; }
+  }
   function analizSekmesi(m, mod) {
     const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ','), yz = (a, b) => b ? Math.round(a / b * 100) : 0;
     const A = anzIst(m.h, m), B = anzIst(m.a, m), s = stt(m), bitti = s.k === 'ft', RK = ['düşük', 'orta', 'yüksek'], rk = p => p >= .7 ? 0 : p >= .55 ? 1 : 2;
@@ -799,15 +830,17 @@
       const sec = (typeof pops === 'function' ? pops(m) : []).slice(0, 3).map(x => ({ k: x.k, p: x.p }));
       // mac bittiyse yalnizca kayitli secimler (liste rozeti ve Gecmis ile ayni sayim); ek secim kayda girmedigi icin sonucu gosterilmez
       if (!m.np && !bitti && sec.length < 3 && typeof kprob === 'function') {
+        // 23 Ara 2026 (kullanici: "Bandirmaspor yenilmez" sacma): zayif tarafa sonuc onerilmez, gerceklesmemesi daha olasi secim (<%50) onerilmez
+        const zayif = k => { const h = kprob(m, '1') || 0, a = kprob(m, '2') || 0; return /^(1|1X)$/.test(k) ? h < a : /^(2|X2)$/.test(k) ? a < h : k === 'X'; };
         const ADAY = ['1', 'X', '2', '1X', 'X2', '12', 'Ü1.5', 'Ü2.5', 'Ü3.5', 'A2.5', 'A3.5', 'KG Var', 'KG Yok', 'EG1', 'EG2', 'DG1', 'DG2'];
-        const ad = ADAY.filter(k => !sec.some(x => x.k === k)).map(k => { const p = kprob(m, k), g = gec(k); return { k, p, g, s: p ? p + (g ? (g.h / g.n - .5) * .3 : 0) : 0 }; }).filter(o => o.p && o.p >= .45 && o.p <= .87 && o.g && o.g.h / o.g.n >= .5).sort((a, b) => b.s - a.s);
+        const ad = ADAY.filter(k => !sec.some(x => x.k === k)).map(k => { const p = kprob(m, k), g = gec(k); return { k, p, g, s: p ? p + (g ? (g.h / g.n - .5) * .3 : 0) : 0 }; }).filter(o => o.p && !zayif(o.k) && o.p >= .5 && o.p <= .87 && o.g && o.g.h / o.g.n >= .5).sort((a, b) => b.s - a.s);
         for (const o of ad) { if (sec.length >= 3) break; if (sec.some(x => aile(x.k) === aile(o.k) && (/^(mac|kg)$/.test(aile(o.k)) || Math.abs(x.p - o.p) < .12))) continue; sec.push({ k: o.k, p: o.p, ek: 1 }); }
       }
       if (!m.np && sec.length) out.push(card('kman kman-on', `<h3 class="kmb">Modelin önerileri <small>${sec.length === 1 ? 'en olası seçim' : 'en olası ' + sec.length + ' seçim'}${bitti ? ' · maç öncesi' : ''}</small></h3>${sec.map(x => {
         const r = rk(x.p), od = typeof kodd === 'function' ? kodd(m, x.k) : null, ad = typeof labx === 'function' ? labx(x.k, m) : x.k, z = bitti && typeof pso === 'function' ? pso(m, x) : '', ic = typeof KPD !== 'undefined' && KPD.some(l => l.mk === mk && l.k === x.k), g = gec(x.k), oran = g ? g.h / g.n : null;
         const not = oran == null ? '' : r > 0 && oran >= .6 ? `<p class="kman-on-n ok">${r === 2 ? 'Yüksek' : 'Orta'} risk, ama son maçlarda sık gerçekleşti (${g.h}/${g.n}).</p>` : r === 0 && oran <= .4 ? `<p class="kman-on-n warn">Model düşük risk görüyor, ama son maçlarda az gerçekleşti (${g.h}/${g.n}).</p>` : '';
         const mt = [g ? `son maçlarda <em>${g.h}/${g.n}</em>` : '', od ? 'tahmini oran <em>' + (+od).toFixed(2) + '</em>' : ''].filter(Boolean).join(' · ');
-        return `<div class="kman-oi r${r}"><div class="kman-op"><b>%${Math.round(x.p * 100)}</b><small>${RK[r]} risk</small></div><div class="kman-ot"><b>${E(ad)}</b>${mt ? `<span>${mt}</span>` : ''}${not}</div>${z === 'hit' ? '<em class="kman-st ok">✓ Tuttu</em>' : z === 'miss' ? '<em class="kman-st miss">✗ Tutmadı</em>' : bitti ? '' : `<button class="kman-ek${ic ? ' on' : ''}" data-ka="${E(mk)}" data-kk="${E(x.k)}">${ic ? '✓ Simülatörde' : '+ Simülatöre ekle'}</button>`}</div>`; }).join('')}${(() => { const g = window.kmMstat && kmMstat(30), l = window.kmMstat && kmMstat(30, m.c); return g ? `<div class="kman-gv"><span>Modelin tutma oranı</span><div><b>%${Math.round(g.p * 100)}</b><small>son 30 gün · ${g.h}/${g.n}</small></div>${l && l.n >= 10 ? `<div><b>%${Math.round(l.p * 100)}</b><small>bu lig · ${l.h}/${l.n}</small></div>` : ""}</div>` : ""; })()}<p class="kman-n">Son maçlarda: iki takımın son maçlarında bu seçimin kaç kez gerçekleştiği.</p>`));
+        return `<div class="kman-oi r${r}"><div class="kman-op"><b>%${Math.round(x.p * 100)}</b><small>${RK[r]} risk</small></div><div class="kman-ot"><b>${E(ad)}</b>${mt ? `<span>${mt}</span>` : ''}${nedenOneri(m, x.k)}${not}</div>${z === 'hit' ? '<em class="kman-st ok">✓ Tuttu</em>' : z === 'miss' ? '<em class="kman-st miss">✗ Tutmadı</em>' : bitti ? '' : `<button class="kman-ek${ic ? ' on' : ''}" data-ka="${E(mk)}" data-kk="${E(x.k)}">${ic ? '✓ Simülatörde' : '+ Simülatöre ekle'}</button>`}</div>`; }).join('')}${(() => { const g = window.kmMstat && kmMstat(30), l = window.kmMstat && kmMstat(30, m.c); return g ? `<div class="kman-gv"><span>Modelin tutma oranı</span><div><b>%${Math.round(g.p * 100)}</b><small>son 30 gün · ${g.h}/${g.n}</small></div>${l && l.n >= 10 ? `<div><b>%${Math.round(l.p * 100)}</b><small>bu lig · ${l.h}/${l.n}</small></div>` : ""}</div>` : ""; })()}<p class="kman-n">Son maçlarda: iki takımın son maçlarında bu seçimin kaç kez gerçekleştiği.</p>`));
     } catch (e) { }
     if (mod === 'oneri') return out.join('');
     // 2) one cikanlar: her takimin kendi tarafinda madde listesi (en dikkat cekici 5 madde, sagda deger); renk: 0 iyi, 1 notr, 2 kotu
@@ -1065,8 +1098,10 @@
     const S = (ad, va, vb, o) => istatSatir(ad, va, vb, o);
     const gb = t => `<div class="kmsez-gh"><span>${bd(m.h)}</span><h4>${t}</h4><span>${bd(m.a)}</span></div>`;
     const grup = (t, l) => { const h = l.join(''); return h ? `<div class="kmisg">${gb(t)}${h}</div>` : ''; };
+    // farkli liglerdeki takimlarda (kupa) sira ve puan kiyaslanmaz: renk yok, lig adi yazilir
+    const fl = A.t.l !== B.t.l, nt = fl ? { na: 0, nb: 0 } : {};
     const lig = grup('Lig durumu', [
-      S('Lig sırası', A.t.r + '.', B.t.r + '.', { na: A.t.r, nb: B.t.r, az: 1 }), S('Puan', A.t.p, B.t.p),
+      fl ? S('Lig', N[A.t.l] || A.t.l, N[B.t.l] || B.t.l, nt) : '', S('Lig sırası', A.t.r + '.', B.t.r + '.', fl ? nt : { na: A.t.r, nb: B.t.r, az: 1 }), S('Puan', A.t.p, B.t.p, nt),
       S('Galibiyet', A.t.w, B.t.w), S('Beraberlik', A.t.d, B.t.d, { na: 0, nb: 0 }), S('Mağlubiyet', A.t.o, B.t.o, { az: 1 })]);
     const gol = grup('Goller ve disiplin', [
       S('Attığı gol', A.t.f, B.t.f), S('Maç başı attığı', f1(A.t.f / A.ok), f1(B.t.f / B.ok), { na: A.t.f / A.ok, nb: B.t.f / B.ok }),
@@ -1086,13 +1121,30 @@
       <p class="kmkay">Lig maçları, bu sezon. Renkli değer o satırda daha iyi olan takımı gösterir. Bu maça ait istatistikler maç başladıktan sonra kaynak verdikçe görünür. Kaynak: Transfermarkt, ge.globo.</p>`);
   }
 
+  // sut/pas gibi istatistik yayinlanmayan maclar (or. Turkiye Kupasi): mac olaylarindan sayilan istatistikler (23 Ara 2026)
+  function olayIstatKarti(m) {
+    const X = window.KMX, e = X && X.byKey && X.byKey[key(m)], l = e && e.live, k = stt(m).k; if (!l || !Array.isArray(l.ev) || !Array.isArray(l.g) || (k !== 'ft' && k !== 'live')) return '';
+    const say = f => ['h', 'a'].map(s => l.ev.filter(x => x.s === s && f(x)).length), S = (ad, v, o) => istatSatir(ad, v[0], v[1], o);
+    const g2 = l.ht ? [l.g[0] - l.ht[0], l.g[1] - l.ht[1]] : null, dak = f => ['h', 'a'].map(s => { const x = l.ev.find(q => q.k === 'g' && q.s === s); return x ? x.m + "'" : '–'; });
+    const gol = istatGrup('Goller', [S('Gol', l.g), l.ht ? S('İlk yarı golü', l.ht) : '', g2 && (k === 'ft' || g2[0] || g2[1]) ? S('İkinci yarı golü', g2) : '', l.g[0] || l.g[1] ? S('İlk golün dakikası', dak(), { na: 0, nb: 0 }) : '', S('Penaltı golü', say(x => x.k === 'g' && /\(penaltı\)/.test(x.a))), S('Asist', say(x => x.k === 'g' && x.b))]);
+    const kart = istatGrup('Kartlar ve değişiklikler', [S('Sarı kartlar', say(x => x.k === 'y'), { az: 1 }), S('Kırmızı kartlar', say(x => x.k === 'r'), { az: 1 }), S('Oyuncu değişikliği', say(x => x.k === 's'), { na: 0, nb: 0 })]);
+    return card('kmistat', `<h3 class="kmb orta">Maç istatistikleri</h3><div class="kmisw"><div class="kmisk">${gol}</div><div class="kmisk">${kart}</div></div>
+      <p class="kmkay">Bu maç için topa sahip olma, şut ve pas verisi yayınlanmadı; tablo maçın olaylarından hesaplandı. Kaynak: API-Football</p>`);
+  }
+  // lig tablosu sitede olmayan rakip (kupada 2./3. Lig takimi vb.): iki takimin son maclarindan karsilastirma (23 Ara 2026)
+  function sonMacIstatKarti(m) {
+    const A = anzIst(m.h, m), B = anzIst(m.a, m); if (!A || !B) return '';
+    const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ','), o1 = (ad, k, o) => istatSatir(ad, f1(A[k] / A.ok), f1(B[k] / B.ok), { na: A[k] / A.ok, nb: B[k] / B.ok, ...o }), kac = (ad, k, o) => istatSatir(ad, `${A[k]}/${A.ok}`, `${B[k]}/${B.ok}`, { na: A[k] / A.ok, nb: B[k] / B.ok, ...o });
+    return card('kmistat', `<h3 class="kmb orta">Son maçların istatistikleri</h3><div class="kmisw"><div class="kmisk">${istatGrup('Sonuçlar', [kac('Galibiyet', 'g'), kac('Beraberlik', 'b', { na: 0, nb: 0 }), kac('Mağlubiyet', 'mg', { az: 1 })])}</div><div class="kmisk">${istatGrup('Goller', [o1('Maç başı attığı', 'at'), o1('Maç başı yediği', 'ye', { az: 1 }), kac('Gol yemediği maç', 'cs'), kac('Karşılıklı gol', 'kg', { na: 0, nb: 0 })])}</div></div>
+      <p class="kmkay">İki takımın son maçları (tüm yarışmalar). Takımlar farklı liglerde olabilir. Kaynak: API-Football</p>`);
+  }
   function istatistikSekmesi(m) {
     const st = stxOf(m), th = devreVeri(m);
     if (DV !== 'tum' && !(th && Array.isArray(th[DV]) && th[DV].length)) DV = 'tum';
     const t = DV !== 'tum' ? th[DV] : (st && Array.isArray(st.t) ? st.t : []);
-    const px0 = pxVeri(m), px = DV === 'tum' ? px0 : (px0 ? { tam: false, h: [], a: [] } : null);
+    const px1 = pxVeri(m), px0 = px1 && (px1.h.length || px1.a.length) ? px1 : null, px = DV === 'tum' ? px0 : (px0 ? { tam: false, h: [], a: [] } : null);
     const secici = th ? `<div class="kmdvs">${[['tum', 'Tümü'], ['1', '1.'], ['2', '2.']].filter(([k]) => k === 'tum' || (Array.isArray(th[k]) && th[k].length)).map(([k, l]) => `<button data-kmdv="${k}" class="${DV === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
-    if (!t.length && !px && kulupIstatKarti(m)) return kulupIstatKarti(m);
+    if (!t.length && !px) { const o = olayIstatKarti(m) + (kulupIstatKarti(m) || sonMacIstatKarti(m)); if (o) return o; }
     if (!t.length && !px) return card('kmistat', `<h3 class="kmb">İstatistikler</h3><p class="kmbos">Bu maç için istatistik verisi yok. Maç başladıktan sonra kaynak verdikçe görünür.</p>`);
     const T = re => { const r = t.find(x => re.test(x[0])); return r ? [r[1], r[2]] : null; };
     const S = (ad, re, o) => { const v = T(re); return v ? istatSatir(ad, v[0], v[1], o) : ''; };

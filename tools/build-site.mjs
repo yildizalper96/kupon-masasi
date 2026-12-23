@@ -51,6 +51,8 @@ fs.writeFileSync(path.join(out, '.nojekyll'), '');
       if (!e || !e.k) continue;
       const x = {};
       if (e.luRaw) { x.r = e.luRaw; delete e.luRaw; }
+      if (e.dk) { x.dk = e.dk; delete e.dk; }
+      if (e.mx) { x.mx = e.mx; delete e.mx; } // muhtemel 11 (tools/muhtemel.mjs)
       if (e.live) for (const f of ['p', 'th', 't']) if (e.live[f] !== undefined) { x[f] = e.live[f]; delete e.live[f]; }
       if (Object.keys(x).length) ek[e.k] = x;
     }

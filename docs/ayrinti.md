@@ -346,3 +346,13 @@ Anlık tablo (28 Kas 2026): pages.js tabloSatir → anlikSlg/anlikResmi/anlikKup
 - Telefon: tam ekran, üstte çizim, altta kart, kaydırma ve noktalar, "Geç". ≥760px: ortada iki sütunlu pencere, ←/→/Esc, X. TR+EN metin dosyanın içinde (`translate=no`); menü satırı "Nasıl kullanılır" çeviri sözlüğünde.
 - Kim görür: yeni ziyaretçi, 18+ notunu onayladıktan sonra ve yalnız ana sayfadaysa. Derin linkle gelen `km_tanitim='bekle'` olur, sonraki düz açılışta görür. Yüklenişte `km_18` varsa (eski kullanıcı) otomatik gösterilmez. Bir kez kapanınca `km_tanitim='1'`. Menü > "Nasıl kullanılır" herkese açar (`kmTanitim.ac(i)`).
 
+
+## Kupa kadroları, bayat olasılık, lig farkı (23 Ara 2026)
+- API kapsamı: TUK, BCP, CAR için maç/oyuncu istatistiği HİÇ yok; resmi 11 maçtan saatler/günler sonra ve yalnız isimle gelir (mevki, diziliş yok). `fetch-details` "geç gelen veri" geçişi: eksik 11/istatistik 3 gün 3 saatte bir, 25 güne kadar günde bir, 20'li `ids=` isteğiyle.
+- `tools/muhtemel.mjs` (yerel-guncelle zinciri, kadro-etki'den önce): dizilişsiz resmi 11'e grid verir (`luRaw.h.ft=1`), resmi 11 yoksa `e.mx` (son resmi 11'ler + maç olayları + sakatlar). Takım geçmişi `data/lineups/takim.json`. 10 gün içindeki maçlara details kaydı açar. Yayında mx `details-ek.json`'da.
+- İstemci: `muhtemelSaha` başlamış/biten maç ve yerel kupada önce mx; `olayStat` saha işaretlerini olaylardan; `olayIstatKarti` / `sonMacIstatKarti` boş istatistik sekmesini doldurur.
+- Bayat olasılık hatası: `loadFixtures` var olan maça yeni `p` yazmıyordu (km_fx eski kopya + `pm=2` yedek model kalıyordu). KGC/KSPC/KIC önbellek anahtarı artık olasılık girdilerini taşır (`olKey`). KG olasılığı varsa piyasadan (`mBT`).
+- `model-guc` lig seviye farkı `S` (kS 0.02, tasi 0.5). Öneriler: zayıf tarafa sonuç yok, %50 altı yok, net favori varken "12" yok, her öneride dayanak satırı (`nedenOneri`).
+- Yedek kadro `tools/dis-kadro.mjs` (KAPALI; repo değişkeni `DIS_KADRO=1` açar): API maça 1 saat kala 11 vermezse açıklanmış 11'i dış sayfadan alır (`e.dk`). Sofascore 403, Mackolik robots, FotMob şartları yasaklıyor; kullanılan kaynağın şartı da kişisel kullanım diyor, açma kararı kullanıcının.
+- `tools/eksik-kontrol.mjs`: her bulut turunda eksik/çelişkili maç denetimi; yeni sorun varsa `denetim` işi başarısız olur, GitHub e-posta atar.
+- Muhtemel 11 isabeti (23 Ara 2026, TUK 5. tur, 16 takım): ortalama 6-7/11; kupada rotasyon yüksek.

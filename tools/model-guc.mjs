@@ -71,24 +71,30 @@ function matris(lh, la, rho) {
 
 // ---------- guc modeli ----------
 // ekK: ek lig maclarinin guncelleme agirligi (7 Ara 2026 testi: Avrupa maclarinda 1X2 logloss 0 -> 0.9713, 0.3 -> 0.9692, 1 -> 0.9754)
-const VARS = { ekK: 0.3, eta: 0.016, etaMu: 0.001, etaH: 0.0006, buz: 0.9, ara: 45, yeni: -0.18, rho: -0.09, ilk: 0.18 };
+// Lig seviye farki (23 Ara 2026, kullanici: "Bandirmaspor yenilmez" sacma): her lig kendi icinde olculdugu icin 1. Lig ortalamasi Super Lig
+// ortalamasina esit sayiliyordu. S[lig], farkli liglerden takimlarin karsilastigi maclardan (kupa, Avrupa) ogrenilir; tasi: lig degistiren takimin gucune aktarilan pay.
+// 2024+ testi 1X2 logloss: TUK 0.9735 -> 0.9039, tum yerel kupalar 1.0018 -> 0.9579, Avrupa 0.9949 -> 0.9844, lig 0.9975 -> 0.9971
+const VARS = { kS: 0.02, tasi: 0.5, ekK: 0.3, eta: 0.016, etaMu: 0.001, etaH: 0.0006, buz: 0.9, ara: 45, yeni: -0.18, rho: -0.09, ilk: 0.18 };
+const ligFark = (S, A, B) => (A.lg && B.lg && A.lg !== B.lg ? (S[A.lg] || 0) - (S[B.lg] || 0) : 0);
 function gucModeli(L, o = {}, cb) {
   const P = { ...VARS, ...o };
-  const T = new Map(), mu = {}, h = {};
+  const T = new Map(), mu = {}, h = {}, S = {};
   const tk = id => { let t = T.get(id); if (!t) T.set(id, t = { at: P.yeni, df: P.yeni, n: 0, son: 0 }); return t; };
   for (const m of L) {
     const A = tk(m.h), B = tk(m.a);
+    if (m.lig) for (const t of [A, B]) if (t.lg !== m.c) { if (t.lg) { const d = ((S[t.lg] || 0) - (S[m.c] || 0)) * P.tasi; t.at += d; t.df += d; } t.lg = m.c; }
     for (const t of [A, B]) if (t.son && m.t - t.son > P.ara * 864e5) { t.at *= P.buz; t.df *= P.buz; }
     if (mu[m.c] == null) { mu[m.c] = Math.log(1.35); h[m.c] = P.ilk; }
-    const lh = Math.exp(mu[m.c] + h[m.c] + A.at - B.df), la = Math.exp(mu[m.c] - h[m.c] + B.at - A.df);
+    const g = ligFark(S, A, B), lh = Math.exp(mu[m.c] + h[m.c] + A.at - B.df + g), la = Math.exp(mu[m.c] - h[m.c] + B.at - A.df - g);
     if (cb) cb(m, lh, la, A, B, P);
     // guncelleme (az maci olan takim daha hizli ogrenir)
     const ek = m.ek ? P.ekK : 1, eA = m.x - lh, eB = m.y - la, kA = ek * P.eta * (1 + 2 / (1 + A.n / 5)), kB = ek * P.eta * (1 + 2 / (1 + B.n / 5));
     A.at += kA * eA; B.df -= kB * eA; B.at += kB * eB; A.df -= kA * eB;
+    if (A.lg && B.lg && A.lg !== B.lg) { const d = P.kS * (eA - eB) / 2; S[A.lg] = (S[A.lg] || 0) + d; S[B.lg] = (S[B.lg] || 0) - d; }
     mu[m.c] += P.etaMu * (eA + eB); h[m.c] += P.etaH * (eA - eB);
     A.n++; B.n++; A.son = B.son = m.t; if (m.lig) A.ls = B.ls = m.t;
   }
-  return { T, mu, h, P };
+  return { T, mu, h, P, S };
 }
 
 // ---------- eski yedek model (js/fixtures-api.js modelDoldur ile ayni) ----------
@@ -180,7 +186,7 @@ if (process.argv.includes('--piyasa')) {
   const simdi = Date.now(), fx = {}, r3 = v => +v.toFixed(3);
   // ust-alt yerel kupa maclari tabani (2021+): ust ev [ust gol, Σexp(ust.at), alt gol, Σexp(-ust.df)], ust dep [ayni 4]. Rotasyon etkisi bu maclarin sonuclarinda var.
   const TB = [0, 0, 0, 0, 0, 0, 0, 0];
-  const { T, mu, h, P } = gucModeli(L, {}, (m, lh, la, A, B) => {
+  const { T, mu, h, P, S } = gucModeli(L, {}, (m, lh, la, A, B) => {
     if (m.t > simdi - 4 * 864e5) fx[m.id] = [r3(lh), r3(la)];
     if (!KUPA_YEREL.has(m.c) || m.s < 2021) return;
     const aA = altMi(A, m.t), aB = altMi(B, m.t); if (aA === aB) return;
@@ -218,8 +224,8 @@ if (process.argv.includes('--piyasa')) {
         if (aA || aB) { if ((aA && aB) || !KUPA_YEREL.has(c)) continue; const v = altTahmin(aA ? B : A, aA ? x[2] : x[3], !aA); if (v) { fx[x[0]] = aA ? [r3(v[1]), r3(v[0])] : [r3(v[0]), r3(v[1])]; yak++; } continue; }
         if (!A || !B || A.n < 5 || B.n < 5) continue; // az macli takim: tahmin yok
         const g = v => (v.son && t - v.son > P.ara * 864e5 ? P.buz : 1);
-        const m0 = mu[c] ?? Math.log(1.35), h0 = h[c] ?? P.ilk;
-        fx[x[0]] = [r3(Math.exp(m0 + h0 + A.at * g(A) - B.df * g(B))), r3(Math.exp(m0 - h0 + B.at * g(B) - A.df * g(A)))]; yak++;
+        const m0 = mu[c] ?? Math.log(1.35), h0 = h[c] ?? P.ilk, lf = ligFark(S, A, B);
+        fx[x[0]] = [r3(Math.exp(m0 + h0 + A.at * g(A) - B.df * g(B) + lf)), r3(Math.exp(m0 - h0 + B.at * g(B) - A.df * g(A) - lf))]; yak++;
       }
     }
   }
@@ -233,5 +239,6 @@ if (process.argv.includes('--piyasa')) {
   const out = { at: new Date().toISOString(), son: new Date(L[L.length - 1].t).toISOString(), rho: P.rho, fx };
   fs.mkdirSync(path.join(root, 'data', 'model'), { recursive: true });
   fs.writeFileSync(path.join(root, 'data', 'model', 'guc.json'), JSON.stringify(out));
+  console.log('Lig seviyesi:', Object.entries(S).sort((a, b) => b[1] - a[1]).map(([c, v]) => c + ' ' + v.toFixed(2)).join(' '));
   console.log('data/model/guc.json yazildi:', Object.keys(fx).length, 'mac (yaklasan', yak + ')');
 }

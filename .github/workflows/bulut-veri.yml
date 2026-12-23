@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 120
     outputs:
       degisti: ${{ steps.son.outputs.degisti }}
+      eksik: ${{ steps.denetim.outputs.yeni }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,6 +77,7 @@ jobs:
       - name: Veri çek
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          DIS_KADRO: ${{ vars.DIS_KADRO }}   # 1 = API kadro vermezse yedek kaynak (varsayilan kapali)
           MODE: ${{ github.event.inputs.mode || (github.event.schedule == '40 0 * * *' && 'gecmis' || 'tetik') }}
         run: |
           rm -f tools/cache/.yerel-lock tools/cache/.gecmis-lock
@@ -92,6 +94,12 @@ jobs:
           else
             node tools/yerel-tetik.mjs || true
           fi
+
+      # kadrosu/olayi/olasiligi eksik ya da celiskili mac var mi (istek yok); yeni sorun varsa asagidaki 'denetim' isi e-posta uyarisi verir
+      - name: Eksik maç denetimi
+        id: denetim
+        continue-on-error: true
+        run: node tools/eksik-kontrol.mjs
 
       - name: Değişiklik var mı
         id: son
@@ -133,6 +141,15 @@ jobs:
         if: steps.son.outputs.degisti == '1'
         with:
           path: _site
+
+  denetim:
+    needs: cek
+    if: needs.cek.outputs.eksik != '' && needs.cek.outputs.eksik != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::${{ needs.cek.outputs.eksik }} maçta yeni eksik/çelişki var. Liste: cek > Eksik maç denetimi"
+          exit 1
 
   yayinla:
     needs: cek

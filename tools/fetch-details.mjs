@@ -213,6 +213,31 @@ for (const m of cand) {
   }
 }
 
+// gec gelen veri (23 Ara 2026): bazi kupalarda (Turkiye, Belcika, Arjantin) API resmi 11'i mactan saatler/gunler SONRA yayinliyor; eskiden 2 denemeden
+// sonra vazgecildigi icin bu maclar sonsuza dek kadrosuz kaliyordu. Biten ve ilk 11'i ya da istatistigi eksik maclar 20'li toplu istekle yeniden sorulur:
+// ilk 3 gun 3 saatte bir, sonra 25 gune kadar gunde bir.
+{
+  const gun = e => (now - Date.parse(e.t)) / 864e5;
+  const l = Object.entries(D.m).filter(([, e]) => e && e.hid && e.ftOk && (!e.luRaw || !(e.live && e.live.t && e.live.t.length)) && gun(e) > 0.1 && gun(e) < 25 && age(e.gecAt) > HRS(gun(e) < 3 ? 3 : 24))
+    .sort((a, b) => b[1].t.localeCompare(a[1].t)).map(x => x[0]);
+  let nLu = 0, nSt = 0;
+  for (let i = 0; i < l.length && canSpend(); i += 20) {
+    try {
+      const j = await api('/fixtures?ids=' + l.slice(i, i + 20).join('-'));
+      for (const f of j.response) {
+        const e = D.m[f.fixture.id]; if (!e) continue;
+        e.gecAt = new Date().toISOString();
+        if (!e.luRaw && luKoy(e, f.lineups)) nLu++;
+        if (!(e.live && e.live.t && e.live.t.length)) {
+          const lv = normalize(f, e.hid, e.aid);
+          if (lv.fin && lv.t && lv.t.length) { if (e.live && e.live.th) lv.th = e.live.th; e.live = lv; nSt++; try { addMatch(root, { id: +f.fixture.id, c: e.c, h: e.h, a: e.a, live: lv }); } catch (x) { log.push('sezon toplami hata: ' + x.message); } }
+        }
+      }
+    } catch (er) { log.push('gec veri hata: ' + String(er.message).slice(0, 80)); break; }
+  }
+  if (l.length) log.push(`Gec gelen veri: ${l.length} mac soruldu, ilk 11 ${nLu}, istatistik ${nSt} yeni`);
+}
+
 for (const m of cand) {
   const e = D.m[m.id]; if (!e || !e.hid) continue;
   const ko = Date.parse(m.t);

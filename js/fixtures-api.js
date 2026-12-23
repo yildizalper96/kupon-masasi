@@ -107,14 +107,18 @@
         try { var KS = window.KMST || (window.KMST = {}); if (/^(PST|CANC|ABD|AWD|WO|TBD)$/.test(x.st || '') || x.ot) KS[key] = { st: x.st, ot: x.ot || null }; else delete KS[key];
           if (have.has(key) && x.t) { var nt = +new Date(x.t), rt = null; R.forEach(function (q) { if (q.c === x.c && q.h === x.h && q.a === x.a && (!rt || Math.abs(+q.t - nt) < Math.abs(+rt.t - nt))) rt = q; }); if (rt && nt && Math.abs(+rt.t - nt) > 3e5 && Math.abs(+rt.t - nt) < 60 * 864e5) { rt.t = new Date(nt); changed++; } } } catch (e) { }
         try { if (x.hi || x.ai) { if (window.kmTeamIdEk) { kmTeamIdEk(x.h, x.hi); kmTeamIdEk(x.a, x.ai); } else (window.kmEkQ = window.kmEkQ || []).push([x.h, x.hi], [x.a, x.ai]); } } catch (e) { }
-        if (have.has(key)) { if (x.id) { var r0 = R.find(function (q) { return !q.api && q.c === x.c && q.h === x.h && q.a === x.a; }); if (r0) r0.api = x.id; } var r1 = R.find(function (q) { return q.c === x.c && q.h === x.h && q.a === x.a; }); if (r1 && x.p && (String(r1.kf) !== String(x.kf) || JSON.stringify(r1.ke) !== JSON.stringify(x.ke) || r1.lk !== x.lk)) { r1.kf = x.kf; r1.ke = x.ke; r1.lk = x.lk; changed++; } setRes(key, x); return; } // elle yazili (veya onceden eklenmis) mac: yalnizca skor/durum
+        if (have.has(key)) { if (x.id) { var r0 = R.find(function (q) { return !q.api && q.c === x.c && q.h === x.h && q.a === x.a; }); if (r0) r0.api = x.id; } var r1 = R.find(function (q) { return q.c === x.c && q.h === x.h && q.a === x.a; }); if (r1 && x.p && (String(r1.kf) !== String(x.kf) || JSON.stringify(r1.ke) !== JSON.stringify(x.ke) || r1.lk !== x.lk)) { r1.kf = x.kf; r1.ke = x.ke; r1.lk = x.lk; changed++; }
+          // taze olasilik (23 Ara 2026): cihazda sakli eski kopya once ciziliyor, sonradan gelen gercek olasilik maca HIC yazilmiyordu; mac yedek modelin
+          // degerinde kaliyordu (or. Bandirmaspor-Genclerbirligi %10/17/73 yerine %37/27/36 -> "Bandirmaspor yenilmez"). Elle yazili maclarin p'si degismez.
+          if (r1 && x.p && (r1._fx || r1._fin || r1.np || r1.pm) && (r1.np || r1.pm || String(r1.p) !== String(x.p))) { r1.p = x.p; r1.np = false; r1.pm = 0; r1._gk = null; changed++; }
+          setRes(key, x); return; } // elle yazili (veya onceden eklenmis) mac: yalnizca skor/durum
         // mac listesinde yeni
         if (!(x.c in LN)) return; // bilinmeyen lig
         // ayni yarismada ayni saatte, takimlardan biri ortak baska bir kayit varsa bu bir kopyadir (ornegin ayni takimin Ingilizce/Turkce adi): ekleme
         var xt = +new Date(x.t);
         if (R.some(function (r) { return r.c === x.c && Math.abs(+r.t - xt) < 3600e3 && (r.h === x.h || r.a === x.a || r.h === x.a || r.a === x.h); })) { have.add(key); return; }
         have.add(key);
-        var m = { c: x.c, t: new Date(x.t), h: x.h, a: x.a, p: x.p || [1 / 3, 1 / 3, 1 / 3], np: !x.p, api: x.id, kf: x.kf, ke: x.ke, lk: x.lk };
+        var m = { c: x.c, t: new Date(x.t), h: x.h, a: x.a, p: x.p || [1 / 3, 1 / 3, 1 / 3], np: !x.p, api: x.id, kf: x.kf, ke: x.ke, lk: x.lk, _fx: 1 };
         R.push(m);
         added++;
         setRes(key, x);
@@ -196,6 +200,8 @@
     Object.keys(EKD.e).forEach(function (k) {
       var e = KMX.byKey[k], x = EKD.e[k]; if (!e || !x) return;
       if (x.r && !e.luRaw) { e.luRaw = x.r; n++; }
+      if (x.mx && !e.mx) { e.mx = x.mx; n++; }
+      if (x.dk && !e.dk) { e.dk = x.dk; n++; }
       if (e.live) ['p', 'th', 't'].forEach(function (f) { if (x[f] !== undefined && e.live[f] === undefined) { e.live[f] = x[f]; n++; } });
     });
     if (n) KMX.ekv = (KMX.ekv || 0) + 1; // onbellekli dizinler (pages.js oyuncuIndeksi) yenilensin
@@ -206,7 +212,7 @@
     if (!KMX.at || (EKD && EKD.at === KMX.at)) return Promise.resolve(false);
     if (EKP) return EKP;
     // bolunmemis dosya (yerel gelistirme): alanlar zaten yerinde, istek atilmaz
-    var bk = KMX.byKey; for (var k0 in bk) { var e0 = bk[k0]; if (e0 && (e0.luRaw || (e0.live && e0.live.p))) { EKD = { at: KMX.at, e: {} }; return Promise.resolve(false); } }
+    var bk = KMX.byKey; for (var k0 in bk) { var e0 = bk[k0]; if (e0 && (e0.luRaw || e0.mx || e0.dk || (e0.live && e0.live.p))) { EKD = { at: KMX.at, e: {} }; return Promise.resolve(false); } }
     EKP = fetch('data/fixtures/details-ek.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       EKP = null;
       if (!j || !j.e) return false;
