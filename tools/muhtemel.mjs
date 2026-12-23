@@ -149,7 +149,7 @@ let hata = 0;
 for (const tid of ihtiyac) { if (!harca() || hata > 2) break; try { await gecCek(tid); } catch (er) { hata++; console.log('muhtemel api hata:', String(er.message).slice(0, 90)); } }
 resmiDiz();
 let ok = 0; const eksik = [];
-for (const e of Object.values(D.m)) if (e.luRaw) { delete e.mx; delete e.dk; } // resmi API verisi geldi
+for (const e of Object.values(D.m)) if (e.luRaw) { delete e.mx; delete e.dk; delete e.dkAt; } // resmi API verisi geldi
 for (const e of hedef) { const h = muhtemel(e, 'h'), a = muhtemel(e, 'a'); if (h || a) { e.mx = { at: new Date().toISOString() }; if (h) e.mx.h = h; if (a) e.mx.a = a; } if (h && a) ok++; else eksik.push(e.k + (h ? '' : ' [ev]') + (a ? '' : ' [dep]')); }
 for (const [t, v] of Object.entries(TK.t)) if (now - Date.parse(v.at) > 60 * GUN) delete TK.t[t];
 fs.mkdirSync(path.dirname(TKF), { recursive: true }); fs.writeFileSync(TKF, JSON.stringify(TK)); fs.writeFileSync(DET, JSON.stringify(D));

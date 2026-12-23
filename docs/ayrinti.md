@@ -353,6 +353,6 @@ Anlık tablo (28 Kas 2026): pages.js tabloSatir → anlikSlg/anlikResmi/anlikKup
 - İstemci: `muhtemelSaha` başlamış/biten maç ve yerel kupada önce mx; `olayStat` saha işaretlerini olaylardan; `olayIstatKarti` / `sonMacIstatKarti` boş istatistik sekmesini doldurur.
 - Bayat olasılık hatası: `loadFixtures` var olan maça yeni `p` yazmıyordu (km_fx eski kopya + `pm=2` yedek model kalıyordu). KGC/KSPC/KIC önbellek anahtarı artık olasılık girdilerini taşır (`olKey`). KG olasılığı varsa piyasadan (`mBT`).
 - `model-guc` lig seviye farkı `S` (kS 0.02, tasi 0.5). Öneriler: zayıf tarafa sonuç yok, %50 altı yok, net favori varken "12" yok, her öneride dayanak satırı (`nedenOneri`).
-- Yedek kadro `tools/dis-kadro.mjs` (KAPALI; repo değişkeni `DIS_KADRO=1` açar): API maça 1 saat kala 11 vermezse açıklanmış 11'i dış sayfadan alır (`e.dk`). Sofascore 403, Mackolik robots, FotMob şartları yasaklıyor; kullanılan kaynağın şartı da kişisel kullanım diyor, açma kararı kullanıcının.
+- Yedek kadro `tools/dis-kadro.mjs` (bulutta AÇIK, kullanıcı izni 23 Ara 2026; repo değişkeni `DIS_KADRO=0` kapatır): API maça 1 saat kala 11 vermezse açıklanmış 11'i dış sayfadan alır (`e.dk`). Sofascore 403, Mackolik robots, FotMob şartları yasaklıyor; kullanılan kaynağın şartı da kişisel kullanım diyor, kullanıcı bunu bilerek açtırdı.
 - `tools/eksik-kontrol.mjs`: her bulut turunda eksik/çelişkili maç denetimi; yeni sorun varsa `denetim` işi başarısız olur, GitHub e-posta atar.
 - Muhtemel 11 isabeti (23 Ara 2026, TUK 5. tur, 16 takım): ortalama 6-7/11; kupada rotasyon yüksek.

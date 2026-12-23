@@ -30,7 +30,7 @@ const steps = {
   veri: [], // istek yok: yalnizca islem + commit (bulutta gecmis cekiminden sonra)
 }[mode];
 for (const [s, ...a] of steps) run(node, [s, ...a]);
-// API maca 1 saat kala kadro vermediyse yedek kaynak (yalniz DIS_KADRO=1 ise calisir; varsayilan kapali)
+// API maca 1 saat kala kadro vermediyse yedek kaynak (yalniz DIS_KADRO=1 ise calisir; bulutta acik)
 if (mode !== 'veri') run(node, ['tools/dis-kadro.mjs']);
 // her maca saha dizilisi: dizilissiz resmi 11'ler + resmi 11 yoksa muhtemel 11 (e.mx). 'veri' modunda istek yok
 run(node, ['tools/muhtemel.mjs', '--max=' + ({ full: 160, live: 80 }[mode] || (mode === 'veri' ? 0 : 20))]);

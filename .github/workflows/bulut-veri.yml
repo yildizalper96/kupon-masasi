@@ -77,7 +77,7 @@ jobs:
       - name: Veri çek
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-          DIS_KADRO: ${{ vars.DIS_KADRO }}   # 1 = API kadro vermezse yedek kaynak (varsayilan kapali)
+          DIS_KADRO: ${{ vars.DIS_KADRO || '1' }}   # API kadro vermezse yedek kaynak (kullanici karari 23 Ara 2026; kapatmak icin repo degiskeni 0)
           MODE: ${{ github.event.inputs.mode || (github.event.schedule == '40 0 * * *' && 'gecmis' || 'tetik') }}
         run: |
           rm -f tools/cache/.yerel-lock tools/cache/.gecmis-lock

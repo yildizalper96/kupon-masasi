@@ -1,6 +1,6 @@
 // Yedek ilk 11 kaynagi (23 Ara 2026, kullanici istegi): API-Football maca 1 saat kala hala kadro vermediyse, aciklanmis ("CONFIRMED") ilk 11
 // acik bir mac sayfasindan okunur ve e.dk'ye yazilir. Resmi API verisi (luRaw) gelince o gecer. Tahmini/dogrulanmamis kadro ALINMAZ.
-// VARSAYILAN KAPALI: kaynagin kullanim sartlari ticari/kamuya acik kullanimi kisitliyor; kullanici karariyla DIS_KADRO=1 ile acilir.
+// Kaynagin kullanim sartlari kisisel kullanim disini kisitliyor; kullanici bunu bilerek acti (23 Ara 2026). Yalniz DIS_KADRO=1 iken calisir (bulutta acik).
 // Engel asma yok: robots.txt'in kapattigi yol istenmez; 403/429 gelirse o calisma biter.
 // Kullanim: DIS_KADRO=1 node tools/dis-kadro.mjs [--geri=48] [--kuru]   (--kuru: yazmaz, ekrana basar)
 import fs from 'node:fs';
@@ -42,12 +42,14 @@ function taraf(T, tid, ters) {
   return { f: rows.slice(1).map(r => r.length).join('-'), xi, bn: [] };
 }
 
-const hedef = Object.values(D.m).filter(e => { const t = Date.parse(e.t); return !e.luRaw && !e.dk && e.hid && e.aid && t < now + 60 * 6e4 && t > now - GERI * 36e5; }).sort((a, b) => b.t.localeCompare(a.t));
+// siteyi yormamak icin: mac baslayana kadar 8 dk, ilk 3 saat 30 dk, sonra 6 saatte bir sorulur
+const araMs = t => (KURU ? 0 : now < t ? 8 : now - t < 3 * 36e5 ? 30 : 360) * 6e4;
+const hedef = Object.values(D.m).filter(e => { const t = Date.parse(e.t); return !e.luRaw && !e.dk && e.hid && e.aid && t < now + 60 * 6e4 && t > now - GERI * 36e5 && now - (Date.parse(e.dkAt) || 0) > araMs(t); }).sort((a, b) => b.t.localeCompare(a.t));
 if (!hedef.length) { console.log('dis-kadro: eksik mac yok'); process.exit(0); }
 let ok = 0; const not = [], gunler = {};
 try {
   for (const e of hedef.slice(0, ENCOK)) {
-    const g = e.t.slice(0, 10);
+    e.dkAt = new Date().toISOString(); const g = e.t.slice(0, 10);
     if (!gunler[g]) gunler[g] = ara(await sayfa('/en/matches?date=' + g), 'matchCards').flat();
     const t = Date.parse(e.t), ay = gunler[g].filter(c => c && c.link && Math.abs(Date.parse(c.kickoff) - t) < 20 * 6e4 && takimEs(c.homeTeam?.name, e.h) && takimEs(c.awayTeam?.name, e.a));
     if (ay.length !== 1) { not.push(`${e.k}: eslesme ${ay.length}`); continue; }
@@ -66,5 +68,5 @@ try {
     e.dk = { at: new Date().toISOString(), h, a }; ok++;
   }
 } catch (x) { not.push('durdu: ' + String(x.message).slice(0, 80)); }
-if (ok && !KURU) fs.writeFileSync(DET, JSON.stringify(D));
+if (!KURU) fs.writeFileSync(DET, JSON.stringify(D));
 console.log(`dis-kadro: ${istek} istek, ${ok}/${Math.min(hedef.length, ENCOK)} mac${not.length ? '; ' + not.join('; ') : ''}`);
