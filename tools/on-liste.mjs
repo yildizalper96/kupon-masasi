@@ -37,7 +37,7 @@ const AL = `(() => {
   a.querySelectorAll('img').forEach(i => { i.removeAttribute('srcset'); i.setAttribute('src', 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'); i.removeAttribute('onerror'); i.removeAttribute('onload'); });
   // betiklerin sonradan ekledigi stiller (liste satirinin gorunumu bunlarda)
   const css = [...document.querySelectorAll('style')].filter(s => s.id !== 'kmgate').map(s => s.textContent || [...(s.sheet ? s.sheet.cssRules : [])].map(r => r.cssText).join('')).join('');
-  return { html: a.innerHTML, sinif: a.className, mac: a.querySelectorAll('[data-m]').length, css, kok: document.documentElement.style.cssText, govde: document.body.className };
+  return { html: a.innerHTML, sinif: a.className, mac: a.querySelectorAll('[data-m]').length, css, dil: document.documentElement.lang, kok: document.documentElement.style.cssText, govde: document.body.className };
 })()`;
 
 async function cek(kok) {
@@ -61,6 +61,8 @@ async function cek(kok) {
     await cmd('Page.enable');
     await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await cmd('Emulation.setTimezoneOverride', { timezoneId: 'Europe/Istanbul' });
+    // 2 Oca 2027: GitHub sunucusu ABD'de; ulke sorgusu (KMDIL ipBak) hazir listeyi Ingilizceye ceviriyordu. Hazir liste hep Turkce.
+    await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('km_lang', 'tr') } catch (e) {}` });
     await cmd('Page.navigate', { url: `http://127.0.0.1:${s.address().port}/` });
     let acik = false;
     for (let i = 0; i < 150 && !acik; i++) { await bekle(200); acik = await ev(`!document.getElementById('kmgate') && document.querySelectorAll('#app [data-m]').length > 0`); }
@@ -82,6 +84,7 @@ export async function gom(kok, kucult) {
   if (!html.includes(YER)) throw new Error('yer bulunamadi');
   const r = await cek(kok);
   if (!r || !r.mac || /NaN|undefined/.test(r.html.replace(/<[^>]*>/g, ' '))) throw new Error('liste gecersiz');
+  if (r.dil !== 'tr') throw new Error('liste Turkce degil: ' + r.dil);
   const t = Date.now(), gun = new Date(t + 3 * 36e5).toISOString().slice(0, 10);
   // yalnizca: ilk ziyaret, ana sayfa, Turkiye saati, ayni gun, 3 saatten taze, dar ekran
   const css = kucult ? kucult(r.css) : r.css;
